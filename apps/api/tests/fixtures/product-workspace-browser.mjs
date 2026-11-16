@@ -139,6 +139,7 @@ try {
   assert.equal(crossTenant.status(), 404);
   console.log('Retail and service accounts verify synthetic email and reach setup. Cross-tenant inbox context returns 404.');
 
+  if (!process.env.B5_ONLY_AUDIT) {
   await owner.goto(base + '/dashboard');
   const tabs = owner.getByRole('tablist', { name: 'Overview workspace' });
   await tabs.getByRole('tab', { name: 'Overview' }).focus();
@@ -275,11 +276,17 @@ try {
   await owner.getByRole('button', { name: 'Try again' }).click();
   await owner.getByRole('region', { name: 'Business activity' }).waitFor();
 
+  await owner.bringToFront();
   for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1366, 768], [1920, 1080]]) {
     await owner.setViewportSize({ width, height });
     for (const path of ['/dashboard', '/setup', '/orders', '/messages', '/payments?view=invoices']) {
       await owner.goto(base + path);
-      await owner.locator('main h1').waitFor();
+      const heading = owner.locator('main h1');
+      await heading.waitFor({ state: 'attached' });
+      if (!await heading.isVisible()) {
+        console.log(`Hidden heading at ${width}px ${path}`);
+        process.exitCode = 1;
+      }
       await noOverflow(owner, path);
     }
   }
@@ -294,6 +301,7 @@ try {
       console.log('Axe ' + path + ' ' + JSON.stringify(violations));
       if (violations.length) process.exitCode = 1;
     }
+  }
   }
 
   if (process.env.B5_CONTROL_AUDIT) {
@@ -313,10 +321,20 @@ try {
           profile: page === professional ? 'PROFESSIONAL_SERVICES' : page === owner ? 'ONLINE_RETAIL' : null };
         try {
           await page.setViewportSize({ width, height });
+          await page.bringToFront();
           await page.goto(base + path);
           const heading = page.locator('h1').first();
           await heading.waitFor({ state: 'attached', timeout: 8000 });
           const headingVisible = await heading.isVisible();
+          const hiddenAncestors = headingVisible ? [] : await heading.evaluate((element) => {
+            const result = [];
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility !== 'visible') result.push({ element: node.localName,
+                display: style.display, visibility: style.visibility, hidden: node.hidden });
+            }
+            return result;
+          });
           const overflow = await noOverflow(page, path).then(() => false, () => true);
           const state = await page.evaluate(() => [...(document.querySelector('main') ?? document).querySelectorAll('button, a[href], input, select, textarea, summary')]
           .filter((element) => element.getClientRects().length && !element.closest('details:not([open]) > :not(summary)')).map((element) => ({
@@ -326,7 +344,7 @@ try {
           if (process.env.B5_AXE) await page.addScriptTag({ path: process.env.B5_AXE });
           const violations = process.env.B5_AXE ? await page.evaluate(async () => (await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] })).violations
             .map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) }))) : [];
-          scans.push({ ...sample, headingVisible, overflow, controls: state, violations });
+          scans.push({ ...sample, headingVisible, hiddenAncestors, overflow, controls: state, violations });
         } catch (error) {
           scans.push({ ...sample, error: error.name, controls: [], violations: [] });
         }
@@ -341,16 +359,18 @@ try {
     await owner.goto(base + '/payments?view=invoices');
   }
 
-  await owner.context().clearCookies();
-  await owner.reload();
-  await owner.waitForURL('**/login');
-  await owner.locator('#email').fill(retail.email);
-  await owner.locator('#password').fill(password);
-  await owner.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await owner.waitForURL((url) => url.pathname === '/payments' && url.searchParams.get('view') === 'invoices');
-  const response = await owner.request.get(base + '/api/v1/dashboard/overview', { headers: { authorization: 'Bearer ' + retail.token } });
-  assert.equal(response.status(), 200);
-  console.log('Missing refresh session returns the browser to sign-in with its internal return route.');
+  if (!process.env.B5_ONLY_AUDIT) {
+    await owner.context().clearCookies();
+    await owner.reload();
+    await owner.waitForURL('**/login');
+    await owner.locator('#email').fill(retail.email);
+    await owner.locator('#password').fill(password);
+    await owner.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await owner.waitForURL((url) => url.pathname === '/payments' && url.searchParams.get('view') === 'invoices');
+    const response = await owner.request.get(base + '/api/v1/dashboard/overview', { headers: { authorization: 'Bearer ' + retail.token } });
+    assert.equal(response.status(), 200);
+    console.log('Missing refresh session returns the browser to sign-in with its internal return route.');
+  }
 } catch (error) {
   console.error(error);
   throw error;

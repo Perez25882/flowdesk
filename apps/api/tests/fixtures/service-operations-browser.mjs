@@ -246,6 +246,46 @@ try {
   await waitFor(async () => (await prisma.serviceVisit.findUniqueOrThrow({ where: { appointmentId: competing } })).state === 'CANCELLED', 'current cancellation');
   if (await prisma.serviceReservation.count({ where: { appointmentId: competing, releasedAt: null } })) throw new Error('Cancellation retained a capacity claim');
   console.log('Browser rejected competing capacity and a stale decision, then cancelled the refreshed hold and released capacity.');
+
+  await page.goto(url + '/bookings?view=operations');
+  await page.getByText('Add a managed service', { exact: true }).click();
+  await page.getByLabel('Service name').fill('Flexible follow-up');
+  await page.getByLabel('Service location').fill('Fixture workshop');
+  await page.getByLabel('Price (GHS)').fill('10');
+  await page.getByLabel('Minimum notice minutes').fill('0');
+  await page.getByLabel('Change notice minutes').fill('0');
+  await page.getByRole('checkbox', { name: 'Workshop technician' }).check();
+  await page.getByRole('button', { name: 'Save service', exact: true }).click();
+  const flexible = await waitFor(() => prisma.service.findFirst({ where: { businessId: business.id, name: 'Flexible follow-up' } }), 'flexible service');
+  await page.getByLabel('Service to book').selectOption(flexible.id);
+  await page.getByLabel('Customer', { exact: true }).selectOption(customer.id);
+  await page.getByRole('button', { name: 'Find available times' }).click();
+  const options = page.getByLabel('Available times');
+  await options.waitFor();
+  const alternate = await options.locator('option').nth(4).getAttribute('value');
+  if (!alternate) throw new Error('Missing alternate appointment time');
+  await options.selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Reserve appointment', exact: true }).click();
+  const booking = await waitFor(() => prisma.serviceVisit.findFirst({ where: { businessId: business.id, appointment: { serviceId: flexible.id } } }), 'flexible booking');
+  await page.goto(url + '/bookings?view=operations&visit=' + booking.appointmentId);
+  await page.getByLabel('Appointment action').selectOption('RESCHEDULE');
+  await page.getByLabel('New time (ISO 8601 with offset)').fill(alternate);
+  await page.getByLabel('Evidence or staff notes').fill('Customer confirmed the new time');
+  await page.getByRole('button', { name: 'Record appointment action' }).click();
+  await waitFor(async () => (await prisma.appointment.findUniqueOrThrow({ where: { id: booking.appointmentId } })).startsAt.toISOString() === alternate,
+    'rescheduled appointment');
+
+  await page.goto(url + '/bookings?view=operations');
+  const resourceSummary = page.locator('summary').filter({ hasText: /^Workshop technician$/ });
+  await resourceSummary.click();
+  const resourceForm = resourceSummary.locator('xpath=..');
+  await resourceForm.getByLabel('Available for booking').uncheck();
+  await resourceForm.getByRole('button', { name: 'Save resource', exact: true }).click();
+  await waitFor(() => prisma.serviceResource.findFirst({ where: { businessId: business.id, staffId: staff.id, active: false } }), 'unavailable resource');
+  await page.getByLabel('Service to book').selectOption(flexible.id);
+  await page.getByRole('button', { name: 'Find available times' }).click();
+  await page.getByText('No matching times found. Try a different date.', { exact: true }).waitFor();
+  console.log('Browser rescheduled the exact appointment and withheld slots for an unavailable assigned resource.');
 } catch (error) {
   console.error(error);
   throw error;
