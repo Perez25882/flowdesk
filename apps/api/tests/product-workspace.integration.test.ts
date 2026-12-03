@@ -187,5 +187,60 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     expect((await other.api('GET', `/conversations/${other.customer.id}?before=${thread.nextBefore}`)).statusCode).toBe(404);
     console.info(`Batch 5 fixture timings overview=${overviewMs.toFixed(1)}ms thread=${threadMs.toFixed(1)}ms ` +
       `report=${reportMs.toFixed(1)}ms csv=${exportMs.toFixed(1)}ms concurrentSearch=${searchMs.toFixed(1)}ms`);
-  }, 30_000);
+
+    // The whole history is reachable page by page, once each, in order.
+    const historyStart = performance.now();
+    const ids = new Set<string>();
+    let cursor: string | null = null;
+    let pages = 0;
+    do {
+      const page = data(await f.api('GET', `/conversations/${customer.id}` + (cursor ? `?before=${cursor}` : '')));
+      for (const { id } of page.messages as { id: string }[]) ids.add(id);
+      cursor = page.nextBefore ?? null;
+      pages++;
+    } while (cursor && pages < 20);
+    const historyMs = performance.now() - historyStart;
+    expect(ids.size).toBe(2_400);
+    expect(pages).toBe(12);
+
+    // Work Center pages tied timestamps at volume without repeating or dropping items.
+    const tied = new Date(60_000);
+    await prisma.workflow.createMany({ data: Array.from({ length: 240 }, () => ({ businessId, customerId: customer.id, sourceId: randomUUID(),
+      correlationKey: randomUUID(), definition: 'whatsapp-business', version: 3, policyRevision: 1, operator: 'CARE' as const,
+      state: 'WAITING_OWNER_APPROVAL' as const, reason: 'Scale fixture', createdAt: tied, deadlineAt: new Date(Date.now() + 60_000) })) });
+    const workStart = performance.now();
+    const work = new Set<string>();
+    let after: string | undefined;
+    for (let page = 0; page < 10; page++) {
+      const rows = data(await f.api('GET', '/workflows?state=WAITING_OWNER_APPROVAL' + (after ? `&afterId=${after}` : ''))) as { id: string }[];
+      rows.forEach(({ id }) => work.add(id));
+      if (rows.length < 50) break;
+      after = rows.at(-1)!.id;
+    }
+    const workMs = performance.now() - workStart;
+    expect(work.size).toBe(240);
+
+    // Customer search pages end exactly at the last match.
+    const last = data(await f.api('GET', '/customers?search=Synthetic&page=40&pageSize=25'));
+    const beyond = data(await f.api('GET', '/customers?search=Synthetic&page=41&pageSize=25'));
+    expect(last).toHaveLength(25);
+    expect(beyond).toHaveLength(0);
+
+    // Repeated dashboard refresh and a burst of concurrent mixed reads stay correct.
+    const refreshes: number[] = [];
+    for (let index = 0; index < 10; index++) {
+      const start = performance.now();
+      expect(data(await f.api('GET', '/dashboard/overview?days=30')).orders.pending).toBe(480);
+      refreshes.push(performance.now() - start);
+    }
+    refreshes.sort((a, b) => a - b);
+    const burstStart = performance.now();
+    const burst = await Promise.all(Array.from({ length: 24 }, (_, index) => f.api('GET', [
+      '/dashboard/overview?days=30', '/reports?days=90', `/conversations/${customer.id}`, '/customers?search=Synthetic&page=3&pageSize=25',
+    ][index % 4]!)));
+    const burstMs = performance.now() - burstStart;
+    expect(burst.map((response) => response.statusCode)).toEqual(Array(24).fill(200));
+    console.info(`Batch 5 scale walk history=${historyMs.toFixed(1)}ms/12 pages workCenter=${workMs.toFixed(1)}ms/240 items ` +
+      `refreshMedian=${refreshes[5]!.toFixed(1)}ms refreshMax=${refreshes[9]!.toFixed(1)}ms concurrent24=${burstMs.toFixed(1)}ms`);
+  }, 120_000);
 });

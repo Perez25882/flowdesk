@@ -93,6 +93,25 @@ const cache = process.env.G1_BATCH_REDIS_URL;
     expect(data(await f.api('GET', f.path + '/assignment-history'))).toHaveLength(1);
   });
 
+  it('serializes a supervisor reassignment against the assignee releasing, and treats a demoted assignee as unassigned', async () => {
+    const f = await fixture();
+    const [manager, holder, other] = await Promise.all([f.staff('MANAGER', 1), f.staff('OPERATIONS', 2), f.staff('OPERATIONS', 3)]);
+    expect(data(await f.assign(holder.id, 0, holder)).revision).toBe(1);
+    const [reassign, release] = await Promise.all([f.assign(other.id, 1, manager), f.assign(null, 1, holder)]);
+    expect([reassign.statusCode, release.statusCode].sort()).toEqual([200, 409]);
+    const settled = data(await f.api('GET', f.path)).inbox;
+    expect(settled.revision).toBe(2);
+    expect(settled.assignee?.id ?? null).toBe(reassign.statusCode === 200 ? other.id : null);
+    expect(data(await f.api('GET', f.path + '/assignment-history'))).toHaveLength(2);
+    if (!settled.assignee) data(await f.assign(other.id, 2, manager));
+    expect(data(await f.api('GET', '/conversations?assignment=assigned')).conversations).toHaveLength(1);
+    await db.staff.update({ where: { id: other.id }, data: { role: 'DELIVERY' } });
+    expect(data(await f.api('GET', f.path)).inbox.assignee).toBeNull();
+    expect(data(await f.api('GET', '/conversations?assignment=assigned')).conversations).toHaveLength(0);
+    expect(data(await f.api('GET', '/conversations?assignment=unassigned')).conversations).toHaveLength(1);
+    expect(data(await f.api('GET', '/conversations/assignees')).map((member: { id: string }) => member.id)).not.toContain(other.id);
+  });
+
   it('rechecks a target staff member who is removed while assignment is waiting for their row', async () => {
     const f = await fixture();
     const target = await f.staff('OPERATIONS', 1);
