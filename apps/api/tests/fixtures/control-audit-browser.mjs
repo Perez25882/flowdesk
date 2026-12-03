@@ -309,8 +309,9 @@ async function actorPage(actor, width) {
 
 async function auditControls() {
   for (const actor of actors) {
+    const page = await actorPage(actor, 1366);
     for (const width of [1366, 390]) {
-      const page = await actorPage(actor, width);
+      await page.setViewportSize({ width, height: width > 800 ? 768 : 844 });
       const chromeDone = new Set();
       // The narrow pass covers responsive navigation; page content is the same as the wide pass.
       for (const path of (width > 800 ? actor.routes : actor.routes.slice(0, 1)).filter((route) => !only || only.test(route))) {
@@ -340,9 +341,9 @@ async function auditControls() {
         }
         await save();
       }
-      await page.context().close();
       console.log(`[audit] ${actor.role}${actor.profile ? ' ' + actor.profile : ''} ${width}px done`);
     }
+    await page.context().close();
   }
 }
 
@@ -350,15 +351,31 @@ async function auditControls() {
 async function auditAccessibility() {
   assert.ok(process.env.B5_AXE, 'Set B5_AXE');
   for (const actor of actors) {
+    // One signed-in context per actor, resized per width: sign-in is rate limited per caller.
+    const page = await actorPage(actor, 1366);
     for (const width of [1366, 768, 390, 640, 320]) {
-      const page = await actorPage(actor, width);
-      for (const path of actor.routes) {
+      await page.setViewportSize({ width, height: width > 800 ? 768 : 844 });
+      for (const path of actor.routes.filter((route) => !only || only.test(route))) {
         await open(page, actor, path);
         const heading = page.locator('h1').first();
         const headingVisible = await heading.isVisible().catch(() => false);
         const overflow = await page.evaluate(() => {
           const main = document.querySelector('main');
-          return document.documentElement.scrollWidth > window.innerWidth + 1 || Boolean(main && main.scrollWidth > main.clientWidth + 1);
+          if (!(document.documentElement.scrollWidth > window.innerWidth + 1 || (main && main.scrollWidth > main.clientWidth + 1))) return false;
+          // Report the measurements and the deepest unclipped elements past the viewport edge.
+          const edge = window.innerWidth + 1;
+          // Within main, compare against main's own edge; clipping scrollers inside main (tab strips) are excluded.
+          const right = main ? main.getBoundingClientRect().right + 1 : edge;
+          const clipped = (node) => { for (let up = node.parentElement; up && up !== main; up = up.parentElement) {
+            if (getComputedStyle(up).overflowX !== 'visible' && up.getBoundingClientRect().right <= right) return true; } return false; };
+          const past = (node) => node.getBoundingClientRect().right > (main?.contains(node) ? right : edge) && !clipped(node);
+          const culprits = [...document.querySelectorAll('body *')].filter((node) => past(node) && ![...node.children].some(past)).slice(0, 4)
+            .map((node) => node.tagName.toLowerCase() + (typeof node.className === 'string' && node.className ? '.' + node.className.trim().split(/\s+/).slice(0, 5).join('.') : '') +
+              ' "' + (node.textContent ?? '').trim().slice(0, 30) + '" right=' + Math.round(node.getBoundingClientRect().right));
+          const first = [...document.querySelectorAll('main *')].find(past);
+          const chain = [];
+          for (let up = first; up && up !== main; up = up.parentElement) chain.push(up.tagName.toLowerCase() + '.' + String(up.className).trim().split(/\s+/).slice(0, 3).join('.') + '=' + Math.round(up.getBoundingClientRect().width));
+          return { document: document.documentElement.scrollWidth, viewport: window.innerWidth, main: main ? [main.scrollWidth, main.clientWidth] : null, culprits, chain };
         });
         await page.addScriptTag({ path: process.env.B5_AXE });
         const violations = await page.evaluate(async () => (await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }))
@@ -367,9 +384,9 @@ async function auditAccessibility() {
           finalPath: new URL(page.url()).pathname, headingVisible, overflow, violations });
       }
       await save();
-      await page.context().close();
       console.log(`[a11y] ${actor.role}${actor.profile ? ' ' + actor.profile : ''} ${width}px done`);
     }
+    await page.context().close();
   }
 }
 
@@ -410,7 +427,12 @@ async function keyboardJourneys() {
         await page.keyboard.press('Enter');
         await page.waitForURL((url) => url.pathname !== '/login', { timeout: 20_000 });
       });
-      await step(journey, 'skip link moves focus to the main content', async () => {
+      // Recorded, not asserted: after the in-app sign-in, sequential focus continues from where the form was.
+      await page.locator('main#main h1').first().waitFor();
+      await page.keyboard.press('Tab');
+      results.push({ type: 'observation', journey, check: 'first Tab after in-app sign-in', focused: (await focused(page)).text.slice(0, 60) });
+      await step(journey, 'skip link is the first stop on a loaded page and moves focus to the main content', async () => {
+        await page.reload();
         await page.locator('h1').first().waitFor();
         await page.keyboard.press('Tab');
         assert.equal((await focused(page)).text, 'Skip to content');
@@ -434,17 +456,21 @@ async function keyboardJourneys() {
           }
           await page.keyboard.press('Escape');
           await page.getByRole('dialog').waitFor({ state: 'detached' });
-          assert.equal((await focused(page)).text, 'New order');
+          // Radix returns focus to the trigger after the close animation frame.
+          for (let attempt = 0; attempt < 20 && (await focused(page)).text !== 'New order'; attempt++) await delay(100);
+          assert.equal((await focused(page)).text, 'New order', 'Focus did not return to New order');
         });
-        await step(journey, 'open a conversation and mark it read', async () => {
+        // The resilience pass may already have marked this thread read, so toggle whichever action is offered.
+        await step(journey, 'open a conversation and change its read state', async () => {
           await page.goto(base + '/messages');
           await page.locator('h1').first().waitFor();
           await tabTo(page, (element) => element.text.includes('Audit customer'));
           await page.keyboard.press('Enter');
           await page.getByText('Is the tracked item still available?', { exact: true }).waitFor();
-          await tabTo(page, (element) => element.text === 'Mark read');
+          await tabTo(page, (element) => element.text === 'Mark read' || element.text === 'Mark unread');
+          const next = (await focused(page)).text === 'Mark read' ? 'Mark unread' : 'Mark read';
           await page.keyboard.press('Enter');
-          await page.getByRole('button', { name: 'Mark unread', exact: true }).waitFor();
+          await page.getByRole('button', { name: next, exact: true }).waitFor();
         });
       } else {
         await step(journey, 'restricted page is announced without trapping focus', async () => {
