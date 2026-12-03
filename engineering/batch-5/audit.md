@@ -42,7 +42,7 @@ Implementation preserves the existing authenticated route names and domain servi
 | Standalone invoice, manual order and reservation recovery after a lost HTTP response was unclear. | Opaque tenant-scoped request keys and exact saved-record lookup. Checkout retains its existing provider-version guard. |
 | Independent checkout and adjustment components used the same React key after partial payment. | Separate React keys. The commerce browser checks that one payment control remains and the exact after-partial balance is collected. |
 | Legacy booking forms encoded a JSON string twice. | Hooks now pass the form object through the central API encoder. |
-| Case lists support assignees. Generic conversation assignment and a dedicated unread/read receipt remain open. | Explicit gap. Inbox still presents unhandled and case assignment states from durable records. |
+| Case lists support assignees. Generic conversation assignment and a dedicated unread/read receipt were open at the audit. | Closed in the completion assignment: thread responsibility and per-reader read positions ([inbox contract](conversation-ownership.md), [ADR 0012](../adr/0012-conversation-state.md)). |
 | No automated inventory covers every legacy modal, action and responsive state. | Track any uncovered cases in the acceptance report and continue the product-wide traversal. |
 
 ## Completion changes

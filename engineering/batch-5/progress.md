@@ -18,6 +18,6 @@ The branch connects profile-based setup, overview and Work Center, inbox and sup
 ## Resume here
 
 1. Compare Git HEAD with the dedicated remote branch. Preserve the `launch` checkout and existing work. Use the active branch for Batch 5 changes.
-2. Start with the [unresolved acceptance items](report.md#open-product-scope) and the corresponding tests in the journey matrix. General inbox assignment and read state, the full legacy control traversal and assistive-technology evidence are separate open product requirements.
+2. Read the [handoff](handoff.md) and the [final completion decision](report.md#final-completion-decision). Inbox ownership and read state, the control audit and automated accessibility are complete. Manual screen-reader and native-zoom testing are the remaining human-required items.
 3. Reproduce the environment from the [verification commands](report.md#verification-procedure), the [workspace contract](contract.md) and the Batch 3 and 4 fixture references. Use a short-path disposable checkout, fresh local PostgreSQL and Redis, and compiled gateway routes for browser cases.
 4. The current authorization covers Batch 5 local implementation, verification and a push to the dedicated branch. Batch 6 covers live provider credentials and independent provider and hosted production verification after separate approval. Provider accounts, real customer data, financial operations and deployment are outside the local acceptance scope.
