@@ -147,6 +147,10 @@ try {
   await owner.waitForURL((url) => url.pathname === '/dashboard' && url.searchParams.get('view') === 'work');
   assert.equal(await tabs.getByRole('tab', { name: 'Work center' }).getAttribute('aria-selected'), 'true');
   assert.equal(await owner.locator(':focus').innerText(), 'Work center');
+  // The profile once crashed on every customer when the API's { customer, orders, payments } shape drifted from the page.
+  await owner.goto(base + '/customers/' + customer.id);
+  await owner.getByRole('heading', { level: 1, name: customer.name, exact: true }).waitFor();
+  console.log('Customer profile renders the customer.');
   await owner.goto(base + `/messages?c=${customer.id}`);
   await owner.getByRole('region', { name: 'Conversation', exact: true }).getByText(inbound.body, { exact: true }).waitFor();
   console.log('Keyboard opens the work center and direct inbox navigation opens the tenant thread.');
