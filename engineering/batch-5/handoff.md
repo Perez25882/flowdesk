@@ -6,8 +6,8 @@ Read this first in a new session. The decision and its evidence are in the [acce
 
 | Item | Value |
 | --- | --- |
-| Branch | `codex/batch-5-product` (GitHub `Perez25882/flowdesk`), pushed fast-forward only |
-| Tested SHA | `2fc130c15641b39218f2b6f0e3e1bfe3a6b57b71`. Later commits on the branch change only `engineering/` documentation and evidence |
+| Branch | `main` (GitHub `Perez25882/flowdesk`). On 2026-12-03 every earlier branch, `codex/batch-5-product` included, was merged into `main` (`93c0e6f`, tree identical to `f42fcb9`) and deleted; only `main` and `launch` remain |
+| Tested SHA | `cea2554`: all 18 acceptance steps exited 0 ([run log](evidence/cea2554/final-summary.txt)). The earlier candidate `2fc130c` and its run are kept in the report. Later commits change only `engineering/` documentation and evidence |
 | Ancestry | Descends from approved Batch 4 `98f0022acffa1af3b007e9a2e20f8bd3b1547224` and from the earlier remote tip `73efdd4a6be92bb38d66c3d80bb2be0c6fb7c13a` |
 | Preserved checkout | The separate `launch` worktree at `C:/Users/DELL/Downloads/flowdesk-docs` was not reset, cleaned or committed to |
 | Prisma and lockfile | No change since the remote tip. The only Batch 5 migration is `20261116180000_inbox_ownership` ([ADR 0012](../adr/0012-conversation-state.md)) |
@@ -21,12 +21,13 @@ Read this first in a new session. The decision and its evidence are in the [acce
 - **E. Accessibility.** Axe at 1366, 768, 390, 640 and 320 px; keyboard sign-in, skip link, navigation, dialog focus trap and return, and read-state actions. Repairs: phone overflow badge announcement, focus handling for seven controls that replace themselves with a confirmation or form, service settings that keep their place and announce saves, and 320 px reflow on bookings.
 - **F. Scale and resilience.** 480 orders, 360 appointments, 2,400 messages and 1,001 customers on local PostgreSQL. Slow-network, refresh, concurrency and back/forward checks.
 - **G. Security and regression.** Cold build, typecheck, lint and tests; 32 assistant-policy and 431 integration cases (one intermittent, passed 3/3 on rerun); seven browser fixtures; smoke; migrations; backup and restore; diff and secret scans.
-- **Defect repaired.** Every customer profile crashed: the web read a flat customer while the API returns `{ customer, orders, payments }`. This predates Batch 5 and was found by the control audit.
+- **Defect repaired.** Every customer profile crashed: the web read a flat customer while the API returns `{ customer, orders, payments }`. This predates Batch 5 and was found by the control audit. The workspace journey now opens a profile, so a regression shows in minutes.
+- **Fixed on `main` after review (`38fa6e6`).** The header said "Reconnecting" after sign-in until a reload; return-focus flags were never cleared; orders typed in by the shop claimed Flowdesk was still asking for delivery details.
 
 ## Not done, needing a person or a later batch
 
 - **Manual screen-reader testing** (NVDA, JAWS, VoiceOver or Narrator) was not performed. Chromium ran headless.
-- **Intermittent checks.** Three items failed once under load and passed on targeted reruns of the same archive. They are listed in the [report](report.md#not-verified-and-why); a second full run on a quiet machine is recommended.
+- **Intermittent checks.** Three items failed once under load on `2fc130c`. All passed in the full `cea2554` run on a quiet machine, but two causes were never found; see the [report](report.md#not-verified-and-why).
 - **Native 200% and 400% browser zoom** was not performed. The 640 px and 320 px reflow checks are the CSS-pixel equivalents of a 1280 px window at those zoom levels.
 - **Batch 6:** live Meta, Paystack, mail and hosted delivery, provider accounts, production deployment and hosted assurance. Separate founder authorization required.
 
@@ -65,7 +66,7 @@ node apps/api/scripts/disposable-services.mjs -- pnpm smoke:fixture
 
 ## Authorization and next action
 
-The current authorization covers Batch 5 local implementation, verification and pushes to `codex/batch-5-product`. It does not cover Batch 6, production deployment, live credentials, real customer data or financial operations.
+The current authorization covers Batch 5 local implementation, verification and pushes to `main` (the founder asked for all work on `main` on 2026-12-03; pushing there deploys nothing, since Render `autoDeploy` is off and no other deployment is connected). It does not cover Batch 6, production deployment, live credentials, real customer data or financial operations.
 
 **Next action:** the founder reviews the [final completion decision](report.md#final-completion-decision) and decides whether to:
 - accept Batch 5 for its documented local scope

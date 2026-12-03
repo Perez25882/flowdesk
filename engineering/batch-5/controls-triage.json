@@ -1,6 +1,13 @@
 {
-  "source": "evidence/controls.json (full audit on 2fc130c); targeted rerun evidence/controls-rerun.json on the same archive",
+  "source": "evidence/cea2554/controls.json (full audit on cea2554); targeted rerun evidence/cea2554/controls-rerun.json on the same archive. The FD-AUD02 and Add Thu hours rules triaged the 2fc130c run (evidence/controls.json) and match nothing in this one",
   "rules": [
+    {
+      "observed": "NOT REPRODUCIBLE",
+      "path": "/bookings?view=operations",
+      "label": "^Qualification questions \\(one per line\\)$",
+      "disposition": "VERIFIED",
+      "note": "Not found again on one fresh page load in the full audit. Opened its section and accepted input in the targeted /bookings rerun on the same archive (evidence/cea2554/controls-rerun.json) and in every earlier run. The page is unchanged since 2fc130c."
+    },
     {
       "observed": "FAILED",
       "path": "/customers/<customer>",

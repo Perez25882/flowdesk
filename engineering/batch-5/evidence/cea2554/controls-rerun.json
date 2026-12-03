@@ -1,0 +1,3542 @@
+[
+  {
+    "type": "route",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 16
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Orders & work",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Inbox1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Customers",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Products",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Payments",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Reports",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Team",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Settings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Business setup",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /setup",
+      "announced: Business profile saved."
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=operations",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 50
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Orders & work",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Inbox",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Bookings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Customers",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Payments",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Reports",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Team",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Settings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Business setup",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /setup",
+      "announced: Business profile saved."
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=diary",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "summary",
+    "label": "Business hours and reminders",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> false"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:checkbox",
+    "label": "Enable service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "checked true -> false"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:text",
+    "label": "Business time zone",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Sun hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Mon opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Mon closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Mon hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Mon hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Tue opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Tue closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Tue hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Tue hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Wed opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Wed closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Wed hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Wed hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Thu opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Thu closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Thu hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Thu hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Fri opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Fri closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Fri hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Fri hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Sat hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:text",
+    "label": "Closures (YYYY-MM-DD, comma separated)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:number",
+    "label": "Reminder minutes before appointment",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:text",
+    "label": "Approved WhatsApp service template",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:text",
+    "label": "Template language",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:checkbox",
+    "label": "Allow opt-in service follow-ups",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "checked false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Save business hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <p tabindex=\"-1\" role=\"status\" class=\"pt-2 text-sm text-text-secondary\">Business",
+      "announced: Business hours and reminders saved.",
+      "PUT /api/v1/service-operations/settings 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "List",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Day",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?calendar=day",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Seven days",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?calendar=week",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 17
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings?view=services"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 1,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 2,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 3,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 4,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 5,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 6,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 7,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 8,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 9,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /setup",
+      "announced: Business profile saved."
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "",
+    "occurrence": 10,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "Expand sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "button",
+    "label": "Add a service",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=diary",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=services",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 101
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings?view=operations"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=diary",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "summary",
+    "label": "Business hours and reminders",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:checkbox",
+    "label": "Enable service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "checked true -> false"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Business time zone",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Sun hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Mon opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Mon closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Remove Mon hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Mon hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Tue opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Tue closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Remove Tue hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Tue hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Wed opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Wed closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Remove Wed hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Wed hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Thu opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Thu closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Remove Thu hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Thu hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Fri opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:time",
+    "label": "Fri closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Remove Fri hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Fri hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Sat hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Closures (YYYY-MM-DD, comma separated)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Reminder minutes before appointment",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Approved WhatsApp service template",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Template language",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:checkbox",
+    "label": "Allow opt-in service follow-ups",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "checked false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Save business hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "page changed (10 DOM mutations)",
+      "PUT /api/v1/service-operations/settings 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "summary",
+    "label": "Add staff or equipment",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Resource name",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "select",
+    "label": "Staff member",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "single option"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Sun hours",
+    "occurrence": 1,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Mon hours",
+    "occurrence": 1,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Tue hours",
+    "occurrence": 1,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Wed hours",
+    "occurrence": 1,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Thu hours",
+    "occurrence": 1,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Fri hours",
+    "occurrence": 1,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Add Sat hours",
+    "occurrence": 1,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Resource closures (YYYY-MM-DD, comma separated)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:checkbox",
+    "label": "Available for booking",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "checked true -> false"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Save resource",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "form validation blocked submit"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "summary",
+    "label": "Add a managed service",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Service name",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "select",
+    "label": "Service category",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "selection accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Description",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Service location",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:text",
+    "label": "Off-site service area",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Price (GHS)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Duration minutes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Preparation minutes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Cleanup minutes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Parallel capacity",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Maximum quantity",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Minimum notice minutes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Advance booking days",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Hold expiry minutes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Change notice minutes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "No-show grace minutes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "select",
+    "label": "Payment policy",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "selection accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "textarea",
+    "label": "Customer instructions",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "textarea",
+    "label": "Qualification questions (one per line)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "textarea",
+    "label": "Execution stages (one per line)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:checkbox",
+    "label": "Require manager approval",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "checked false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:checkbox",
+    "label": "Available for booking",
+    "occurrence": 1,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "checked true -> false"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Save service",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "form validation blocked submit"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "summary",
+    "label": "Add a service inquiry",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "select",
+    "label": "Inquiry customer",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "single option"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "select",
+    "label": "Inquiry service",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "single option"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "textarea",
+    "label": "Customer requirements",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Budget (GHS)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:datetime-local",
+    "label": "Preferred time (device time)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Save inquiry",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened its section",
+      "form validation blocked submit"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "select",
+    "label": "Qualified lead",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "single option"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "select",
+    "label": "Customer",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "single option"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "select",
+    "label": "Service to book",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "single option"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:date",
+    "label": "Find times from (UTC date)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "input:number",
+    "label": "Quantity",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Find available times",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "DISABLED WITHOUT REASON",
+    "effects": [],
+    "errors": [],
+    "reason": null
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "button",
+    "label": "Reserve appointment",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "form validation blocked submit"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "tab",
+    "label": "List",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "tab",
+    "label": "Day",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=operations&calendar=day",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings?view=operations",
+    "kind": "tab",
+    "label": "Seven days",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=operations&calendar=week",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 15
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Orders & work1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Inbox1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Customers",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Products",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Payments",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Reports",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Team",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Settings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=operations",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 16
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Orders & work1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Inbox1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Customers",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Products",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Payments",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Settings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=diary",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "List",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Day",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?calendar=day",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Seven days",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?calendar=week",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "restricted",
+    "finalPath": "/bookings",
+    "controls": 6
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Orders & work",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Return to overview",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "/dashboard",
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  }
+]

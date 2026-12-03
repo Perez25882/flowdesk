@@ -6,7 +6,7 @@ See [completion assignment](#completion-assignment) for the current run. The ori
 
 ## Source
 
-- Branch `codex/batch-5-product`.
+- Branch `main`. The work was done on `codex/batch-5-product`, which was merged into `main` on 2026-12-03 (`93c0e6f`) and deleted.
 - Documented approved Batch 4 tested source `98f0022acffa1af3b007e9a2e20f8bd3b1547224`.
 - Current development branch base `93a120301eab18f9fae1c151381aa15a5901d022`, checked against GitHub. Runtime and schema matched the approved Batch 4 source before the changes.
 - Compiled runtime `5162d95e5de65bd42e37e772d84c69ba3513f6a5`. Full regression fixtures at `47c5689f7bb45370cf4c273e52ba66d11bc39e7e` and final product browser fixture at `e22a4996513f6c22d5860dd755e8a662f3336b86`. Runtime and migration trees are identical across these revisions.
@@ -135,11 +135,28 @@ Recorded at the checkpoint before the completion work. The [final completion dec
 
 ## Final completion decision
 
-**Recommendation — LIMITED.** Tested SHA `2fc130c15641b39218f2b6f0e3e1bfe3a6b57b71` on `codex/batch-5-product`. It descends from approved Batch 4 `98f0022` and from the earlier remote tip `73efdd4`, and was pushed fast-forward only. The [handoff](handoff.md) lists the commands, scope boundaries and next action.
+**Recommendation — LIMITED.** Tested SHA `cea2554` on `main`. It adds three fixes and one test check (rows marked `38fa6e6` and `cea2554` below) to the earlier candidate `2fc130c`, descends from approved Batch 4 `98f0022` and from the earlier remote tip `73efdd4`, and was pushed fast-forward only. The run on `2fc130c` is kept below as recorded. The [handoff](handoff.md) lists the commands, scope boundaries and next action.
 
-### Final acceptance run
+### Final acceptance run on cea2554
 
-Eighteen steps on a short-path archive of the tested SHA with fresh disposable PostgreSQL and Redis per step. Exit codes as recorded in [evidence/final-summary.txt](evidence/final-summary.txt).
+Eighteen steps on a short-path archive of `cea2554` with fresh disposable PostgreSQL and Redis per step, on a machine with no other test suite running. Every step exited 0, as recorded in [evidence/cea2554/final-summary.txt](evidence/cea2554/final-summary.txt).
+
+| # | Step | Result |
+| --- | --- | --- |
+| 1–5 | Frozen offline install, Prisma generation, cold build, typecheck, lint | 0 |
+| 6 | Unit and route tests: API 991 passed, 218 database-gated skips; web 3 passed | 0 |
+| 7 | Historical upgrade seed, migration status, assistant policy 32/32, 35 integration suites 431/431 | 0 |
+| 8–14 | Seven browser journeys: retail sign-off twice, service operations, product workspace (now opens a customer profile), commerce, workflow, access change | 0 |
+| 15 | Control audit, six actors (54 min): 1,060 probes. Observed 1,046 VERIFIED, 6 INTENTIONALLY DISABLED, 7 DISABLED WITHOUT REASON (covered by the existing triage), 1 NOT REPRODUCIBLE. That one, the bookings "Qualification questions" field, accepted input in a targeted /bookings rerun on the same archive (208 VERIFIED, 1 disabled) | 0 |
+| 16 | Accessibility: 565 samples with 0 Axe findings, 0 overflow, 0 hidden headings; keyboard 9/9; resilience 10/10 (throttled first heading 12.9–20.1 s) | 0 |
+| 17 | Smoke fixture, 53 checks | 0 |
+| 18 | Backup, restore and migration status on the restored database | 0 |
+
+Evidence: [controls.json](evidence/cea2554/controls.json), [controls-rerun.json](evidence/cea2554/controls-rerun.json), [a11y.json](evidence/cea2554/a11y.json). The [control register](controls.md) is regenerated from this run: 1,047 VERIFIED and 13 INTENTIONALLY DISABLED after triage, none untriaged.
+
+### Earlier acceptance run on 2fc130c
+
+Eighteen steps on a short-path archive of `2fc130c` with fresh disposable PostgreSQL and Redis per step. Exit codes as recorded in [evidence/final-summary.txt](evidence/final-summary.txt).
 
 | # | Step | Exit |
 | --- | --- | --- |
@@ -164,6 +181,8 @@ Eighteen steps on a short-path archive of the tested SHA with fresh disposable P
 
 ### Workstream results
 
+Figures below are from the `2fc130c` run; the `cea2554` run above repeats every check without the intermittent failures.
+
 | Workstream | Result | Evidence on the tested SHA |
 | --- | --- | --- |
 | A. Ownership and read state | Verified | `inbox-ownership.integration.test.ts` adds a serialized supervisor reassignment against an assignee release (200/409, revision 2, two history rows) and a demoted assignee reading as unassigned. `product-workspace-browser.mjs` checks per-reader unread counts through Mark read, reload and Mark unread on desktop and phone navigation. |
@@ -186,6 +205,10 @@ Eighteen steps on a short-path archive of the tested SHA with fresh disposable P
 | Order board cards nested the card button inside a draggable button (Axe `nested-interactive`) | Axe | Wrapper keeps pointer and touch drag only; status changes by keyboard go through the order drawer |
 | Hidden logo file input had no label (Axe `label`, critical); current-plan text failed contrast (Axe `color-contrast`) | Axe | Named and removed from the tab order; secondary text colour on the tinted card |
 | On phones, the More button's unread dot was silent to screen readers, and the bar said "pending" where the sidebar said "needing attention" | Workspace browser journey | The More button and its sheet announce "N needing attention" |
+| After sign-in the header said "Reconnecting" over a working realtime stream until the page was reloaded: the stream could report `connected` before the header mounted | Hands-on review on `main` | The hook keeps the shared stream's state and each caller starts from it (`38fa6e6`) |
+| The seven return-focus flags above were never cleared, so leaving a tab and coming back pulled focus onto the old trigger | Code review | Each trigger clears its flag once it takes focus (`38fa6e6`) |
+| Orders typed in by the shop said "Flowdesk is still asking the customer for a name, address and number", also after delivery, although delivery questions only go out on assistant-created orders | Hands-on review on `main` | The line needs a delivery question to have gone out (`deliveryAsks`) and an open order; otherwise it says no details were recorded (`38fa6e6`) |
+| The customer-profile crash above was only caught by the hour-long control audit | Code review | `product-workspace-browser.mjs` opens a profile and waits for the customer's name as the heading (`cea2554`) |
 | Test harness: one shared database for suites with incompatible upgrade chains; a same-second ownership race in the media test; access and service fixtures that dismissed confirmations or hung on teardown | Baseline regression | Separate `empty`, `upgrade` and `history` databases; back-dated ownership in tests; accepted dialogs and closed connections |
 
 ### Not verified, and why
@@ -193,11 +216,11 @@ Eighteen steps on a short-path archive of the tested SHA with fresh disposable P
 - **Manual screen-reader testing** (NVDA, JAWS, VoiceOver, Narrator): not performed. Chromium ran headless with no assistive technology attached. This is a human-required item.
 - **Native 200% and 400% browser zoom:** not performed. The 640 px and 320 px viewport checks are the CSS-pixel reflow equivalents of a 1280 px window at those zoom levels. They found no horizontal overflow and no hidden headings. They are not a substitute for native zoom with text resizing.
 - **Batch 6:** live providers, hosting and production capacity. No production capacity or latency claim is made.
-- **Intermittent under load, passed on rerun:** the simultaneous media-receipt test (retryable 503), the keyboard read-state step and the first throttled navigation. Each failed once in the full pass and passed on a targeted rerun of the same archive. The read-state and navigation causes were not established. Worth one more full run on a quiet machine before sign-off.
+- **Intermittent under load on 2fc130c:** the simultaneous media-receipt test (retryable 503), the keyboard read-state step and the first throttled navigation each failed once in that full pass and passed on a targeted rerun. All three passed in the full `cea2554` run on a quiet machine. The read-state and navigation causes were never established, so a recurrence under load stays possible.
 
 ### Decision rationale
 
-The code-level acceptance holds on the tested SHA. The journeys, control audit, automated accessibility, scale, regression, restore and security checks completed. Every defect they surfaced was repaired and re-verified. Three intermittent failures (one integration test, one keyboard step, one throttled navigation) occurred once each under load and passed on targeted reruns of the same archive; they are disclosed rather than counted as passes, and the 503 behaviour is a designed retry, not lost work.
+The code-level acceptance holds on the tested SHA. The journeys, control audit, automated accessibility, scale, regression, restore and security checks completed. Every defect they surfaced was repaired and re-verified. Three intermittent failures (one integration test, one keyboard step, one throttled navigation) occurred once each under load on `2fc130c` and did not recur in the full `cea2554` run; they stay disclosed, and the 503 behaviour is a designed retry, not lost work.
 
 The recommendation is **LIMITED**, not PASS, because the acceptance contract names evidence that was not produced: manual screen-reader testing and native 200% and 400% zoom. These need a person. It is not BLOCKED, because nothing found is an open defect and the missing evidence is bounded and listed. Live providers, hosting and production capacity are Batch 6 and were not attempted.
 
