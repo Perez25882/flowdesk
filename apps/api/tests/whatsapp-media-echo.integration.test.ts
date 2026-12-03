@@ -209,10 +209,11 @@ describe.skipIf(!databaseUrl || !redisUrl)(
       }
     }, 30_000);
 
-    async function tenant(phone = id(), active = true) {
+    async function tenant(requested?: string, active = true) {
+      const phone = requested ?? id();
       const token = id();
       tokens.set(phone, token);
-      return prisma.business.create({
+      const business = await prisma.business.create({
         data: {
           name: 'Synthetic G1-06',
           ownerName: 'Fixture',
@@ -222,6 +223,15 @@ describe.skipIf(!databaseUrl || !redisUrl)(
           active,
         },
       });
+      // A fresh number models an established sender. A just-written TIMESTAMP(3) start can round into the
+      // next second, after a same-second Meta timestamp; boundary cases pass an explicit number instead.
+      if (!requested) {
+        await prisma.whatsAppPhoneOwnership.updateMany({
+          where: { phoneNumberId: phone, businessId: business.id, endedAt: null },
+          data: { startedAt: new Date(Date.now() - 5_000) },
+        });
+      }
+      return business;
     }
 
     function envelope(phone: string, messages: unknown[], echo = false) {
@@ -319,9 +329,6 @@ describe.skipIf(!databaseUrl || !redisUrl)(
     ])('commits, archives and hands off signed %s content (%s, %s)', async (type, bytes, mime) => {
       const business = await tenant();
       const phone = business.waPhoneNumberId!;
-      const binding = await prisma.whatsAppPhoneOwnership.findFirstOrThrow({ where: { phoneNumberId: phone, businessId: business.id, endedAt: null } });
-      // This case exercises an established sender. The ownership-boundary cases below use exact transition times.
-      await prisma.whatsAppPhoneOwnership.update({ where: { id: binding.id }, data: { startedAt: new Date(Date.now() - 5_000) } });
       const { event } = media(type, bytes, mime);
       expect((await signed([envelope(phone, [event])])).json().data.acceptedMedia).toBe(1);
       expect(await receipt(phone, event.id)).toMatchObject({
@@ -679,7 +686,7 @@ describe.skipIf(!databaseUrl || !redisUrl)(
         await prisma.message.count({ where: { waMessageId: first.id, businessId: later.id } }),
       ).toBe(0);
 
-      const inactive = await tenant(id(), false);
+      const inactive = await tenant(undefined, false);
       const phone = inactive.waPhoneNumberId!;
       const second = echo();
       await signed([envelope(phone, [second], true)]);

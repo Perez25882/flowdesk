@@ -1,7 +1,8 @@
 // Runs one command against a throwaway local PostgreSQL cluster and Redis-compatible server.
 // Usage: node apps/api/scripts/disposable-services.mjs [--keep] -- <command...>
 // Requires PG_BIN (directory with initdb/pg_ctl) and REDIS_SERVER (redis-server or memurai executable).
-// Extra databases for upgrade fixtures: FIXTURE_EXTRA_DBS=name1,name2 (each becomes flowdesk_g1_<name>).
+// Extra databases for upgrade fixtures: FIXTURE_EXTRA_DBS=upgrade,history (each becomes flowdesk_g1_<name>).
+// The suites expect the primary database to be named flowdesk_g1_empty.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -42,7 +43,7 @@ try {
   pgStarted = true;
   const url = (name) => `postgresql://postgres@127.0.0.1:${pgPort}/flowdesk_g1_${name}`;
   const extra = (process.env.FIXTURE_EXTRA_DBS ?? '').split(',').filter(Boolean);
-  for (const name of ['main', ...extra]) run(tool('createdb'), ['-h', '127.0.0.1', '-p', String(pgPort), '-U', 'postgres', `flowdesk_g1_${name}`]);
+  for (const name of ['empty', ...extra]) run(tool('createdb'), ['-h', '127.0.0.1', '-p', String(pgPort), '-U', 'postgres', `flowdesk_g1_${name}`]);
   redis = spawn(redisServer, ['--port', String(redisPort), '--bind', '127.0.0.1', '--save', '', '--appendonly', 'no'],
     { stdio: 'ignore', windowsHide: true });
   await delay(1_000);
@@ -53,20 +54,21 @@ try {
     JWT_SECRET: 'flowdesk-fixture-synthetic-access-key-000', JWT_REFRESH_SECRET: 'flowdesk-fixture-synthetic-refresh-key-000',
     ENCRYPTION_KEY: '0'.repeat(64), META_WEBHOOK_SECRET: 'flowdesk-fixture-synthetic-webhook-key-000',
     FRONTEND_URL: 'http://127.0.0.1:5173',
-    DATABASE_URL: url('main'), DIRECT_URL: url('main'), REDIS_URL: redisUrl,
+    DATABASE_URL: url('empty'), DIRECT_URL: url('empty'), REDIS_URL: redisUrl,
     FIXTURE_PG_PORT: String(pgPort), FIXTURE_ROOT: root, G1_TEST_REDIS_BINARY: redisServer,
   };
   // Every historical suite reads its own variable names; all point at the same disposable pair.
   for (const suite of ['G1', 'G1_BATCH', 'G1_02', 'G1_03', 'G1_04', 'G1_05', 'G1_06']) {
-    env[`${suite}_TEST_DATABASE_URL`] = url('main');
+    env[`${suite}_TEST_DATABASE_URL`] = url('empty');
     env[`${suite}_TEST_REDIS_URL`] = redisUrl;
   }
-  env.G1_BATCH_DATABASE_URL = url('main');
+  env.G1_BATCH_DATABASE_URL = url('empty');
   env.G1_BATCH_REDIS_URL = redisUrl;
   for (const name of extra) env[`FIXTURE_DB_${name.toUpperCase()}`] = url(name);
   if (extra.includes('upgrade')) {
-    for (const name of ['G1_03_UPGRADE', 'G1_04_UPGRADE', 'G1_06_UPGRADE', 'G1_B3_UPGRADE']) env[`${name}_DATABASE_URL`] = url('upgrade');
+    for (const name of ['G1_03_UPGRADE', 'G1_04_UPGRADE', 'G1_06_UPGRADE']) env[`${name}_DATABASE_URL`] = url('upgrade');
   }
+  if (extra.includes('history')) env.G1_B3_UPGRADE_DATABASE_URL = url('history');
   run(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', ['db:migrate'], { env, shell: process.platform === 'win32', stdio: 'ignore' });
   console.log(`[fixture] postgres 127.0.0.1:${pgPort} redis 127.0.0.1:${redisPort} root ${root}`);
   exitCode = spawnSync(command[0], command.slice(1), { stdio: 'inherit', env, shell: process.platform === 'win32', windowsHide: true }).status ?? 1;
