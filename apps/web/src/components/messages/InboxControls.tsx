@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { can, decodeToken } from '@/hooks/useAuth';
 import type { InboxState } from '@/hooks/useConversations';
 import { apiFetch } from '@/lib/api';
-import { Button } from '@/components/ui/Button';
+import { Btn } from '@/components/ember/kit';
 
 type Assignee = NonNullable<InboxState['assignee']>;
 
@@ -29,29 +29,27 @@ export default function InboxControls({ customerId, inbox }: { customerId: strin
   }), onSuccess: (_, through) => setFeedback(through === null ? 'Conversation marked unread.' : 'Read position saved.'), onSettled: refresh });
   const unread = inbox.unread > 0 || inbox.manuallyUnread;
   const selected = choice ?? inbox.assignee?.id ?? '';
-  return <section aria-label="Conversation assignment and read state" className="grid gap-1 border-b border-border px-4 py-2 text-sm">
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p className="min-w-0 break-words">{inbox.assignee ? `Assigned to ${inbox.assignee.name}` : 'Unassigned'}</p>
-      {inbox.unread > 0 && <span className="font-semibold">{inbox.unread} unread</span>}
-      {inbox.unread === 0 && inbox.manuallyUnread && <span className="font-semibold">Marked unread</span>}
-      <Button size="sm" variant="secondary" disabled={read.isPending} onClick={() => read.mutate(unread ? inbox.inboundPosition : null)}>
-        {unread ? 'Mark read' : 'Mark unread'}</Button>
-      {!canManage && staffId && (!inbox.assignee || inbox.assignee.id === staffId) && <Button size="sm" variant="secondary"
-        disabled={assignment.isPending} onClick={() => assignment.mutate(inbox.assignee ? null : staffId)}>
-        {inbox.assignee ? 'Return to shared queue' : 'Claim conversation'}</Button>}
-    </div>
+  return <section aria-label="Conversation assignment and read state" className="ctl">
+    <span>{inbox.assignee ? <>Assigned to <b>{inbox.assignee.name}</b></> : 'Unassigned'}</span>
+    {inbox.unread > 0 && <b>{inbox.unread} unread</b>}
+    {inbox.unread === 0 && inbox.manuallyUnread && <b>Marked unread</b>}
+    <Btn kind="line" sm icon={null} disabled={read.isPending} onClick={() => read.mutate(unread ? inbox.inboundPosition : null)}>
+      {unread ? 'Mark read' : 'Mark unread'}</Btn>
+    {!canManage && staffId && (!inbox.assignee || inbox.assignee.id === staffId) && <Btn kind="line" sm icon={null}
+      disabled={assignment.isPending} onClick={() => assignment.mutate(inbox.assignee ? null : staffId)}>
+      {inbox.assignee ? 'Return to shared queue' : 'Claim conversation'}</Btn>}
     {canManage && <details onToggle={(event) => setShowAssignment(event.currentTarget.open)}>
-      <summary className="min-h-8 cursor-pointer py-1 font-medium">Manage assignment</summary>
+      <summary>Manage assignment</summary>
       {eligible.isPending && showAssignment && <p role="status">Loading staff…</p>}
-      {eligible.isError && <Button size="sm" variant="secondary" onClick={() => void eligible.refetch()}>Retry staff list</Button>}
-      {eligible.data && <form className="flex flex-wrap items-center gap-2 pb-1" onSubmit={(event) => { event.preventDefault(); assignment.mutate(selected || null); }}>
+      {eligible.isError && <Btn kind="line" sm icon={null} onClick={() => void eligible.refetch()}>Retry staff list</Btn>}
+      {eligible.data && <form onSubmit={(event) => { event.preventDefault(); assignment.mutate(selected || null); }}>
         <label className="flex flex-wrap items-center gap-2">Responsible staff member
-          <select className="fd-input fd-input-compact w-auto max-w-full" value={selected} onChange={(event) => choose(event.target.value)}>
+          <select value={selected} onChange={(event) => choose(event.target.value)}>
             <option value="">Unassigned</option>
             {eligible.data.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
           </select>
         </label>
-        <Button size="sm" type="submit" disabled={assignment.isPending || selected === (inbox.assignee?.id ?? '')}>Save assignment</Button>
+        <Btn type="submit" kind="ink" sm icon={null} disabled={assignment.isPending || selected === (inbox.assignee?.id ?? '')}>Save assignment</Btn>
       </form>}
     </details>}
     {feedback && <p role="status" className="sr-only">{feedback}</p>}
