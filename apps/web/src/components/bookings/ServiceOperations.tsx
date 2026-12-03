@@ -1,4 +1,4 @@
-import { cloneElement, useId, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useEffect, useId, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTabParam } from '@/hooks/useTabParam';
@@ -96,7 +96,7 @@ function OpeningHours({ current, optional }: { current: Hours; optional?: boolea
     <input type="hidden" name="hours" value={JSON.stringify(hours)} />
     {days.map((day, index) => <div key={day} className="flex flex-wrap items-center gap-2 border-b border-border-subtle py-1">
       <span className="w-9">{day}</span>
-      {hours.map((period, position) => period.day !== index ? null : <div key={position} className="flex items-center gap-1">
+      {hours.map((period, position) => period.day !== index ? null : <div key={position} className="flex flex-wrap items-center gap-1">
         <input type="time" aria-label={day + ' opens'} className={control} value={period.open} required
           onChange={(event) => update(index, position, 'open', event.target.value)} />
         <input type="time" aria-label={day + ' closes'} className={control} value={period.close} required
@@ -112,11 +112,28 @@ function OpeningHours({ current, optional }: { current: Hours; optional?: boolea
   </fieldset>;
 }
 
+// A saved revision remounts the fields so they show the server's values (a concurrent edit included).
+// Open state and the saved announcement sit above that key, and focus moves to the announcement.
+function Section({ summary, revision, done, save, defaultOpen = false, children }: {
+  summary: ReactNode; revision: number; done: string; save: Save; defaultOpen?: boolean; children: (save: Save) => ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [saved, setSaved] = useState(false);
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (saved) message.current?.focus(); }, [saved, revision]);
+  const tracked: Save = async (method, path, body) => { setSaved(false); await save(method, path, body); setSaved(true); };
+  return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary className="cursor-pointer">{summary}</summary>
+    <div className="pt-3" key={revision}>{children(tracked)}</div>
+    {saved && <p ref={message} tabIndex={-1} role="status" className="pt-2 text-sm text-text-secondary">{done}</p>}
+  </details>;
+}
+
 function CalendarSettings({ settings, save }: { settings: Settings | null; save: Save }) {
-  // Open until first configured, then left as the owner set it: saving must not collapse the form under the focus.
-  const [initiallyOpen] = useState(!settings);
-  return <details open={initiallyOpen}><summary className="cursor-pointer font-medium">Business hours and reminders</summary>
-    <div className="pt-3"><Form submit="Save business hours" done="Business hours and reminders saved." onSubmit={(data) => save('PUT', '/settings', {
+  // Open until first configured, then left as the owner set it.
+  return <Section summary={<span className="font-medium">Business hours and reminders</span>} revision={settings?.revision ?? 0}
+    defaultOpen={!settings} done="Business hours and reminders saved." save={save}>{(save) =>
+    <Form submit="Save business hours" onSubmit={(data) => save('PUT', '/settings', {
       enabled: data.has('enabled'), revision: settings?.revision ?? 0, timeZone: value(data, 'zone'),
       hours: JSON.parse(value(data, 'hours')), closures: list(value(data, 'closures')), reminderMinutes: number(data, 'reminder') || null,
       followupEnabled: data.has('followup'), templateName: value(data, 'template') || null, templateLanguage: value(data, 'language') || null,
@@ -132,8 +149,8 @@ function CalendarSettings({ settings, save }: { settings: Settings | null; save:
         <Field label="Template language"><input name="language" className={control} defaultValue={settings?.templateLanguage ?? ''} /></Field>
       </div>
       <label><input name="followup" type="checkbox" defaultChecked={settings?.followupEnabled} /> Allow opt-in service follow-ups</label>
-    </Form></div>
-  </details>;
+    </Form>}
+  </Section>;
 }
 
 function ResourceForm({ resource, staff, save }: { resource?: Resource; staff: Staff[]; save: Save }) {
@@ -160,10 +177,15 @@ function ResourceForm({ resource, staff, save }: { resource?: Resource; staff: S
 }
 
 function CatalogueForm({ service, resources, save }: { service?: Service; resources: Resource[]; save: Save }) {
+  return <Section summary={service?.name ?? 'Add a managed service'} revision={service?.bookingRevision ?? 0} done="Service saved." save={save}>
+    {(save) => <CatalogueFields service={service} resources={resources} save={save} />}
+  </Section>;
+}
+
+function CatalogueFields({ service, resources, save }: { service: Service | undefined; resources: Resource[]; save: Save }) {
   const rules = service?.bookingRules;
   const [payment, setPayment] = useState(rules?.payment.kind ?? 'AFTER_SERVICE');
-  return <details><summary className="cursor-pointer">{service?.name ?? 'Add a managed service'}</summary>
-    <div className="pt-3"><Form submit="Save service" done="Service saved." onSubmit={(data) => save(service ? 'PUT' : 'POST',
+  return <Form submit="Save service" onSubmit={(data) => save(service ? 'PUT' : 'POST',
       '/catalogue' + (service ? '/' + service.id : ''), {
         revision: service?.bookingRevision ?? 0, name: value(data, 'name'), description: value(data, 'description'),
         durationMinutes: number(data, 'duration'), bufferMinutes: number(data, 'buffer'), capacity: number(data, 'capacity'),
@@ -223,8 +245,7 @@ function CatalogueForm({ service, resources, save }: { service?: Service; resour
       <Field label="Execution stages (one per line)"><textarea name="stages" className={control} defaultValue={rules?.stages.join('\n')} /></Field>
       <label><input name="approval" type="checkbox" defaultChecked={rules?.approvalRequired} /> Require manager approval</label>
       <label><input name="active" type="checkbox" defaultChecked={service?.active ?? true} /> Available for booking</label>
-    </Form></div>
-  </details>;
+    </Form>;
 }
 
 function VisitInvoice({ id }: { id: string }) {
@@ -422,13 +443,14 @@ export default function ServiceOperations({ manager }: { manager: boolean }): Re
     const local = dateInZone(new Date(visit.appointment.startsAt), timeZone);
     return local >= firstDay && local < lastDay;
   });
-  return <div className="grid gap-4">
+  // minmax(0, 1fr): a section's min-content (such as an hours row) must not widen the column at 320px.
+  return <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
     {manager && <div id="service-setup"><Panel><PanelHead title="Service setup" /><div className={padding}>
-      <CalendarSettings key={settings?.revision ?? 0} settings={settings ?? null} save={save} />
+      <CalendarSettings settings={settings ?? null} save={save} />
       {settings && <>
         {resources.map((resource) => <ResourceForm key={resource.id} resource={resource} staff={staff} save={save} />)}
         <ResourceForm staff={staff} save={save} />
-        {services.map((service) => <CatalogueForm key={service.id + ':' + service.bookingRevision} service={service} resources={resources} save={save} />)}
+        {services.map((service) => <CatalogueForm key={service.id} service={service} resources={resources} save={save} />)}
         <CatalogueForm resources={resources} save={save} />
       </>}
     </div></Panel></div>}
