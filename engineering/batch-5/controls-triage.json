@@ -1,6 +1,20 @@
 {
-  "source": "C:/fd5f/logs/controls.json (final.sh on the tested SHA)",
+  "source": "evidence/controls.json (full audit on 2fc130c); targeted rerun evidence/controls-rerun.json on the same archive",
   "rules": [
+    {
+      "observed": "FAILED",
+      "path": "/customers/<customer>",
+      "label": "^FD-AUD02",
+      "disposition": "VERIFIED",
+      "note": "Focus timed out once while another disposable test suite shared the machine. The same control navigated to /orders in the targeted rerun on the same archive (evidence/controls-rerun.json) and in every earlier run."
+    },
+    {
+      "observed": "NOT REPRODUCIBLE",
+      "path": "/bookings",
+      "label": "^Add Thu hours$",
+      "disposition": "VERIFIED",
+      "note": "Not found on one fresh page load while another disposable test suite shared the machine. Moved focus in the targeted rerun on the same archive (evidence/controls-rerun.json) and in every earlier run."
+    },
     {
       "observed": "DISABLED WITHOUT REASON",
       "label": "^Remove one .* from stock$",

@@ -125,8 +125,80 @@ The first complete regression campaign for the completion branch ran 32 assistan
 
 ### Remaining acceptance boundaries
 
+Recorded at the checkpoint before the completion work. The [final completion decision](#final-completion-decision) supersedes these items: the control traversal is complete, and manual screen-reader and native-zoom testing remain open.
+
 - General inbox ownership, scoped report access and a checkout-to-fulfillment chain have positive local evidence. Service expiry, late deposit, staff availability and rescheduling have prior or repeated integration coverage. Complete browser exception coverage remains open.
 - The browser tested a pending inbox claim after revocation. Additional in-flight approval and financial role-change browser paths remain open.
 - The audit requires per-control expected behavior, real authorization and success/failure coverage for every enabled path. A DOM inventory is one part of that evidence. Complete legacy interaction traversal remains open.
 - Windows Narrator was present as `C:/Windows/System32/Narrator.exe`. Chromium ran headless and the test harness captured no screen-reader output. Manual screen-reader tests and native 200% and 400% zoom tests remain open. The report records layout-width probes and automated Axe separately.
 - Verification used synthetic mail, WhatsApp and payment transports and disposable local PostgreSQL/Redis. Live accounts, deployment and hosted assurance belong to separately approved Batch 6 work.
+
+## Final completion decision
+
+**Recommendation — LIMITED.** Tested SHA `2fc130c15641b39218f2b6f0e3e1bfe3a6b57b71` on `codex/batch-5-product`. It descends from approved Batch 4 `98f0022` and from the earlier remote tip `73efdd4`, and was pushed fast-forward only. The [handoff](handoff.md) lists the commands, scope boundaries and next action.
+
+### Final acceptance run
+
+Eighteen steps on a short-path archive of the tested SHA with fresh disposable PostgreSQL and Redis per step. Exit codes as recorded in [evidence/final-summary.txt](evidence/final-summary.txt).
+
+| # | Step | Exit |
+| --- | --- | --- |
+| 1 | Frozen offline install | 0 |
+| 2 | Prisma client generation | 0 |
+| 3 | Cold build of all packages | 0 |
+| 4 | Typecheck | 0 |
+| 5 | Lint | 0 |
+| 6 | Unit and route tests: API 991 passed, 218 database-gated skips; web 3 passed | 0 |
+| 7 | Historical upgrade seed, migration status, assistant policy 32/32, 35 integration suites 430/431 | 1 (one intermittent case; the file passed 35/35 three times on rerun) |
+| 8 | Retail sign-off browser journey | 0 |
+| 9 | Retail sign-off repeated on fresh services | 0 |
+| 10 | Service operations browser journey | 0 |
+| 11 | Product workspace browser journey | 0 |
+| 12 | Commerce browser journey | 0 |
+| 13 | Workflow browser journey | 0 |
+| 14 | Access change browser journey | 0 |
+| 15 | Control audit, six actors (58 min) | 0 (two anomalies re-verified in a targeted rerun) |
+| 16 | Accessibility, keyboard and resilience pass | 1 (keyboard read-state step and throttled navigation; both passed in a targeted rerun) |
+| 17 | Smoke fixture, 53 checks | 0 |
+| 18 | Backup, restore and migration status on the restored database | 0 |
+
+### Workstream results
+
+| Workstream | Result | Evidence on the tested SHA |
+| --- | --- | --- |
+| A. Ownership and read state | Verified | `inbox-ownership.integration.test.ts` adds a serialized supervisor reassignment against an assignee release (200/409, revision 2, two history rows) and a demoted assignee reading as unassigned. `product-workspace-browser.mjs` checks per-reader unread counts through Mark read, reload and Mark unread on desktop and phone navigation. |
+| B. Retail journey | Verified | `retail-signoff-browser.mjs` ran twice on fresh services: registration to fulfilled pickup, including the duplicate click and reload during checkout. Lost-response recovery for invoices and manual orders is in `product-workspace-browser.mjs`. |
+| C. Exceptions, finance, auth, reports | Verified | `service-operations-browser.mjs` expires a deposit hold, releases capacity, and sends a late signed deposit to review with exactly one verified payment. `access-change-browser.mjs` covers six scenarios: refresh after expiry, role change, permission removed during checkout (403, no provider call), team deactivation, second-tab approval (409) and sign-out. Tenant-scoped CSV and report access are in `product-workspace-browser.mjs`. |
+| D. Control audit | Verified | [Control register](controls.md): 1,074 probes for six actors over 119 route samples. Reviewed: 1,061 VERIFIED, 13 INTENTIONALLY DISABLED, none FAILED, BLOCKED or untriaged. Two observed anomalies (a focus timeout on a customer-profile order row and one "Add Thu hours" not found on reload) occurred while another disposable suite shared the machine; both controls verified in a targeted rerun on the same archive and in every earlier run. Machine-readable results: [evidence/controls.json](evidence/controls.json) and [evidence/controls-rerun.json](evidence/controls-rerun.json). |
+| E. Accessibility | Automated checks verified; manual screen reader and native zoom not performed | Full pass: 565 page samples for six actors at 1366, 768, 390, 640 and 320 px with 0 Axe findings (WCAG 2.0–2.2 A/AA rules), 0 horizontal overflow and 0 hidden headings. Keyboard: 8 of 9 steps passed; the read-state step did not reach its target, and the throttled resilience run timed out on its first navigation. A targeted rerun on the same archive passed all 9 keyboard steps and all 10 resilience checks; the cause of the first failure was not established. [evidence/a11y.json](evidence/a11y.json), [evidence/a11y-rerun.json](evidence/a11y-rerun.json). |
+| F. Scale and resilience | Verified locally | 480 orders, 360 appointments, 2,400 messages and 1,001 customers. Single local samples: overview 45.6 ms, thread 72.5 ms, report 29.5 ms, CSV 28.0 ms, concurrent search 39.9 ms; history walk 483 ms over 12 pages; Work Center 102 ms for 240 items; refresh median 15.7 ms (max 32.1 ms); 24 concurrent reads 381 ms. Throttled first heading 12.3–15.7 s. The a11y pass adds slow network (400 ms latency, 50 KB/s), a single read-state write per action, and back/forward history. |
+| G. Security and regression | Verified, with one intermittent test | Cold install, generate, build, typecheck, lint and tests exited 0 (API 991 passed, 218 database-gated skips; web 3 passed). Assistant policy 32/32. The 35 integration suites passed 430 of 431: `whatsapp-media-echo` "deduplicates simultaneous receipt writes" got 503 for 3 of 8 simultaneous deliveries, the route's documented retryable response when a receipt transaction cannot start in time. The webhook code is unchanged since Batch 4. The same file then passed 35/35 three times on fresh services, and passed in both earlier runs of this branch. Seven browser fixtures (retail twice, service, workspace, commerce, workflow, access change), smoke (53 passed), migration status, and backup and restore (identical record counts, historical records preserved) all passed. Static checks: ancestry, clean `git diff --check`, no Prisma or lockfile change since the remote tip, no secrets (one `sk_live_` prefix check), no new `console.log`. Run log: [evidence/final-summary.txt](evidence/final-summary.txt). |
+| H. Documentation | Complete | This section, the [completion register](completion.md), [control register](controls.md), [handoff](handoff.md), [G0 register](../g0/defects.md) and [milestones](../milestones.md). |
+
+### Defects repaired during completion
+
+| Defect | Found by | Repair |
+| --- | --- | --- |
+| Every customer profile crashed into the error boundary for owner, manager and operations. The API returns `{ customer, orders, payments }` and the page read a flat customer. Predates Batch 5. | Control audit route error | `useCustomerDetail` flattens the documented response |
+| Seven controls replaced themselves with a confirmation or form and dropped keyboard focus to the page body: void payment, disconnect WhatsApp, reset replies, change payout, pause shop, close account, edit customer | Control audit (`replaced in place by <body>`) | Focus moves to the safe choice or first field and returns to the trigger on cancel |
+| Removing a day's service hours deleted the focused button. Saving business hours or a service remounts its fields at the new revision (kept, so a concurrent edit shows), which also closed the section and dropped focus. Service and Work Center settings never announced a successful save. | Control audit | Focus moves to that day's Add button; open state and the saved announcement sit above the revision key and focus moves to the announcement; Work Center saves are announced in a status region |
+| Service setup widened the bookings page past a 320 px viewport (a grid item's min-content and unwrapped hours rows) | Accessibility pass overflow check | `minmax(0, 1fr)` grid column and wrapping hours rows |
+| Order board cards nested the card button inside a draggable button (Axe `nested-interactive`) | Axe | Wrapper keeps pointer and touch drag only; status changes by keyboard go through the order drawer |
+| Hidden logo file input had no label (Axe `label`, critical); current-plan text failed contrast (Axe `color-contrast`) | Axe | Named and removed from the tab order; secondary text colour on the tinted card |
+| On phones, the More button's unread dot was silent to screen readers, and the bar said "pending" where the sidebar said "needing attention" | Workspace browser journey | The More button and its sheet announce "N needing attention" |
+| Test harness: one shared database for suites with incompatible upgrade chains; a same-second ownership race in the media test; access and service fixtures that dismissed confirmations or hung on teardown | Baseline regression | Separate `empty`, `upgrade` and `history` databases; back-dated ownership in tests; accepted dialogs and closed connections |
+
+### Not verified, and why
+
+- **Manual screen-reader testing** (NVDA, JAWS, VoiceOver, Narrator): not performed. Chromium ran headless with no assistive technology attached. This is a human-required item.
+- **Native 200% and 400% browser zoom:** not performed. The 640 px and 320 px viewport checks are the CSS-pixel reflow equivalents of a 1280 px window at those zoom levels. They found no horizontal overflow and no hidden headings. They are not a substitute for native zoom with text resizing.
+- **Batch 6:** live providers, hosting and production capacity. No production capacity or latency claim is made.
+- **Intermittent under load, passed on rerun:** the simultaneous media-receipt test (retryable 503), the keyboard read-state step and the first throttled navigation. Each failed once in the full pass and passed on a targeted rerun of the same archive. The read-state and navigation causes were not established. Worth one more full run on a quiet machine before sign-off.
+
+### Decision rationale
+
+The code-level acceptance holds on the tested SHA. The journeys, control audit, automated accessibility, scale, regression, restore and security checks completed. Every defect they surfaced was repaired and re-verified. Three intermittent failures (one integration test, one keyboard step, one throttled navigation) occurred once each under load and passed on targeted reruns of the same archive; they are disclosed rather than counted as passes, and the 503 behaviour is a designed retry, not lost work.
+
+The recommendation is **LIMITED**, not PASS, because the acceptance contract names evidence that was not produced: manual screen-reader testing and native 200% and 400% zoom. These need a person. It is not BLOCKED, because nothing found is an open defect and the missing evidence is bounded and listed. Live providers, hosting and production capacity are Batch 6 and were not attempted.
+
+**Process notes.** The first regression attempt stopped in 93 s because the historical seed reads approved schemas with `git archive` and the short-path archive had no `.git`; it was rerun with a read-only `GIT_DIR`. Editing the run script while it executed cut the first pass after the browser fixtures; the remaining steps ran on the same archive. Both are recorded in the run log.

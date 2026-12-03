@@ -1,0 +1,416 @@
+[
+  {
+    "type": "resilience",
+    "check": "slow network /dashboard",
+    "passed": true,
+    "headingMs": 12251,
+    "settledMs": 13099,
+    "alerts": []
+  },
+  {
+    "type": "resilience",
+    "check": "slow network /orders",
+    "passed": true,
+    "headingMs": 15651,
+    "settledMs": 19300,
+    "alerts": []
+  },
+  {
+    "type": "resilience",
+    "check": "slow network /messages?c=<customer>",
+    "passed": true,
+    "headingMs": 13747,
+    "settledMs": 16980,
+    "alerts": []
+  },
+  {
+    "type": "resilience",
+    "check": "slow network /payments?view=invoices",
+    "passed": true,
+    "headingMs": 13846,
+    "settledMs": 16977,
+    "alerts": []
+  },
+  {
+    "type": "resilience",
+    "check": "slow network single read-state write",
+    "passed": true,
+    "writes": 1
+  },
+  {
+    "type": "resilience",
+    "check": "history back to /orders?view=board",
+    "passed": true,
+    "current": "/orders?view=board",
+    "boardShown": 0
+  },
+  {
+    "type": "resilience",
+    "check": "history back to /orders",
+    "passed": true,
+    "current": "/orders",
+    "boardShown": 0
+  },
+  {
+    "type": "resilience",
+    "check": "history back to /dashboard",
+    "passed": true,
+    "current": "/dashboard",
+    "boardShown": 0
+  },
+  {
+    "type": "resilience",
+    "check": "history forward to /orders",
+    "passed": true,
+    "current": "/orders",
+    "boardShown": 0
+  },
+  {
+    "type": "resilience",
+    "check": "history forward to /orders?view=board",
+    "passed": true,
+    "current": "/orders?view=board",
+    "boardShown": 0
+  },
+  {
+    "type": "keyboard",
+    "journey": "retail owner",
+    "step": "sign in with the keyboard only",
+    "passed": true
+  },
+  {
+    "type": "observation",
+    "journey": "retail owner",
+    "check": "first Tab after in-app sign-in",
+    "focused": "Skip to content"
+  },
+  {
+    "type": "keyboard",
+    "journey": "retail owner",
+    "step": "skip link is the first stop on a loaded page and moves focus to the main content",
+    "passed": true
+  },
+  {
+    "type": "keyboard",
+    "journey": "retail owner",
+    "step": "open Orders from the navigation",
+    "passed": true
+  },
+  {
+    "type": "keyboard",
+    "journey": "retail owner",
+    "step": "open and close the new order dialog with focus returned",
+    "passed": true
+  },
+  {
+    "type": "keyboard",
+    "journey": "retail owner",
+    "step": "open a conversation and change its read state",
+    "passed": true
+  },
+  {
+    "type": "keyboard",
+    "journey": "delivery staff",
+    "step": "sign in with the keyboard only",
+    "passed": true
+  },
+  {
+    "type": "observation",
+    "journey": "delivery staff",
+    "check": "first Tab after in-app sign-in",
+    "focused": "Skip to content"
+  },
+  {
+    "type": "keyboard",
+    "journey": "delivery staff",
+    "step": "skip link is the first stop on a loaded page and moves focus to the main content",
+    "passed": true
+  },
+  {
+    "type": "keyboard",
+    "journey": "delivery staff",
+    "step": "open Orders from the navigation",
+    "passed": true
+  },
+  {
+    "type": "keyboard",
+    "journey": "delivery staff",
+    "step": "restricted page is announced without trapping focus",
+    "passed": true
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 768,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 390,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 640,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 320,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 768,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 390,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 640,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 320,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 768,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 390,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 640,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 320,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 768,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 390,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 640,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 320,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 768,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 390,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 640,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "type": "accessibility",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 320,
+    "path": "/dashboard",
+    "finalPath": "/dashboard",
+    "headingVisible": true,
+    "overflow": false,
+    "violations": []
+  }
+]
