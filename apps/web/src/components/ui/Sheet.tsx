@@ -22,6 +22,7 @@ const SheetPortal = DialogPrimitive.Portal;
 
 interface SheetContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   side?: 'left' | 'right' | 'top' | 'bottom';
+  overlayClassName?: string;
 }
 
 const SIDE_CLASSES: Record<NonNullable<SheetContentProps['side']>, string> = {
@@ -36,7 +37,7 @@ const SIDE_CLASSES: Record<NonNullable<SheetContentProps['side']>, string> = {
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   SheetContentProps
->(({ side = 'right', children, className, ...props }, ref) => (
+>(({ side = 'right', children, className, overlayClassName, ...props }, ref) => (
   <SheetPortal>
     <DialogPrimitive.Overlay
       className={cn(
@@ -44,6 +45,7 @@ const SheetContent = React.forwardRef<
         'data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:duration-slow',
         'data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:duration-base',
         'ease-out',
+        overlayClassName,
       )}
     />
     <DialogPrimitive.Content

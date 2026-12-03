@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
@@ -85,15 +85,15 @@ function BtnInner({ icon, sm, children }: Pick<BtnLook, 'icon' | 'sm' | 'childre
   </>;
 }
 
-/** A real <button> in the Ember pill. Icon defaults to the up-right arrow, as in the mocks. */
-export function Btn({ kind, icon = 'upright', sm, full, children, className, ...rest }:
-  BtnLook & Omit<ComponentPropsWithoutRef<'button'>, 'children'>): React.JSX.Element {
-  return (
-    <button type="button" {...rest} className={btnClass({ kind, icon, sm, full }, className)}>
-      <BtnInner icon={icon} sm={sm}>{children}</BtnInner>
-    </button>
-  );
-}
+/** A real <button> in the Ember pill. Icon defaults to the up-right arrow, as in the mocks. Takes a ref so dialog triggers can wrap it. */
+export const Btn = forwardRef<HTMLButtonElement, BtnLook & Omit<ComponentPropsWithoutRef<'button'>, 'children'>>(
+  function Btn({ kind, icon = 'upright', sm, full, children, className, ...rest }, ref) {
+    return (
+      <button ref={ref} type="button" {...rest} className={btnClass({ kind, icon, sm, full }, className)}>
+        <BtnInner icon={icon} sm={sm}>{children}</BtnInner>
+      </button>
+    );
+  });
 
 /** The same pill as a router link. */
 export function BtnLink({ to, kind, icon = 'upright', sm, full, children, className }:
@@ -119,6 +119,11 @@ const ORDER_CHIP: Record<string, [ChipTone, string]> = {
   FULFILLED: ['done', 'Fulfilled'],
   CANCELLED: ['canc', 'Cancelled'],
 };
+
+/** The status words the mocks use, so chips, filters and timelines say the same thing. */
+export function orderStatusLabel(status: string): string {
+  return ORDER_CHIP[status]?.[1] ?? status;
+}
 
 export function OrderChip({ status }: { status: string }): React.JSX.Element {
   const [tone, label] = ORDER_CHIP[status] ?? ['canc', status];

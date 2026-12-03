@@ -33,3 +33,14 @@ export function paymentChip(order: Pick<OrderWithRelations, 'totalAmount' | 'amo
 export function itemsLine(items: { description: string; quantity: number }[]): string {
   return items.map((i) => (i.quantity > 1 ? `${i.description} ×${i.quantity}` : i.description)).join(', ');
 }
+
+/** When an order came in, as the mocks write it: { time: "08:20", day: "Today" | "Yesterday" | "3 Dec" }. */
+export function placedAt(iso: string, now: Date = new Date()): { time: string; day: string } {
+  const at = new Date(iso);
+  const time = at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (at.toDateString() === now.toDateString()) return { time, day: 'Today' };
+  if (at.toDateString() === yesterday.toDateString()) return { time, day: 'Yesterday' };
+  return { time, day: at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) };
+}
