@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
-import { MessageCircle } from 'lucide-react';
 import { useCustomerInsights } from '@/hooks/useCustomerInsights';
-import { Panel, PanelHead } from '@/components/ui/Panel';
-import { SkeletonRows } from '@/components/ui/Skeleton';
-import { cn, formatCurrency } from '@/lib/utils';
+import { Btn } from '@/components/ember/kit';
+import { formatCurrency } from '@/lib/utils';
 
 /**
  * Who the customers are, and where the conversations die.
@@ -16,161 +14,90 @@ import { cn, formatCurrency } from '@/lib/utils';
  * of at-risk customers is a statistic; a name, what they usually spend and how
  * long it has been is something an owner can act on in the next ten minutes,
  * which is the only kind of insight that changes anything.
+ *
+ * Styled for the right side of the customers page (customers.css `.pat`).
  */
 export default function CustomerInsights(): React.JSX.Element {
-  const { data, isLoading } = useCustomerInsights();
+  const { data, isLoading, isError, refetch } = useCustomerInsights();
 
-  if (isLoading) {
+  if (isLoading) return <div className="empty" role="status">Loading patterns…</div>;
+  if (isError || !data) {
     return (
-      <Panel>
-        <SkeletonRows count={4} />
-      </Panel>
+      <div className="empty" role="alert">
+        <b>Patterns could not load</b>
+        <Btn kind="line" sm icon={null} onClick={() => void refetch()}>Try again</Btn>
+      </div>
     );
   }
 
-  if (!data) return <></>;
-
   const topOfFunnel = data.funnel[0]?.reached ?? 0;
   const worst = data.worstStep;
+  const stage = (s: string): string => data.funnel.find((f) => f.stage === s)?.label.toLowerCase() ?? s;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {/* An empty segment is honest but not worth a tile. The counts are
-            still complete server-side; this is only what gets screen space. */}
-        {data.segments
-          .filter((segment) => segment.count > 0)
-          .map((segment) => (
-            <Panel key={segment.segment}>
-              <div className="flex flex-col gap-1 p-4">
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="text-sm font-medium text-text-primary">{segment.title}</span>
-                  <span
-                    className={cn(
-                      'fd-figure text-2xl font-semibold',
-                      segment.segment === 'at_risk' ? 'text-warning' : 'text-text-primary',
-                    )}
-                  >
-                    {segment.count}
-                  </span>
-                </span>
-                <span className="text-xs text-text-muted">{segment.blurb}</span>
-                {segment.value > 0 && (
-                  <span className="fd-figure text-xs text-text-muted">
-                    {formatCurrency(segment.value)} spent between them
-                  </span>
-                )}
-              </div>
-            </Panel>
-          ))}
+    <div className="pat">
+      <div>
+        <h2>Patterns</h2>
+        <p className="lede">Across {data.totalCustomers} customers. Pick someone on the left to open them.</p>
       </div>
 
-      <Panel>
-        <PanelHead
-          title="Going quiet"
-          meta={data.goingQuiet.length > 0 ? String(data.goingQuiet.length) : undefined}
-        />
+      {/* An empty segment is honest but not worth a tile. */}
+      <div className="segs">
+        {data.segments.filter((segment) => segment.count > 0).map((segment) => (
+          <div key={segment.segment}>
+            <span className="label">{segment.title}</span>
+            <b className={`num${segment.segment === 'at_risk' ? ' warn' : ''}`}>{segment.count}</b>
+            <small>{segment.blurb}</small>
+            {segment.value > 0 && <small className="num">{formatCurrency(segment.value)} spent between them</small>}
+          </div>
+        ))}
+      </div>
 
+      <section>
+        <h3 className="h3">Going quiet</h3>
         {data.goingQuiet.length === 0 ? (
-          <p className="p-4 text-sm text-text-muted">
-            Nobody is overdue against their usual pattern. That is the good version of this list.
-          </p>
+          <p className="none">Nobody is overdue against their usual pattern. That is the good version of this list.</p>
         ) : (
           <>
-            <p className="border-b border-border-subtle px-4 py-2 text-xs text-text-muted">
-              These people buy on a rhythm and have gone past it. Most valuable first.
-            </p>
-            <ul className="divide-y divide-border-subtle">
+            <p className="none" style={{ margin: '4px 0 8px' }}>These people buy on a rhythm and have gone past it. Most valuable first.</p>
+            <div className="quiet">
               {data.goingQuiet.map((customer) => (
-                <li key={customer.id} className="flex items-center gap-3 px-4 py-3">
-                  <Link
-                    to={`/customers/${customer.id}`}
-                    className="min-w-0 flex-1 truncate text-sm text-text-primary hover:underline"
-                  >
-                    {customer.name || customer.waNumber}
-                  </Link>
-
-                  <span className="shrink-0 text-xs text-text-muted">
+                <Link key={customer.id} to={`/customers/${customer.id}`}>
+                  <b>{customer.name || customer.waNumber}</b>
+                  <small>
                     {customer.daysSilent !== null && `${customer.daysSilent}d quiet`}
-                    {customer.typicalGapDays !== null &&
-                      ` · usually every ${customer.typicalGapDays}d`}
-                  </span>
-
-                  <span className="fd-figure shrink-0 text-sm font-medium text-text-primary">
-                    {formatCurrency(customer.totalSpend)}
-                  </span>
-                </li>
+                    {customer.typicalGapDays !== null && ` · usually every ${customer.typicalGapDays}d`}
+                  </small>
+                  <span className="num">{formatCurrency(customer.totalSpend)}</span>
+                </Link>
               ))}
-            </ul>
+            </div>
           </>
         )}
-      </Panel>
+      </section>
 
-      <Panel>
-        <PanelHead title="Where conversations stop" />
-
-        <div className="flex flex-col gap-2 p-4">
-          {data.funnel.map((step) => {
-            const width = topOfFunnel > 0 ? (step.reached / topOfFunnel) * 100 : 0;
-
-            return (
-              <div key={step.stage} className="flex flex-col gap-1">
-                <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="text-text-primary">{step.label}</span>
-                  <span className="fd-figure text-text-secondary">
-                    {step.reached}
-                    {step.stoppedHere > 0 && (
-                      <span className="ml-2 text-xs text-text-muted">
-                        {step.stoppedHere} stopped here
-                      </span>
-                    )}
-                  </span>
-                </div>
-                {/* Scaled against the top of the funnel, so the bars are
-                    comparable. A bar scaled to its own step looks full at every
-                    step and says nothing. */}
-                <div className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${width}%` }}
-                    role="presentation"
-                  />
-                </div>
+      <section>
+        <h3 className="h3" style={{ marginBottom: 12 }}>Where conversations stop</h3>
+        <div className="fun">
+          {data.funnel.map((step) => (
+            <div key={step.stage}>
+              <div className="st">
+                <span>{step.label}</span>
+                <span className="num">{step.reached}{step.stoppedHere > 0 && <small>{step.stoppedHere} stopped here</small>}</span>
               </div>
-            );
-          })}
-
+              {/* Scaled against the top of the funnel, so the bars are comparable. */}
+              <div className="tr2" role="presentation"><i style={{ width: `${topOfFunnel > 0 ? (step.reached / topOfFunnel) * 100 : 0}%` }} /></div>
+            </div>
+          ))}
           {worst && (
-            <p className="mt-2 flex items-start gap-2 rounded-md bg-surface-sunken p-3 text-sm text-text-secondary">
-              <MessageCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-warning"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>
-                Your biggest loss is between{' '}
-                <span className="font-medium text-text-primary">
-                  {data.funnel.find((s) => s.stage === worst.from)?.label.toLowerCase()}
-                </span>{' '}
-                and{' '}
-                <span className="font-medium text-text-primary">
-                  {data.funnel.find((s) => s.stage === worst.to)?.label.toLowerCase()}
-                </span>
-                : <span className="fd-figure">{worst.lost}</span> people, which is{' '}
-                <span className="fd-figure">{Math.round(worst.rate * 100)}%</span> of everyone
-                who got that far.
-              </span>
+            <p className="worst">
+              Your biggest loss is between <b>{stage(worst.from)}</b> and <b>{stage(worst.to)}</b>:{' '}
+              <span className="num">{worst.lost}</span> people, which is <span className="num">{Math.round(worst.rate * 100)}%</span> of everyone who got that far.
             </p>
           )}
-
-          {data.truncated && (
-            <p className="text-xs text-text-muted">
-              You have more customers than this page reads at once. These figures cover your most
-              recent ones.
-            </p>
-          )}
+          {data.truncated && <p className="none">You have more customers than this page reads at once. These figures cover your most recent ones.</p>}
         </div>
-      </Panel>
+      </section>
     </div>
   );
 }

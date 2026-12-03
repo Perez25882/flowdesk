@@ -26,7 +26,6 @@ const Layout = lazy(() => import('@/components/shared/Layout'));
 const DashboardPage = lazy(() => import('@/pages/Dashboard'));
 const OrdersPage = lazy(() => import('@/pages/Orders'));
 const CustomersPage = lazy(() => import('@/pages/Customers'));
-const CustomerProfilePage = lazy(() => import('@/pages/CustomerProfile'));
 const ProductsPage = lazy(() => import('@/pages/Products'));
 const PaymentsPage = lazy(() => import('@/pages/Payments'));
 const MessagesPage = lazy(() => import('@/pages/Messages'));
@@ -146,7 +145,7 @@ export default function App(): React.JSX.Element {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/customers" element={<CustomersPage />} />
-              <Route path="/customers/:id" element={<CustomerProfilePage />} />
+              <Route path="/customers/:id" element={<CustomersPage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/payments" element={<PaymentsPage />} />
               <Route path="/reports" element={<ReportsPage />} />
