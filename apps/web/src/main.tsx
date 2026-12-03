@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { restoreSession } from './lib/api';
 import './styles/globals.css';
+import './styles/ember.css';
 
 const rootElement = document.getElementById('root');
 
