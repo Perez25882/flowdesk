@@ -75,9 +75,11 @@ export function useConversations(
   filter: InboxFilter,
   q: string,
   assignment: AssignmentFilter,
+  enabled = true,
 ): UseInfiniteQueryResult<InfiniteData<ConversationPage>, Error> {
   return useInfiniteQuery({
     queryKey: ['conversations', filter, q, assignment],
+    enabled,
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ filter, assignment, limit: String(PAGE_SIZE) });

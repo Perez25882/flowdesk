@@ -57,7 +57,7 @@ export const navItems: NavItem[] = [
     mobile: true,
   },
   {
-    label: 'Orders & work',
+    label: 'Orders',
     path: '/orders',
     icon: 'ShoppingCart',
     group: 'today',
@@ -66,7 +66,7 @@ export const navItems: NavItem[] = [
     mobile: true,
   },
   {
-    label: 'Inbox',
+    label: 'Messages',
     path: '/messages',
     icon: 'MessageSquare',
     group: 'today',
@@ -79,25 +79,8 @@ export const navItems: NavItem[] = [
     label: 'Customers',
     path: '/customers',
     icon: 'Users',
-    group: 'records',
+    group: 'today',
     description: 'Who buys from you, and who still owes you.',
-    roles: ['owner', 'MANAGER', 'OPERATIONS'],
-  },
-  {
-    label: 'Products',
-    path: '/products',
-    icon: 'Package',
-    group: 'records',
-    description: 'Your catalogue, prices and stock levels.',
-    feature: 'catalogue',
-    roles: ['owner', 'MANAGER', 'OPERATIONS'],
-  },
-  {
-    label: 'Payments',
-    path: '/payments',
-    icon: 'Wallet',
-    group: 'records',
-    description: 'Mobile money, transfers and cash against each order.',
     roles: ['owner', 'MANAGER', 'OPERATIONS'],
   },
   {
@@ -110,6 +93,23 @@ export const navItems: NavItem[] = [
     // On the mobile bar when it is on at all: a clinic's diary is the first
     // thing they open in the morning, which is what the bar is for.
     mobile: true,
+    roles: ['owner', 'MANAGER', 'OPERATIONS'],
+  },
+  {
+    label: 'Products',
+    path: '/products',
+    icon: 'Package',
+    group: 'today',
+    description: 'Your catalogue, prices and stock levels.',
+    feature: 'catalogue',
+    roles: ['owner', 'MANAGER', 'OPERATIONS'],
+  },
+  {
+    label: 'Payments',
+    path: '/payments',
+    icon: 'Wallet',
+    group: 'records',
+    description: 'Mobile money, transfers and cash against each order.',
     roles: ['owner', 'MANAGER', 'OPERATIONS'],
   },
   {

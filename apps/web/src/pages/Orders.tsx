@@ -68,7 +68,7 @@ function OrderList(): React.JSX.Element {
   const selectedOrderId = params.get('order');
   const mayCreate = can('orders.create');
   const [staffId, setStaffId] = useState('');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => params.get('search') ?? '');
   const query = useDebouncedValue(search, 250);
 
   const view: View = params.get('view') === 'board' ? 'board' : 'list';

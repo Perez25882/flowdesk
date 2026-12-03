@@ -67,7 +67,7 @@ export default function TopBar(): React.JSX.Element {
   const { data: business } = useBusiness(can('settings.read'));
 
   return (
-    <header className="sticky top-0 z-header flex h-14 shrink-0 items-center justify-between gap-3 bg-background/85 px-4 backdrop-blur-md md:h-12 md:px-6">
+    <header className="sticky top-0 z-header flex h-14 shrink-0 items-center justify-between gap-3 bg-background/85 px-4 backdrop-blur-md md:hidden">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
@@ -93,11 +93,7 @@ export default function TopBar(): React.JSX.Element {
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent side="left" className="w-[min(84vw,272px)]">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <Sidebar
-            collapsed={false}
-            variant="sheet"
-            onNavigate={() => setMobileMenuOpen(false)}
-          />
+          <Sidebar onNavigate={() => setMobileMenuOpen(false)} />
         </SheetContent>
       </Sheet>
     </header>

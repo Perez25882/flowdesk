@@ -1,0 +1,80 @@
+/* The signed-in frame, ported from the approved mocks (app.mjs dashCSS, shell.mjs shellCSS). */
+.em-app {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+
+  & > .main { padding: 22px 32px 40px 16px; overflow-y: auto; min-width: 0; outline: 0; }
+  & > .main > .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+}
+
+/* The sidebar. Scoped to itself so it also styles the copy inside the phone sheet. */
+.em-side {
+  padding: 22px 16px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto;
+  color: var(--ink); background: var(--paper); height: 100%;
+
+  & .home { padding: 2px 8px; align-self: flex-start; border-radius: 8px; }
+  & .shop { display: flex; align-items: center; gap: 11px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(12, 12, 13, 0.05), inset 0 0 0 1px var(--line); margin: 18px 0; text-decoration: none; color: inherit; }
+  & .shop .sq { width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex: none; }
+  & .shop > div { min-width: 0; }
+  & .shop b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .shop small { display: block; color: var(--mute); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & .shop svg { margin-left: auto; color: var(--mute); }
+  & .nav { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 12px; color: #4a4945; font-weight: 500; font-size: 14px; text-decoration: none; flex: none; transition: background-color 0.2s ease, color 0.2s ease; }
+  & .nav:hover { background: rgba(12, 12, 13, 0.045); color: var(--ink); }
+  & .nav.on { background: var(--ink); color: #fff; box-shadow: 0 8px 20px -10px rgba(12, 12, 13, 0.7); }
+  & .nav em { margin-left: auto; font-style: normal; font-size: 11.5px; font-weight: 600; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 99px; background: rgba(12, 12, 13, 0.07); display: flex; align-items: center; justify-content: center; }
+  & .nav.on em { background: rgba(255, 255, 255, 0.16); }
+  & .nav em.hot { background: var(--sig); color: #fff; }
+  & .sep { height: 1px; background: var(--line); margin: 8px 12px; flex: none; }
+  & .usage { margin-top: auto; padding: 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; color: inherit; flex: none; }
+  & .usage .row { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 10px; }
+  & .usage b { font-size: 20px; font-weight: 400; letter-spacing: -0.03em; }
+  & .usage small { color: var(--mute); font-size: 12px; }
+  & .meter { height: 6px; border-radius: 99px; background: var(--paper2); overflow: hidden; }
+  & .meter i { display: block; height: 100%; border-radius: 99px; background: var(--sig); }
+  & .me { display: flex; align-items: center; gap: 10px; padding: 14px 8px 0; flex: none; margin-top: auto; }
+  & .usage + .me { margin-top: 0; }
+  & .me > div { min-width: 0; }
+  & .me b { font-size: 13.5px; display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & .me small { font-size: 12px; color: var(--mute); display: flex; align-items: center; gap: 6px; }
+  & .me small i { width: 6px; height: 6px; border-radius: 99px; background: #3fa66a; }
+  & .me small i.off { background: #f4b455; }
+  & .me .out { margin-left: auto; width: 34px; height: 34px; border-radius: 99px; display: flex; align-items: center; justify-content: center; color: var(--mute); flex: none; }
+  & .me .out:hover { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  & :is(a, button):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+}
+
+/* Page head: the mock's `.top` row, shared by every signed-in page. */
+.em-top {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; margin-bottom: 6px; flex-wrap: wrap;
+  & h1 { font-size: 30px; font-weight: 500; letter-spacing: -0.045em; line-height: 1.1; }
+  & .date { color: var(--mute); font-size: 12px; margin-left: 12px; margin-top: 6px; }
+  & .cnt { color: var(--mute); font-size: 13px; margin: 8px 0 0 4px; }
+  & .acts { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+}
+.em-search { display: flex; align-items: center; gap: 10px; width: 300px; height: 42px; padding: 0 8px 0 14px; border-radius: 999px; background: #fff; color: var(--mute); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.2s ease; }
+.em-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.em-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); }
+.em-search input::placeholder { color: var(--mute); }
+.em-search kbd { margin-left: auto; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; padding: 3px 7px; border-radius: 7px; background: var(--paper); color: var(--mute); }
+.em-iconbtn { width: 42px; height: 42px; border-radius: 99px; background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--line); position: relative; flex: none; }
+.em-iconbtn:hover { background: #faf9f7; }
+.em-iconbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.em-iconbtn i { position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 99px; background: var(--sig); box-shadow: 0 0 0 2px #fff; }
+
+@media (max-width: 1023px) {
+  .em-app > .main { padding: 18px 20px 40px; }
+  .em-search { width: 220px; }
+}
+@media (max-width: 767px) {
+  .em-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .em-app > .em-side { display: none; }
+  .em-app > .main { padding: 14px 16px 96px; }
+  .em-top h1 { font-size: 26px; }
+  .em-top .acts { margin-left: 0; width: 100%; }
+  .em-search { width: 100%; flex: 1; }
+}

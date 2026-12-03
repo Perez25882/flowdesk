@@ -26,9 +26,10 @@ export interface ReportSummary {
   previous: { revenue: number; orders: number };
 }
 
-export function useReport(days: ReportWindow): UseQueryResult<ReportSummary, Error> {
+export function useReport(days: ReportWindow, enabled = true): UseQueryResult<ReportSummary, Error> {
   return useQuery({
     queryKey: ['reports', days],
+    enabled,
     queryFn: () => apiFetch<ReportSummary>(`/reports?days=${days}`),
     staleTime: 5 * 60 * 1000,
   });
