@@ -54,7 +54,15 @@ export function useCustomers(search?: string, tag?: string, hasBalance?: boolean
 export function useCustomerDetail(customerId: string | null): UseQueryResult<CustomerProfile, Error> {
   return useQuery({
     queryKey: ['customers', 'detail', customerId],
-    queryFn: () => apiFetch<CustomerProfile>(`/customers/${customerId}`),
+    // The API returns { customer, orders, payments }; the profile reads the customer's fields at the top level.
+    queryFn: async () => {
+      const { customer, orders, payments } = await apiFetch<{
+        customer: Customer;
+        orders: CustomerProfile['orders'];
+        payments: CustomerProfile['payments'];
+      }>(`/customers/${customerId}`);
+      return { ...customer, orders, payments };
+    },
     enabled: !!customerId,
     staleTime: 30_000,
   });
