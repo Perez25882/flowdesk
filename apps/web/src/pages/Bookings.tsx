@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, Check, Clock, Plus, Trash2, UserX, X } from 'lucide-react';
+import { CalendarDays, Check, Clock, Trash2, UserX, X } from 'lucide-react';
 import {
   useAppointments,
   useCreateService,
@@ -11,16 +11,16 @@ import {
   type Service,
 } from '@/hooks/useBookings';
 import EmptyState from '@/components/shared/EmptyState';
-import PageHeader from '@/components/shared/PageHeader';
 import { Panel, PanelHead } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
 import { SkeletonRows } from '@/components/ui/Skeleton';
-import ServiceOperations from '@/components/bookings/ServiceOperations';
+import ServiceOperations, { calendarModes } from '@/components/bookings/ServiceOperations';
 import { getUserRole } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { workspaceFeatures } from '@/config/navigation';
 import { useTabParam } from '@/hooks/useTabParam';
-import { Tabs } from '@/components/ui/Tabs';
+import { Btn, BtnLink, Icon } from '@/components/ember/kit';
+import '@/styles/ember/bookings.css';
 import { cn, formatCurrency } from '@/lib/utils';
 
 const EMPTY_SERVICE = {
@@ -54,6 +54,7 @@ export default function BookingsPage(): React.JSX.Element {
   const business = useBusiness();
   const [tab, setTab] = useTabParam<Tab>('view', bookingViews,
     manager && !workspaceFeatures(business.data).service && !business.data?.serviceSettings?.enabled ? 'diary' : 'operations');
+  const [calendar, setCalendar] = useTabParam('calendar', calendarModes, 'day');
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_SERVICE);
   const [previewServiceId, setPreviewServiceId] = useState<string | null>(null);
@@ -93,24 +94,28 @@ export default function BookingsPage(): React.JSX.Element {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Bookings"
-        description="What you offer, and who is coming in."
-        actions={
-          tab === 'services' ? (
-            <Button
-              size="sm"
-              onClick={() => setShowForm((open) => !open)}
-              leadingIcon={<Plus className="h-4 w-4" strokeWidth={2} />}
-            >
-              Add a service
-            </Button>
-          ) : null
-        }
-      />
-
-      <Tabs label="Booking workspace" options={bookingTabs} value={tab} onChange={setTab} />
+    <div className="em-page em-book flex flex-col gap-5">
+      <div className="em-top">
+        <h1>Bookings</h1>
+        <div className="acts">
+          <label className="em-fbtn">
+            {bookingTabs.find((option) => option.value === tab)?.label}
+            <Icon name="down" size={14} />
+            <select aria-label="Booking workspace" value={tab} onChange={(event) => setTab(event.target.value as Tab)}>
+              {bookingTabs.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+          {tab === 'operations' && (
+            <div className="em-seg" role="group" aria-label="Calendar view">
+              {([['day', 'Day'], ['week', 'Week'], ['list', 'List']] as const).map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={calendar === value} onClick={() => setCalendar(value)}>{label}</button>
+              ))}
+            </div>
+          )}
+          {tab === 'operations' && manager && <BtnLink to="#reserve" kind="ink" sm icon="plus">New booking</BtnLink>}
+          {tab === 'services' && <Btn kind="ink" sm icon="plus" onClick={() => setShowForm((open) => !open)}>Add a service</Btn>}
+        </div>
+      </div>
 
       {tab === 'operations' && <ServiceOperations manager={manager} />}
 

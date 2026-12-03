@@ -2,37 +2,37 @@ import { cloneElement, useEffect, useId, useRef, useState, type FormEvent, type 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTabParam } from '@/hooks/useTabParam';
-import { Tabs } from '@/components/ui/Tabs';
 import { Button } from '@/components/ui/Button';
 import { Panel, PanelHead } from '@/components/ui/Panel';
 import { InvoiceCheckout, type InvoiceCheckoutView } from '@/components/orders/InvoiceCheckout';
 import { useCustomers } from '@/hooks/useCustomers';
 import { apiFetch } from '@/lib/api';
 import { formatCurrency } from '@/lib/utils';
+import { DayBoard, ServiceRail } from './DayBoard';
 
 type Hours = { day: number; open: string; close: string }[];
-type Settings = { enabled: boolean; timeZone: string; hours: Hours; closures: string[]; reminderMinutes: number | null;
+export type Settings = { enabled: boolean; timeZone: string; hours: Hours; closures: string[]; reminderMinutes: number | null;
   followupEnabled: boolean; templateName: string | null; templateLanguage: string | null; revision: number };
 type Resource = { id: string; name: string; staffId: string | null; hours: Hours | null; closures: string[]; active: boolean };
 type Rules = { category: string; prepMinutes: number; leadMinutes: number; advanceDays: number; holdMinutes: number;
   changeNoticeMinutes: number; noShowMinutes: number; maximumQuantity: number; approvalRequired: boolean;
   payment: { kind: string; percent?: number; amountMinor?: number }; staff: string[]; equipment: string[][];
   location: string; deliveryArea?: string; instructions: string; questions: string[]; stages: string[] };
-type Service = { id: string; name: string; description: string | null; durationMinutes: number; bufferMinutes: number; capacity: number;
+export type Service = { id: string; name: string; description: string | null; durationMinutes: number; bufferMinutes: number; capacity: number;
   price: string; active: boolean; bookingRules: Rules; bookingRevision: number };
 type Lead = { id: string; customerId: string; serviceId: string | null; status: string; revision: number; requirements: string | null;
   assignedStaffId: string | null; followupAt: string | null; budgetMinor: number | null;
   supportCase?: { id: string; state: string } | null };
-type Visit = { appointmentId: string; assignedStaffId: string | null; revision: number; stageIndex: number; state: string;
+export type Visit = { appointmentId: string; assignedStaffId: string | null; revision: number; stageIndex: number; state: string;
   customerId?: string; invoiceId?: string | null; paymentReviewAt?: string | null; holdUntil?: string | null; approvalRequired?: boolean; approvedAt?: string | null;
   appointment: { reference: string; startsAt: string; endsAt: string; customer: { name: string | null } };
   service: { name: string; timeZone: string; location: string; instructions: string; stages: string[] };
   history: { revision: number; action: string; evidence: string | null; createdAt: string }[];
   notices?: { kind: string; dueAt: string; reason: string | null; checkedAt: string | null; send: { state: string; reason: string | null } | null }[] };
-type Staff = { id: string; name: string };
+export type Staff = { id: string; name: string };
 type Workbench = { visits: Visit[]; truncated?: boolean; settings?: Settings | null; resources?: Resource[]; services?: Service[]; leads?: Lead[]; staff?: Staff[];
   closedServiceRevenue?: string };
-type Options = { serviceRevision: number; settingsRevision: number; slots: { startsAt: string; localTime: string }[];
+export type Options = { serviceRevision: number; settingsRevision: number; slots: { startsAt: string; localTime: string }[];
   terms: { total: string; deposit: string; approvalRequired: boolean } };
 type Save = (method: 'PUT' | 'POST' | 'PATCH', path: string, body: unknown) => Promise<void>;
 const root = '/service-operations';
@@ -46,8 +46,7 @@ const number = (form: FormData, name: string) => Number(value(form, name));
 const list = (text: string) => text.split(/[,\n]/).map((entry) => entry.trim()).filter(Boolean);
 const displayDate = (instant: string, timeZone: string) =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(new Date(instant));
-const calendarModes = ['list', 'day', 'week'] as const;
-const calendarTabs = [{ value: 'list', label: 'List' }, { value: 'day', label: 'Day' }, { value: 'week', label: 'Seven days' }] as const;
+export const calendarModes = ['day', 'week', 'list'] as const;
 const dayLength = 86_400_000;
 function dateInZone(date: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
@@ -416,7 +415,7 @@ function LeadForm({ services, save }: { services: Service[]; save: Save }) {
 export default function ServiceOperations({ manager }: { manager: boolean }): React.JSX.Element {
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
-  const [calendar, setCalendar] = useTabParam('calendar', calendarModes, 'list');
+  const [calendar] = useTabParam('calendar', calendarModes, 'day');
   const [date, setDate] = useState('');
   const visitId = params.get('visit');
   const base = useQuery({ queryKey: ['service-operations', 'workbench', manager], queryFn: () => apiFetch<Workbench>(root), refetchInterval: 20_000 });
@@ -444,8 +443,32 @@ export default function ServiceOperations({ manager }: { manager: boolean }): Re
     const local = dateInZone(new Date(visit.appointment.startsAt), timeZone);
     return local >= firstDay && local < lastDay;
   });
+  const board = calendar === 'day' && !visitId;
+  const appointments = board ? <>
+    {filtered.isError && <p role="alert">The requested appointments are unavailable.{' '}
+      <button className="underline" onClick={() => void filtered.refetch()}>Try again</button></p>}
+    <div className="cal">
+      <DayBoard day={firstDay} setDay={setDate} visits={filtered.data ? visits ?? [] : []} staff={staff} settings={settings} timeZone={timeZone} />
+      <ServiceRail services={services} timeZone={timeZone} />
+    </div>
+  </> : <Panel><PanelHead title={manager ? 'Service appointments' : 'Assigned appointments'} />
+      <div className="grid gap-2 px-4">
+        {visitId ? <Button size="sm" variant="secondary" className="justify-self-start" onClick={() => setParams((previous) => {
+          const next = new URLSearchParams(previous); next.delete('visit'); return next;
+        })}>Show all appointments</Button> : calendar === 'week' && <label className="text-sm">Starting date ({timeZone}) <input className={control} type="date" value={firstDay}
+            onChange={(event) => { if (event.target.value) setDate(event.target.value); }} /></label>}
+        {range && filtered.isPending && <p role="status">Loading appointments…</p>}
+        {range && filtered.isError && <p role="alert">The requested appointments are unavailable.{' '}
+          <button className="underline" onClick={() => void filtered.refetch()}>Try again</button></p>}
+        {source?.truncated && <p className="text-sm text-text-secondary">Showing up to 100 appointments. Choose a day to narrow the results.</p>}
+      </div>
+      {closedServiceRevenue && <p className="px-4 pt-3 text-sm">Verified receipts for completed services {formatCurrency(Number(closedServiceRevenue))}</p>}
+      <ul className={padding}>{visits?.length === 0 ? <li>No service appointments in this view.</li> : visits?.map((visit) =>
+        <AppointmentCard key={visit.appointmentId} visit={visit} manager={manager} staff={staff} save={save} />)}</ul>
+    </Panel>;
   // minmax(0, 1fr): a section's min-content (such as an hours row) must not widen the column at 320px.
   return <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    {appointments}
     {manager && <div id="service-setup"><Panel><PanelHead title="Service setup" /><div className={padding}>
       <CalendarSettings settings={settings ?? null} save={save} />
       {settings && <>
@@ -483,25 +506,7 @@ export default function ServiceOperations({ manager }: { manager: boolean }): Re
           </div>
         </details>)}
       </div></Panel>
-      <Panel><PanelHead title="Reserve a service" /><div className={padding}><BookingForm services={services} leads={leads} save={save} /></div></Panel>
+      <div id="reserve"><Panel><PanelHead title="Reserve a service" /><div className={padding}><BookingForm services={services} leads={leads} save={save} /></div></Panel></div>
     </>}
-    <Panel><PanelHead title={manager ? 'Service appointments' : 'Assigned appointments'} />
-      <div className="grid gap-2 px-4">
-        {visitId ? <Button size="sm" variant="secondary" className="justify-self-start" onClick={() => setParams((previous) => {
-          const next = new URLSearchParams(previous); next.delete('visit'); return next;
-        })}>Show all appointments</Button> : <>
-          <Tabs label="Calendar view" options={calendarTabs} value={calendar} onChange={setCalendar} />
-          {calendar !== 'list' && <label className="text-sm">Starting date ({timeZone}) <input className={control} type="date" value={firstDay}
-            onChange={(event) => { if (event.target.value) setDate(event.target.value); }} /></label>}
-        </>}
-        {range && filtered.isPending && <p role="status">Loading appointments…</p>}
-        {range && filtered.isError && <p role="alert">The requested appointments are unavailable.{' '}
-          <button className="underline" onClick={() => void filtered.refetch()}>Try again</button></p>}
-        {source?.truncated && <p className="text-sm text-text-secondary">Showing up to 100 appointments. Choose a day to narrow the results.</p>}
-      </div>
-      {closedServiceRevenue && <p className="px-4 pt-3 text-sm">Verified receipts for completed services {formatCurrency(Number(closedServiceRevenue))}</p>}
-      <ul className={padding}>{visits?.length === 0 ? <li>No service appointments in this view.</li> : visits?.map((visit) =>
-        <AppointmentCard key={visit.appointmentId} visit={visit} manager={manager} staff={staff} save={save} />)}</ul>
-    </Panel>
   </div>;
 }
