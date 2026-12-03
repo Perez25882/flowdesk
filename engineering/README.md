@@ -44,6 +44,8 @@ This directory contains the versioned engineering record. It is separate from th
 | [Batch 5 product audit](batch-5/audit.md) | Feature disposition, defects, dependencies and acceptance |
 | [Batch 5 workspace contract](batch-5/contract.md) | Navigation, onboarding, permissions, financial presentation and accessibility |
 | [Batch 5 acceptance](batch-5/report.md) | Command evidence, journey matrix and recommendation |
+| [Batch 5 completion register](batch-5/completion.md) | Outstanding workstreams and restartable verification |
+| [Conversation ownership](batch-5/conversation-ownership.md) | Inbox role boundaries, read state and replay |
 
 ## Engineering conventions
 

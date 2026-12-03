@@ -319,6 +319,9 @@ describe.skipIf(!databaseUrl || !redisUrl)(
     ])('commits, archives and hands off signed %s content (%s, %s)', async (type, bytes, mime) => {
       const business = await tenant();
       const phone = business.waPhoneNumberId!;
+      const binding = await prisma.whatsAppPhoneOwnership.findFirstOrThrow({ where: { phoneNumberId: phone, businessId: business.id, endedAt: null } });
+      // This case exercises an established sender. The ownership-boundary cases below use exact transition times.
+      await prisma.whatsAppPhoneOwnership.update({ where: { id: binding.id }, data: { startedAt: new Date(Date.now() - 5_000) } });
       const { event } = media(type, bytes, mime);
       expect((await signed([envelope(phone, [event])])).json().data.acceptedMedia).toBe(1);
       expect(await receipt(phone, event.id)).toMatchObject({

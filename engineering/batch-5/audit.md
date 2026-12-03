@@ -44,3 +44,7 @@ Implementation preserves the existing authenticated route names and domain servi
 | Legacy booking forms encoded a JSON string twice. | Hooks now pass the form object through the central API encoder. |
 | Case lists support assignees. Generic conversation assignment and a dedicated unread/read receipt remain open. | Explicit gap. Inbox still presents unhandled and case assignment states from durable records. |
 | No automated inventory covers every legacy modal, action and responsive state. | Track any uncovered cases in the acceptance report and continue the product-wide traversal. |
+
+## Completion changes
+
+The inbox now exposes generic responsibility, per-reader counts and explicit read controls. The service records separate histories for thread assignment and support cases. The Work Center and customer records use stable page ordering for equal timestamps. Reports verify current staff membership, and exported product descriptions are neutralized before spreadsheet interpretation. See [completion evidence](report.md#completion-assignment) for the observed journeys and remaining product controls.

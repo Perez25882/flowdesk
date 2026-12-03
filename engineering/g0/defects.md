@@ -1,5 +1,9 @@
 # G0 defect register
 
+## Batch 5 completion follow-up
+
+The [completion register](../batch-5/completion.md) tracks the product assurance gaps separately from the original G0 inventory. The conversation rollout adds authenticated thread responsibility and per-reader acknowledgments, with a transactionally ordered inbound position. Reports require current staff membership. Spreadsheet exports neutralize formula prefixes, including leading whitespace. Inbox and Work Center pagination use ID tie-breakers. See the [Batch 5 acceptance evidence](../batch-5/report.md#completion-assignment) for executed migration, scope and browser checks.
+
 **P0** blocks a production-grade rollout because it can lose accepted business work, misstate cash or bypass access control. **P1** requires a bounded fix or a verified mitigation before enabling the affected workflow. **P2** is a follow-up. Evidence labels distinguish a local reproduction, a test that encodes existing behavior, an inspected source path, and an unverified deployment or concurrency scenario.
 
 **D-02 G1-02 remediation.** Delivery scope now applies at the route and service, with mutation authorization repeated under an order row lock. Rider lists and counts are assignment-scoped. Financial statistics require `revenue.read`, and rider order responses omit structured financial data. See the [role contract and threat model](../g1/delivery-authorization.md) and [verification record](../g1/delivery-authorization-verification.md). The table below retains the G0 reproduction. G1-09 tracks durable recovery of external shipment effects.

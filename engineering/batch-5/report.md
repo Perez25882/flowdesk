@@ -1,5 +1,7 @@
 # Batch 5 engineering acceptance
 
+See [completion assignment](#completion-assignment) for the current run. The original Batch 5 record below is retained as historical evidence.
+
 **Recommendation — BLOCKED for full Batch 5 acceptance.** The connected owner and staff workspaces have local verification. General conversation assignment and read state, complete traversal, and manual accessibility evidence still have required work. The [product audit](audit.md), [workspace contract](contract.md) and [continuity file](progress.md) document the implementation and the remaining checks.
 
 ## Source
@@ -100,3 +102,31 @@ Complete the inbox acceptance gap with tenant-aware conversation assignment and 
 ## Evidence location
 
 The Windows verification directory is `C:/fd5-c3bc63a/`. Start with `5162-static-status.log`, `final-regression.log`, `final-regression-repeat.log`, `5162-interruptions.log`, `47c5689-signup.log`, `47c5689-product-repeat.log`, `5162-product-test.log`, `5162-commerce-final.log`, `5162-browser.log`, `5162-workflow.log` and `5162-smoke.log`. These local transcripts are supplementary. The commands, exit codes, counts and decision above are tracked here for a new session.
+
+## Completion assignment
+
+The completion starts at `ed104ecc051e351e5c8f4287b4d44f8bf33e9b43`, equal to `origin/codex/batch-5-product`, and descends from approved Batch 4 source `98f0022acffa1af3b007e9a2e20f8bd3b1547224`. The tested application revision is `73efdd4a6be92bb38d66c3d80bb2be0c6fb7c13a`. The [completion register](completion.md) tracks each workstream. The [ownership contract](conversation-ownership.md) identifies which roles can assign and how read positions and duplicates behave. The existing `launch` checkout was preserved with 44 pre-existing changes.
+
+### Executed completion evidence
+
+| Command | Observed result |
+| --- | --- |
+| `pnpm install --frozen-lockfile --offline`, `pnpm db:generate`, `pnpm run build --force`, `pnpm run typecheck --force`, `pnpm run lint --force` | All exited 0. The first cold build used a fresh Git archive. The corrected revision used the same isolated archive with the tracked source delta and frozen dependencies. |
+| `pnpm run test --force` | Exit 0 on the corrected revision. The earlier run exposed four incompatible old inbox summary assertions and an SSE event-list assertion. The summary input remains compatible and the shared contract test now includes the new event. |
+| `pnpm db:migrate` and `pnpm exec prisma migrate status --schema prisma/schema.prisma` | Empty fixture and representative historical paths passed. With 40 total migrations, the exact old Batch 5 backup and independent restore both passed the inbox backfill. The seeded inbound and outbound identities were preserved. |
+| `pg_dump --format=custom`, `createdb`, `pg_restore --exit-on-error`, and `psql -X -v ON_ERROR_STOP=1` on the independent restore | Exit 0 for each step. SQL verified the restored inbox count against the preserved inbound history for the historical customer. Files `batch4-preupgrade.sql` and `batch5-inbox-preupgrade.sql` describe the synthetic records. |
+| `node apps/api/tests/fixtures/retail-signoff-browser.mjs` | Exit 0 twice with fresh fixtures on `f3a24a9`. The fixture checks signup, synthetic email, owner setup, catalogue variant, duplicate signed inquiry, exact quote and purchase, one provider checkout across a rapid duplicate click and reload, signed settlement, stock, preparation, pickup and delivered notification. The subsequent runtime diff affects customer directory paging. |
+| `node apps/api/tests/fixtures/service-operations-browser.mjs` | Exit 0 on the compiled completion candidate. The added browser path exercised a capacity conflict and stale decision over the actual API, then cancelled the fresh hold and verified capacity release. |
+| `node apps/api/tests/fixtures/batch-commerce-browser.mjs` | Exit 0. A settled standalone invoice accepted an owner-recorded GHS 5 outbound ledger entry with seller attestation and created zero additional checkout requests. |
+| `node apps/api/tests/fixtures/product-workspace-browser.mjs` | Core assertions observed assignment across live sessions with Redis fan-out, separate reads after refresh, failed claim after role revocation, keyboard modal handling and downloads from two separate tenant contexts. Earlier runs exited 1 in the extended layout/audit stage, including a heading reported hidden. |
+| `pnpm smoke:fixture` | Exit 0 on the corrected compiled application. |
+
+The first complete regression campaign for the completion branch ran 32 assistant tests and 430 other selected cases. There were 461 passes and one failure. The new workflow pagination fixture omitted the required deadline on its seed rows. The implementation's tests use actual Fastify, PostgreSQL and Redis. The focused and full repeat commands follow the existing [verification procedure](#verification-procedure) with `tests/inbox-ownership.integration.test.ts` appended to `@suites`.
+
+### Remaining acceptance boundaries
+
+- General inbox ownership, scoped report access and a checkout-to-fulfillment chain have positive local evidence. Service expiry, late deposit, staff availability and rescheduling have prior or repeated integration coverage. Complete browser exception coverage remains open.
+- The browser tested a pending inbox claim after revocation. Additional in-flight approval and financial role-change browser paths remain open.
+- The audit requires per-control expected behavior, real authorization and success/failure coverage for every enabled path. A DOM inventory is one part of that evidence. Complete legacy interaction traversal remains open.
+- Windows Narrator was present as `C:/Windows/System32/Narrator.exe`. Chromium ran headless and the test harness captured no screen-reader output. Manual screen-reader tests and native 200% and 400% zoom tests remain open. The report records layout-width probes and automated Axe separately.
+- Verification used synthetic mail, WhatsApp and payment transports and disposable local PostgreSQL/Redis. Live accounts, deployment and hosted assurance belong to separately approved Batch 6 work.
