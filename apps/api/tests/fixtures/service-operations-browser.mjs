@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-setTimeout(() => process.exit(1), 240_000).unref();
+setTimeout(() => process.exit(1), 360_000).unref();
 for (const name of ['DATABASE_URL', 'REDIS_URL']) {
   const url = new URL(process.env[name]);
   if (url.hostname !== '127.0.0.1' || !url.port || (name === 'DATABASE_URL' && !url.pathname.startsWith('/flowdesk_g1_')) ||
@@ -248,14 +248,17 @@ try {
   console.log('Browser rejected competing capacity and a stale decision, then cancelled the refreshed hold and released capacity.');
 
   await page.goto(url + '/bookings?view=operations');
-  await page.getByText('Add a managed service', { exact: true }).click();
-  await page.getByLabel('Service name').fill('Flexible follow-up');
-  await page.getByLabel('Service location').fill('Fixture workshop');
-  await page.getByLabel('Price (GHS)').fill('10');
-  await page.getByLabel('Minimum notice minutes').fill('0');
-  await page.getByLabel('Change notice minutes').fill('0');
-  await page.getByRole('checkbox', { name: 'Workshop technician' }).check();
-  await page.getByRole('button', { name: 'Save service', exact: true }).click();
+  const addService = page.locator('summary').filter({ hasText: /^Add a managed service$/ });
+  await addService.click();
+  // Each existing service keeps its own (closed) edit form with the same labels; scope to the new one.
+  const serviceForm = addService.locator('xpath=..');
+  await serviceForm.getByLabel('Service name').fill('Flexible follow-up');
+  await serviceForm.getByLabel('Service location').fill('Fixture workshop');
+  await serviceForm.getByLabel('Price (GHS)').fill('10');
+  await serviceForm.getByLabel('Minimum notice minutes').fill('0');
+  await serviceForm.getByLabel('Change notice minutes').fill('0');
+  await serviceForm.getByRole('checkbox', { name: 'Workshop technician' }).check();
+  await serviceForm.getByRole('button', { name: 'Save service', exact: true }).click();
   const flexible = await waitFor(() => prisma.service.findFirst({ where: { businessId: business.id, name: 'Flexible follow-up' } }), 'flexible service');
   await page.getByLabel('Service to book').selectOption(flexible.id);
   await page.getByLabel('Customer', { exact: true }).selectOption(customer.id);
@@ -274,6 +277,61 @@ try {
   await page.getByRole('button', { name: 'Record appointment action' }).click();
   await waitFor(async () => (await prisma.appointment.findUniqueOrThrow({ where: { id: booking.appointmentId } })).startsAt.toISOString() === alternate,
     'rescheduled appointment');
+
+  // An unpaid hold expires, releasing its time; a deposit that settles afterwards is kept for owner review, never re-booked.
+  await page.goto(url + '/bookings?view=operations');
+  await page.getByLabel('Service to book').selectOption(service.id);
+  await page.getByLabel('Customer', { exact: true }).selectOption(customer.id);
+  await page.getByRole('button', { name: 'Find available times' }).click();
+  await page.getByLabel('Available times').selectOption({ index: 1 });
+  const reserved = page.waitForResponse((candidate) => candidate.url().endsWith('/service-operations/visits') && candidate.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Reserve appointment', exact: true }).click();
+  if ((await reserved).status() !== 201) throw new Error('Expected a fresh deposit hold');
+  const lapsing = await waitFor(() => prisma.serviceVisit.findFirst({ where: { businessId: business.id, state: 'HELD', appointment: { serviceId: service.id } },
+    include: { appointment: true } }), 'deposit hold');
+  await page.goto(url + '/bookings?view=operations&visit=' + lapsing.appointmentId);
+  await page.getByText(/^Hold expires /).waitFor();
+  if (lapsing.approvalRequired) {
+    await page.getByLabel('Appointment action').selectOption('APPROVE');
+    await page.getByLabel('Evidence or staff notes').fill('Owner approved this repair');
+    await page.getByRole('button', { name: 'Record appointment action' }).click();
+    await waitFor(async () => (await prisma.serviceVisit.findUniqueOrThrow({ where: { appointmentId: lapsing.appointmentId } })).approvedAt, 'approved hold');
+  }
+  await page.getByText('View invoice and deposit', { exact: true }).click();
+  await page.getByRole('button', { name: 'Send payment link' }).click();
+  const late = await waitFor(() => initial.find((item) => item.metadata.flowdeskInvoiceId === lapsing.invoiceId), 'late deposit checkout');
+  await page.getByRole('link', { name: 'Open existing payment link' }).waitFor();
+  await prisma.serviceVisit.update({ where: { appointmentId: lapsing.appointmentId }, data: { holdUntil: new Date(Date.now() - 2_000) } });
+  await recoverWorkflows(new Date());
+  await waitFor(async () => (await prisma.serviceVisit.findUniqueOrThrow({ where: { appointmentId: lapsing.appointmentId } })).state === 'EXPIRED', 'expired hold');
+  await page.reload();
+  await page.getByText(/ · expired$/).waitFor();
+  if (await page.getByText(/^Hold expires /).count() || await page.getByLabel('Appointment action').count()) throw new Error('An expired hold still offered hold actions');
+  await page.getByText('View invoice and deposit', { exact: true }).click();
+  await page.getByLabel('Service invoice').getByText(/ · /).first().waitFor();
+  if (await page.getByRole('button', { name: 'Send payment link' }).count()) throw new Error('An expired hold still offered a new payment link');
+  if (await prisma.serviceReservation.count({ where: { appointmentId: lapsing.appointmentId, releasedAt: null } })) throw new Error('Expiry retained a capacity claim');
+  const lateCharge = { id: 99002, reference: late.reference, amount: late.amount, currency: 'GHS', status: 'success', domain: 'test',
+    paid_at: new Date().toISOString(), channel: 'card', subaccount: { subaccount_code: late.subaccount }, metadata: late.metadata };
+  charges.set(late.reference, lateCharge);
+  const lateEvent = JSON.stringify({ event: 'charge.success', data: lateCharge });
+  const lateCallback = await app.inject({ method: 'POST', url: '/api/v1/webhooks/paystack', payload: lateEvent, headers: {
+    'content-type': 'application/json', 'x-paystack-signature': createHmac('sha512', paySecret).update(lateEvent).digest('hex'),
+  } });
+  if (lateCallback.statusCode !== 200) throw new Error('Signed late settlement failed');
+  await drainPaystackReceipts(business.id);
+  await recoverWorkflows(new Date());
+  const reviewed = await waitFor(async () => {
+    const visit = await prisma.serviceVisit.findUniqueOrThrow({ where: { appointmentId: lapsing.appointmentId }, include: { history: true } });
+    return visit.paymentReviewAt ? visit : null;
+  }, 'late payment review');
+  if (reviewed.state !== 'EXPIRED' || !reviewed.history.some((entry) => entry.action === 'LATE_PAYMENT_REVIEW') ||
+      await prisma.payment.count({ where: { invoiceId: lapsing.invoiceId, confidence: 'GATEWAY_CONFIRMED' } }) !== 1) {
+    throw new Error('A late deposit was not preserved for review on the expired visit');
+  }
+  await page.reload();
+  await page.getByText('Payment requires review.', { exact: true }).waitFor();
+  console.log('Browser showed an expired hold without hold actions or a new payment link, released its time, and kept a late verified deposit for owner review.');
 
   await page.goto(url + '/bookings?view=operations');
   const resourceSummary = page.locator('summary').filter({ hasText: /^Workshop technician$/ });
@@ -295,6 +353,7 @@ try {
   await new Promise((done) => gateway.close(done));
   await queue.close();
   await outboundWorker.close();
+  app.server.closeAllConnections();
   await app.close();
   await prisma.$disconnect();
   await disconnectRedis();
