@@ -135,7 +135,7 @@ export default function BottomNav(): React.JSX.Element {
               </span>
 
               <span>{item.label}</span>
-              {badgeCount > 0 && <span className="sr-only">{`, ${badgeCount} pending`}</span>}
+              {badgeCount > 0 && <span className="sr-only">{`, ${badgeCount} needing attention`}</span>}
             </button>
           );
         })}
@@ -143,7 +143,11 @@ export default function BottomNav(): React.JSX.Element {
         <button
           type="button"
           onClick={() => setMoreOpen(true)}
-          aria-label="More sections"
+          aria-label={
+            overflowBadgeCount > 0
+              ? `More sections, ${overflowBadgeCount} needing attention`
+              : 'More sections'
+          }
           className="relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 pt-1.5 text-2xs font-medium text-text-secondary transition-colors duration-fast ease-out active:bg-surface-hover"
         >
           <span className="relative">
@@ -193,6 +197,7 @@ export default function BottomNav(): React.JSX.Element {
                       {badgeCount > 0 && (
                         <span className="fd-figure rounded-sm bg-danger-muted px-1.5 py-px text-2xs font-semibold text-danger">
                           {badgeCount}
+                          <span className="sr-only"> needing attention</span>
                         </span>
                       )}
                     </button>

@@ -163,13 +163,42 @@ try {
   await staffPage.getByText('Assigned to Fixture inbox operator', { exact: true }).waitFor({ timeout: 8000 });
   await staffPage.getByLabel('Filter by assignment', { exact: true }).selectOption('mine');
   await staffPage.getByRole('complementary', { name: 'Conversations' }).getByRole('button', { name: /Retail fixture customer/ }).waitFor();
+  // The sidebar announces the per-reader unread count; it must follow explicit read actions, not page visits.
+  // Desktop shows Inbox in the sidebar; on a phone it sits in the More sheet. Both announce "N needing attention".
+  const unreadBadge = async (page) => {
+    await page.locator('aside[aria-label="Main"]:visible, nav[aria-label="Primary"]:visible').first().waitFor();
+    const labels = await page.locator('aside[aria-label="Main"] button:visible, nav[aria-label="Primary"] button:visible').allTextContents();
+    let inbox = labels.find((label) => label.includes('Inbox'));
+    if (inbox === undefined) {
+      await page.getByRole('button', { name: /^More sections/ }).click();
+      const sheet = page.getByRole('dialog', { name: 'More' });
+      inbox = await sheet.getByRole('button', { name: /^Inbox/ }).textContent();
+      await page.keyboard.press('Escape');
+      await sheet.waitFor({ state: 'hidden' });
+    }
+    assert.ok(inbox, 'Inbox navigation is not reachable');
+    return Number(inbox.match(/(\d+) needing attention/)?.[1] ?? 0);
+  };
+  const badgeBecomes = async (page, expected) => {
+    for (let attempt = 0; attempt < 40 && await unreadBadge(page) !== expected; attempt++) await page.waitForTimeout(250);
+    assert.equal(await unreadBadge(page), expected);
+  };
+  const ownerUnread = await unreadBadge(owner);
+  const staffUnread = await unreadBadge(staffPage);
+  assert.ok(ownerUnread >= 1 && staffUnread >= 1, 'The open unread thread was not counted for both readers');
   await ownership.getByRole('button', { name: 'Mark read', exact: true }).focus();
   await owner.keyboard.press('Enter');
   await ownership.getByRole('button', { name: 'Mark unread', exact: true }).waitFor();
+  await badgeBecomes(owner, ownerUnread - 1);
   await staffPage.getByRole('button', { name: 'Mark read', exact: true }).waitFor();
+  await staffPage.reload();
+  await badgeBecomes(staffPage, staffUnread);
   await owner.reload();
+  await badgeBecomes(owner, ownerUnread - 1);
   await ownership.getByRole('button', { name: 'Mark unread', exact: true }).click();
   await ownership.getByText('Marked unread', { exact: true }).waitFor();
+  await badgeBecomes(owner, ownerUnread);
+  console.log('Sidebar unread counts follow each reader: one owner read does not clear the staff count, and mark unread restores it.');
   await staffPage.getByRole('button', { name: 'Return to shared queue' }).click();
   await ownership.getByText('Unassigned', { exact: true }).waitFor({ timeout: 8000 });
   await staffPage.getByRole('button', { name: 'Claim conversation' }).waitFor();
