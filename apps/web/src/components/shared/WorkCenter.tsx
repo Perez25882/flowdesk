@@ -104,6 +104,7 @@ function Setup({ settings }: { settings: Settings | null }) {
         <label className="text-sm"><input type="checkbox" checked={automatic}
           onChange={(event) => setAutomatic(event.target.checked)} /> Send routine verified order updates automatically</label>
         {save.isError && <p role="alert" className="text-sm">{save.error.message}</p>}
+        {save.isSuccess && <p role="status" className="text-sm text-text-secondary">Workflow settings saved.</p>}
         <div><Button type="submit" size="sm" disabled={save.isPending}>Save settings</Button></div>
       </form>
     </details>

@@ -59,8 +59,10 @@ function Field({ label, children }: { label: string; children: ReactElement<{ id
   return <div className="grid gap-1 min-w-0"><label htmlFor={id}>{label}</label>{cloneElement(children, { id })}</div>;
 }
 
-function Form({ children, submit, onSubmit }: { children: ReactNode; submit: string; onSubmit: (form: FormData) => Promise<void> }) {
+// `done` is announced after a successful submit, for forms that stay on screen after saving.
+function Form({ children, submit, done, onSubmit }: { children: ReactNode; submit: string; done?: string; onSubmit: (form: FormData) => Promise<void> }) {
   const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
   const submitting = useRef(false);
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -69,18 +71,22 @@ function Form({ children, submit, onSubmit }: { children: ReactNode; submit: str
     submitting.current = true;
     const data = new FormData(event.currentTarget);
     setError('');
+    setSaved(false);
     setPending(true);
-    try { await onSubmit(data); } catch (failure) { setError((failure as Error).message); } finally { submitting.current = false; setPending(false); }
+    try { await onSubmit(data); setSaved(true); } catch (failure) { setError((failure as Error).message); } finally { submitting.current = false; setPending(false); }
   }
   return <form onSubmit={save} className="grid gap-3">
     {children}
     <Button type="submit" size="sm" disabled={pending} className="justify-self-start">{pending ? 'Saving…' : submit}</Button>
     {error && <p role="alert">{error}</p>}
+    {saved && done && <p role="status" className="text-sm text-text-secondary">{done}</p>}
   </form>;
 }
 
 function OpeningHours({ current, optional }: { current: Hours; optional?: boolean }) {
   const [hours, setHours] = useState<Hours>(current);
+  // Remove deletes its own button, so focus moves to that day's Add button.
+  const addButtons = useRef<Array<HTMLButtonElement | null>>([]);
   function update(day: number, index: number, key: 'open' | 'close', next: string) {
     setHours((items) => items.map((entry, position) => position === index ? { ...entry, day, [key]: next } : entry));
   }
@@ -96,9 +102,10 @@ function OpeningHours({ current, optional }: { current: Hours; optional?: boolea
         <input type="time" aria-label={day + ' closes'} className={control} value={period.close} required
           onChange={(event) => update(index, position, 'close', event.target.value)} />
         <Button type="button" variant="ghost" size="sm" aria-label={'Remove ' + day + ' hours'}
-          onClick={() => setHours((items) => items.filter((_, i) => i !== position))}>Remove</Button>
+          onClick={() => { setHours((items) => items.filter((_, i) => i !== position)); addButtons.current[index]?.focus(); }}>Remove</Button>
       </div>)}
-      <Button type="button" variant="ghost" size="sm" onClick={() => setHours((items) => [...items, { day: index, open: '09:00', close: '17:00' }])}>
+      <Button type="button" variant="ghost" size="sm" ref={(node) => { addButtons.current[index] = node; }}
+        onClick={() => setHours((items) => [...items, { day: index, open: '09:00', close: '17:00' }])}>
         Add {day} hours
       </Button>
     </div>)}
@@ -106,8 +113,10 @@ function OpeningHours({ current, optional }: { current: Hours; optional?: boolea
 }
 
 function CalendarSettings({ settings, save }: { settings: Settings | null; save: Save }) {
-  return <details open={!settings}><summary className="cursor-pointer font-medium">Business hours and reminders</summary>
-    <div className="pt-3"><Form submit="Save business hours" onSubmit={(data) => save('PUT', '/settings', {
+  // Open until first configured, then left as the owner set it: saving must not collapse the form under the focus.
+  const [initiallyOpen] = useState(!settings);
+  return <details open={initiallyOpen}><summary className="cursor-pointer font-medium">Business hours and reminders</summary>
+    <div className="pt-3"><Form submit="Save business hours" done="Business hours and reminders saved." onSubmit={(data) => save('PUT', '/settings', {
       enabled: data.has('enabled'), revision: settings?.revision ?? 0, timeZone: value(data, 'zone'),
       hours: JSON.parse(value(data, 'hours')), closures: list(value(data, 'closures')), reminderMinutes: number(data, 'reminder') || null,
       followupEnabled: data.has('followup'), templateName: value(data, 'template') || null, templateLanguage: value(data, 'language') || null,
@@ -129,7 +138,7 @@ function CalendarSettings({ settings, save }: { settings: Settings | null; save:
 
 function ResourceForm({ resource, staff, save }: { resource?: Resource; staff: Staff[]; save: Save }) {
   return <details><summary className="cursor-pointer">{resource?.name ?? 'Add staff or equipment'}</summary>
-    <div className="pt-3"><Form submit="Save resource" onSubmit={(data) => {
+    <div className="pt-3"><Form submit="Save resource" done="Resource saved." onSubmit={(data) => {
       const hours = JSON.parse(value(data, 'hours')) as Hours;
       return save(resource ? 'PUT' : 'POST', '/resources' + (resource ? '/' + resource.id : ''), {
         name: value(data, 'name'), staffId: resource ? resource.staffId : value(data, 'staff') || null,
@@ -154,7 +163,7 @@ function CatalogueForm({ service, resources, save }: { service?: Service; resour
   const rules = service?.bookingRules;
   const [payment, setPayment] = useState(rules?.payment.kind ?? 'AFTER_SERVICE');
   return <details><summary className="cursor-pointer">{service?.name ?? 'Add a managed service'}</summary>
-    <div className="pt-3"><Form submit="Save service" onSubmit={(data) => save(service ? 'PUT' : 'POST',
+    <div className="pt-3"><Form submit="Save service" done="Service saved." onSubmit={(data) => save(service ? 'PUT' : 'POST',
       '/catalogue' + (service ? '/' + service.id : ''), {
         revision: service?.bookingRevision ?? 0, name: value(data, 'name'), description: value(data, 'description'),
         durationMinutes: number(data, 'duration'), bufferMinutes: number(data, 'buffer'), capacity: number(data, 'capacity'),
