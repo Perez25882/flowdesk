@@ -120,7 +120,8 @@ function Section({ summary, revision, done, save, defaultOpen = false, children 
   const [open, setOpen] = useState(defaultOpen);
   const [saved, setSaved] = useState(false);
   const message = useRef<HTMLParagraphElement>(null);
-  useEffect(() => { if (saved) message.current?.focus(); }, [saved, revision]);
+  // Only on the save itself: a later refresh (another manager's edit) must not pull focus.
+  useEffect(() => { if (saved) message.current?.focus(); }, [saved]);
   const tracked: Save = async (method, path, body) => { setSaved(false); await save(method, path, body); setSaved(true); };
   return <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary className="cursor-pointer">{summary}</summary>
