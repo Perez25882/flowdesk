@@ -1,0 +1,53 @@
+{
+  "source": "C:/fd5f/logs/controls.json (final.sh on the tested SHA)",
+  "rules": [
+    {
+      "observed": "DISABLED WITHOUT REASON",
+      "label": "^Remove one .* from stock$",
+      "disposition": "INTENTIONALLY DISABLED",
+      "note": "Stock is zero; the adjacent count shows 0 and the add control stays enabled."
+    },
+    {
+      "observed": "DISABLED WITHOUT REASON",
+      "label": "^Find available times$",
+      "disposition": "INTENTIONALLY DISABLED",
+      "note": "Enabled once the required service is chosen."
+    },
+    {
+      "observed": "DISABLED WITHOUT REASON",
+      "label": "^Add this place$",
+      "disposition": "INTENTIONALLY DISABLED",
+      "note": "Enabled once a delivery place and fee are entered."
+    },
+    {
+      "observed": "DISABLED WITHOUT REASON",
+      "label": "^Accept and enable$",
+      "disposition": "INTENTIONALLY DISABLED",
+      "note": "Enabled once the owner types the confirmation word for autonomous replies."
+    },
+    {
+      "observed": "DISABLED WITHOUT REASON",
+      "label": "^Your plan$",
+      "disposition": "INTENTIONALLY DISABLED",
+      "note": "Marks the current plan; other plans offer Switch to this."
+    }
+  ],
+  "hidden": [
+    {
+      "capability": "Changing a staff member's role from the Team page",
+      "note": "`PATCH /staff/:id` accepts a role for owners and managers and revokes the member's open sessions (browser-verified in access-change-browser.mjs). The Team page offers only add, activate and deactivate, so no inert role control is shown. A role change today is an API or support operation."
+    },
+    {
+      "capability": "Automatic external refunds and transfers",
+      "note": "Not authorized. The returned-money adjustment records an attested, completed business event in the verified ledger and creates no provider request (batch-commerce-browser.mjs counts zero additional checkout requests)."
+    },
+    {
+      "capability": "Opening a conversation marks it read",
+      "note": "Deliberately absent. Read state changes only through Mark read and Mark unread, per the conversation-ownership contract. Whether opening should acknowledge is a founder product decision."
+    },
+    {
+      "capability": "Live WhatsApp, Paystack, mail and hosted delivery connections",
+      "note": "Settings show configuration and readiness evidence only. Live provider verification belongs to Batch 6 and needs separate authorization."
+    }
+  ]
+}
