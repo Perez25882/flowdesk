@@ -102,10 +102,10 @@
 
      Each clears AA on white as text, and each is distinguishable from the
      others at 12px on a screen washed out by daylight. */
-  --amber-50: #fbf4e7;
+  --amber-50: #fdf1df;
   --amber-100: #f1e2c3;
   --amber-200: #e3cda0;
-  --amber-500: #875e0a;
+  --amber-500: #9a5208;
 
   --crimson-50: #fceceb;
   --crimson-100: #f3cecb;
@@ -126,56 +126,78 @@
      Demoted from the brand to a single job. It is the only hue in the
      system that means "this went well", and it is worth more now that it
      is not also the colour of the navigation. */
-  --green-50: #ebf7f3;
-  --green-100: #d2e9e2;
-  --green-200: #b5d9cd;
-  --green-500: #0d6b4c;
+  --green-50: #e5f3ea;
+  --green-100: #cfe7d8;
+  --green-200: #b3d8c0;
+  --green-500: #16703a;
+
+  /* ── Ember. The current palette. ───────────────────────────────────
+     Ink and warm paper carry the interface; one signal orange marks the
+     thing that matters. #FF5A1F is a fill only: white on it measures 2.9:1,
+     so text on it is ink (6.3:1), and orange used AS text is the deep step,
+     #C2410C (5.2:1 on white, 4.6:1 on paper). */
+  --ink-950: #0c0c0d;
+  --ink-900: #18181a;
+  --ink-800: #232326;
+  --paper-0: #ffffff;
+  --paper-50: #f3f2ef;
+  --paper-100: #eae8e3;
+  --paper-200: #e3e1dc;
+  --paper-300: #d2d0ca;
+  --signal-50: #ffede5;
+  --signal-200: #ffc9b3;
+  --signal-500: #ff5a1f;
+  --signal-600: #f04a10;
+  --signal-700: #c2410c;
+  --cobalt-50: #ebf0fc;
+  --cobalt-200: #c4d3f5;
+  --cobalt-500: #2f5bd3;
 
   /* ═════════════════════════════════════════════════════════════════════
      2. SEMANTIC
      What components actually read. Nothing below this line is a raw hue.
      ═════════════════════════════════════════════════════════════════════ */
 
-  --color-primary: var(--blue-800);
-  --color-primary-hover: var(--blue-900);
-  --color-primary-active: var(--blue-950);
-  --color-primary-light: var(--blue-100);
-  --color-primary-muted: rgba(42, 62, 75, 0.06);
-  --color-primary-border: var(--blue-200);
-  --color-primary-contrast: var(--neutral-0);
+  --color-primary: var(--ink-950);
+  --color-primary-hover: var(--ink-800);
+  --color-primary-active: #000000;
+  --color-primary-light: var(--paper-100);
+  --color-primary-muted: rgba(12, 12, 13, 0.05);
+  --color-primary-border: var(--paper-300);
+  --color-primary-contrast: var(--paper-50);
 
-  --color-accent: var(--clay-500);
-  /* A warm wash, for the one or two places a page needs a second voice. */
-  --color-accent-wash: #fdf3ee;
-  --color-accent-hover: var(--clay-600);
-  --color-accent-light: var(--clay-50);
-  --color-accent-border: var(--clay-200);
-  --color-accent-contrast: var(--neutral-0);
+  --color-accent: var(--signal-500);
+  --color-accent-wash: var(--signal-50);
+  --color-accent-hover: var(--signal-600);
+  --color-accent-light: var(--signal-50);
+  --color-accent-border: var(--signal-200);
+  /* Ink, not white: see the Ember note above. */
+  --color-accent-contrast: var(--ink-950);
+  --color-accent-deep: var(--signal-700);
 
-  /* Surfaces, lightest to deepest. `ink` is a full inversion, used once on
-     the marketing page. A single deliberate dark band gives the page a
-     spine; three of them would look like an accident. */
-  --color-bg: var(--neutral-50);
-  --color-surface: var(--neutral-0);
-  --color-surface-elevated: var(--neutral-0);
-  --color-surface-hover: var(--neutral-50);
-  --color-surface-sunken: var(--neutral-100);
-  --color-surface-ink: var(--blue-950);
-  --color-surface-ink-raised: #1c2b35;
+  /* Surfaces, lightest to deepest. Warm paper ground, white cards, and ink
+     for the sidebar's active pill and the marketing page's dark bands. */
+  --color-bg: var(--paper-50);
+  --color-surface: var(--paper-0);
+  --color-surface-elevated: var(--paper-0);
+  --color-surface-hover: #f8f7f5;
+  --color-surface-sunken: var(--paper-100);
+  --color-surface-ink: var(--ink-950);
+  --color-surface-ink-raised: var(--ink-900);
 
-  --color-border: var(--neutral-200);
-  --color-border-subtle: var(--neutral-100);
-  --color-border-strong: var(--neutral-300);
-  --color-border-ink: rgba(255, 255, 255, 0.12);
+  --color-border: var(--paper-200);
+  --color-border-subtle: #eceae6;
+  --color-border-strong: var(--paper-300);
+  --color-border-ink: rgba(255, 255, 255, 0.1);
 
-  /* Foreground steps. `muted` is for de-emphasised text only, and still
-     clears 3:1 against every surface it is allowed on. */
-  --color-text-primary: var(--neutral-900);
-  --color-text-secondary: var(--neutral-600);
-  --color-text-muted: var(--neutral-500);
-  --color-text-inverse: var(--neutral-0);
-  --color-text-on-ink: #e6eef3;
-  --color-text-on-ink-muted: #94a8b4;
+  /* Foreground steps. `muted` clears 4.5:1 on white, paper and the sunken
+     paper step (4.8:1 there, the worst case). */
+  --color-text-primary: var(--ink-950);
+  --color-text-secondary: #55544f;
+  --color-text-muted: #66655f;
+  --color-text-inverse: var(--paper-50);
+  --color-text-on-ink: var(--paper-50);
+  --color-text-on-ink-muted: #a3a29d;
 
   --color-success: var(--green-500);
   --color-success-muted: var(--green-50);
@@ -186,9 +208,9 @@
   --color-danger: var(--crimson-500);
   --color-danger-muted: var(--crimson-50);
   --color-danger-border: var(--crimson-200);
-  --color-info: var(--violet-500);
-  --color-info-muted: var(--violet-50);
-  --color-info-border: var(--violet-200);
+  --color-info: var(--cobalt-500);
+  --color-info-muted: var(--cobalt-50);
+  --color-info-border: var(--cobalt-200);
 
 
   /* ── Alpha channels ─────────────────────────────────────────────────
@@ -207,40 +229,38 @@
      for everything written in plain CSS. Two definitions of one colour is a
      drift risk, so they are kept adjacent and both are derived from the
      ramps rather than typed by hand. */
-  --color-primary-rgb: 42 62 75;
-  --color-accent-rgb: 153 80 43;
-  --color-success-rgb: 13 107 76;
-  --color-warning-rgb: 135 94 10;
+  --color-primary-rgb: 12 12 13;
+  --color-accent-rgb: 255 90 31;
+  --color-success-rgb: 22 112 58;
+  --color-warning-rgb: 154 82 8;
   --color-danger-rgb: 164 36 27;
-  --color-info-rgb: 105 56 148;
+  --color-info-rgb: 47 91 211;
 
   /* Order lifecycle. Distinct hues so a board column is identifiable at a
      glance; always paired with a text label, never used alone. */
   --color-status-pending: var(--amber-500);
-  --color-status-confirmed: var(--violet-500);
-  --color-status-processing: var(--plum-500);
+  --color-status-confirmed: var(--cobalt-500);
+  --color-status-processing: var(--ink-950);
   /* Between packed and delivered. The brand blue rather than another warm
      hue, so the board reads left to right as warm, warm, cool, green. */
-  --color-status-dispatched: var(--blue-400);
+  --color-status-dispatched: var(--signal-500);
   --color-status-fulfilled: var(--color-success);
-  --color-status-cancelled: var(--neutral-500);
-  --color-processing-muted: var(--plum-50);
-  --color-processing-border: var(--plum-200);
+  --color-status-cancelled: #8c8b86;
+  --color-processing-muted: rgba(12, 12, 13, 0.06);
+  --color-processing-border: var(--paper-300);
 
   /* ═════════════════════════════════════════════════════════════════════
      3. TYPE
-     One family. Plus Jakarta Sans is a geometric grotesque drawn for
-     interface work: open apertures, unambiguous 1/l/I, and a weight range
-     wide enough to build a hierarchy from weight alone. Using one family
-     rather than three is the more professional choice and one fewer font
-     file on a metered connection.
+     One family. Geist is a neutral grotesque drawn for interfaces, with a
+     light weight good enough to carry the big numerals at display size,
+     which is where Ember gets its calm: large figures, light, not bold.
 
      Figures are the exception. Anything a shop owner reads aloud, compares
      down a column, or copies goes in the mono face.
      ═════════════════════════════════════════════════════════════════════ */
 
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   /* Interface sizes: tight steps, because a dense screen needs many levels
      inside a narrow band. */
@@ -278,11 +298,11 @@
      4. SPACE & SHAPE
      ═════════════════════════════════════════════════════════════════════ */
 
-  --radius-xs: 3px;
-  --radius-sm: 5px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
   /* Elevation is tinted with the ink colour, which is now the brand's own
@@ -295,22 +315,22 @@
      edge and a wide, almost invisible ambient falloff, and the difference
      between one layer and three is the difference between a box and an
      object. Single light source, from above. */
-  --shadow-xs: 0 1px 1px rgba(15, 22, 26, 0.04);
+  --shadow-xs: 0 1px 1px rgba(12, 12, 13, 0.04);
   --shadow-sm:
-    0 1px 2px rgba(15, 22, 26, 0.05),
-    0 1px 1px rgba(15, 22, 26, 0.03);
+    0 1px 2px rgba(12, 12, 13, 0.05),
+    0 1px 1px rgba(12, 12, 13, 0.03);
   --shadow-md:
-    0 1px 2px rgba(15, 22, 26, 0.04),
-    0 4px 10px rgba(15, 22, 26, 0.05),
-    0 12px 24px rgba(15, 22, 26, 0.03);
+    0 1px 2px rgba(12, 12, 13, 0.04),
+    0 4px 10px rgba(12, 12, 13, 0.05),
+    0 12px 24px rgba(12, 12, 13, 0.03);
   --shadow-lg:
-    0 1px 2px rgba(15, 22, 26, 0.04),
-    0 8px 20px rgba(15, 22, 26, 0.06),
-    0 24px 48px rgba(15, 22, 26, 0.05);
+    0 1px 2px rgba(12, 12, 13, 0.04),
+    0 8px 20px rgba(12, 12, 13, 0.06),
+    0 24px 48px rgba(12, 12, 13, 0.05);
   --shadow-xl:
-    0 2px 4px rgba(15, 22, 26, 0.04),
-    0 16px 36px rgba(15, 22, 26, 0.08),
-    0 44px 88px rgba(15, 22, 26, 0.07);
+    0 2px 4px rgba(12, 12, 13, 0.04),
+    0 16px 36px rgba(12, 12, 13, 0.08),
+    0 44px 88px rgba(12, 12, 13, 0.07);
 
   /* An inner highlight along the top edge, so a raised surface catches the
      same light its shadow implies. Applied with, never instead of, a shadow —
@@ -347,7 +367,7 @@
   /* The brand blue at the opacity that reads as a ring rather than a glow.
      Was still the old green — a leftover the palette change missed, and the
      kind of thing that is invisible until someone tabs through a form. */
-  --focus-ring: 0 0 0 3px rgba(42, 62, 75, 0.22);
+  --focus-ring: 0 0 0 3px rgba(255, 90, 31, 0.28);
 
   /* A named scale, so nobody writes z-index: 9999 again. */
   --z-sticky: 20;
@@ -396,9 +416,8 @@ body {
   color: var(--color-text-primary);
   min-height: 100dvh;
   overflow-x: hidden;
-  /* Slightly tightened default. Plus Jakarta Sans is drawn a touch wide;
-     this brings body copy back to a normal colour on the page. */
-  letter-spacing: -0.006em;
+  /* Slightly tightened default, which Geist wants at body size. */
+  letter-spacing: -0.011em;
 }
 
 /* Hierarchy comes from size and weight, never colour, so it survives a
@@ -410,8 +429,8 @@ h2,
 h3,
 h4 {
   line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  font-weight: 700;
+  letter-spacing: var(--tracking-tighter);
+  font-weight: 600;
   text-wrap: balance;
 }
 
@@ -531,7 +550,9 @@ summary,
        only stops two adjacent panels bleeding into one shape. */
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-sm);
+    box-shadow:
+      0 1px 2px rgba(12, 12, 13, 0.04),
+      0 12px 32px -18px rgba(12, 12, 13, 0.18);
   }
 
   /* A raised panel. The workhorse stays flat; this is for the few surfaces
@@ -552,8 +573,8 @@ summary,
      meaning anything. */
   .fd-bezel {
     padding: 6px;
-    background-color: var(--color-primary-muted);
-    border: 1px solid var(--color-border-subtle);
+    background-color: rgba(12, 12, 13, 0.035);
+    border: 1px solid rgba(12, 12, 13, 0.05);
     border-radius: calc(var(--radius-xl) + 6px);
   }
 
@@ -561,15 +582,13 @@ summary,
     border-radius: var(--radius-xl);
   }
 
-  /* Ambient light behind the hero. Three wide radial washes in the brand's
-     own hues, at opacities low enough to read as paper rather than as
-     gradient. No image, no blur filter, nothing that costs a repaint — this
+  /* Ambient light behind the hero: one warm signal glow over paper, at an
+     opacity low enough to read as light rather than as gradient. No image, no blur filter, nothing that costs a repaint — this
      is a background-image on a static element and it is free. */
   .fd-aurora {
     background-image:
-      radial-gradient(60% 50% at 15% 0%, rgba(214, 230, 239, 0.9) 0%, transparent 65%),
-      radial-gradient(45% 45% at 88% 8%, rgba(127, 166, 184, 0.28) 0%, transparent 70%),
-      radial-gradient(70% 40% at 50% 100%, rgba(247, 251, 253, 0) 0%, transparent 60%);
+      radial-gradient(55% 45% at 50% 0%, rgba(255, 90, 31, 0.14) 0%, transparent 70%),
+      radial-gradient(40% 40% at 90% 10%, rgba(255, 237, 229, 0.9) 0%, transparent 70%);
   }
 
   .fd-panel-head {
@@ -584,8 +603,8 @@ summary,
   }
 
   .fd-panel-title {
-    font-size: var(--text-sm);
-    font-weight: 700;
+    font-size: var(--text-base);
+    font-weight: 600;
     letter-spacing: var(--tracking-tight);
     color: var(--color-text-primary);
   }
@@ -594,12 +613,13 @@ summary,
     overscroll-behavior: contain;
   }
 
-  /* Small caps, wide tracking. Column heads and field labels only — never a
-     section heading, which is what made every panel look identical. */
+  /* Mono small caps, wide tracking. Column heads and field labels only —
+     never a section heading, which is what made every panel look identical. */
   .fd-label {
+    font-family: var(--font-mono);
     font-size: var(--text-2xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-text-muted);
   }
@@ -608,7 +628,7 @@ summary,
    *
    * Tabular figures in the BODY face, not a monospace one. Both give a column
    * the digit alignment it needs; only monospace also announces itself as code.
-   * GH¢240.00 set in JetBrains Mono beside prose set in the UI face is the
+   * GH¢240.00 set in a mono face beside prose set in the UI face is the
    * loudest single tell that a screen was assembled rather than designed —
    * money on a shop's dashboard should read like money on a receipt, not like
    * terminal output. */
@@ -622,9 +642,9 @@ summary,
   .fd-input {
     width: 100%;
     background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
-    padding: 0.6875rem 0.75rem;
+    padding: 0.6875rem 0.875rem;
     font-family: inherit;
     /* 16px minimum: anything smaller makes iOS Safari zoom the viewport on
        focus, and the user then has to pinch back out to see the form. */

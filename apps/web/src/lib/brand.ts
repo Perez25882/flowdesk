@@ -43,14 +43,14 @@ export const SYMBOL_BOX = 100;
  * leave a constant called `sage` holding a blue.
  */
 export const BRAND = {
-  /** The mark's fill, and the browser chrome colour. Matches --blue-800. */
-  primary: '#2a3e4b',
-  /** One step lighter, for the mark on a dark ground. Matches --blue-600. */
-  primaryLight: '#4d7489',
-  /** The lightest surface in the palette. Matches --blue-50. */
-  offWhite: '#f7fbfd',
-  surface: '#152029',
-  nearBlack: '#0f161a',
+  /** The browser chrome colour. Matches --ink-950. */
+  primary: '#0c0c0d',
+  /** One step lighter, for a dark ground. Matches --ink-800. */
+  primaryLight: '#232326',
+  /** The paper ground. Matches --paper-50. */
+  offWhite: '#f3f2ef',
+  surface: '#18181a',
+  nearBlack: '#0c0c0d',
 } as const;
 
 /**

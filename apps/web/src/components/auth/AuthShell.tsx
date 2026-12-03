@@ -68,8 +68,8 @@ export default function AuthShell({
             business runs on. So the card appears exactly where there is room
             for it to mean something.
           */}
-          <div className="w-full max-w-[400px] sm:rounded-2xl sm:bg-surface sm:p-9 sm:shadow-lg sm:ring-1 sm:ring-border-subtle lg:mx-auto">
-            <h1 className="text-2xl font-extrabold tracking-tighter text-text-primary">{title}</h1>
+          <div className="w-full max-w-[420px] sm:rounded-[28px] sm:bg-surface sm:p-9 sm:shadow-[0_1px_2px_rgba(12,12,13,0.04),0_24px_48px_-24px_rgba(12,12,13,0.25)] sm:ring-1 sm:ring-border-subtle lg:mx-auto">
+            <h1 className="text-3xl font-medium tracking-[-0.045em] text-text-primary">{title}</h1>
             <p className="mt-2 text-base text-text-secondary">{subtitle}</p>
 
             <div className="mt-7">{children}</div>
@@ -115,7 +115,7 @@ export default function AuthShell({
           {/* No manual line break. A forced break is set for one viewport and
               wrong at every other, and this panel only exists above `lg:`
               where the measure is already controlled by the column width. */}
-          <p className="mt-8 max-w-[15ch] text-3xl font-bold leading-[1.15] tracking-tight text-white">
+          <p className="mt-8 max-w-[15ch] text-3xl font-semibold leading-[1.15] tracking-tight text-white">
             Nothing changes for your customers.
           </p>
 
@@ -129,8 +129,8 @@ export default function AuthShell({
           <dl className="mt-10 flex flex-col gap-7">
             {ASSURANCES.map((item, index) => (
               <div key={item.head} className="relative min-w-0 pl-8">
-                <dt className="text-base font-bold tracking-tight text-white">
-                  <span aria-hidden="true" className="fd-figure absolute left-0 top-0.5 text-sm font-bold text-white/35">
+                <dt className="text-base font-semibold tracking-tight text-white">
+                  <span aria-hidden="true" className="fd-figure absolute left-0 top-0.5 text-sm font-semibold text-white/35">
                     {index + 1}
                   </span>
                   {item.head}

@@ -95,7 +95,7 @@ function Nav(): React.JSX.Element {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="-mr-2 flex h-11 w-11 items-center justify-center rounded-md text-text-primary transition-colors duration-fast ease-out hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
+          className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-text-primary transition-colors duration-fast ease-out hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
         >
           {open ? <X className="h-5 w-5" strokeWidth={2} /> : <Menu className="h-5 w-5" strokeWidth={2} />}
         </button>
@@ -146,7 +146,7 @@ function Hero(): React.JSX.Element {
       <div className="relative mx-auto max-w-shell px-5 lg:px-8">
         <div className="grid items-center gap-12 pb-16 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1fr)] lg:gap-16 lg:pb-20">
           <Reveal>
-            <h1 className="text-display-lg font-extrabold leading-[0.95] tracking-tighter">
+            <h1 className="text-display-lg font-medium leading-[0.95] tracking-[-0.05em]">
               Every order, out of
               <br className="hidden sm:block" />{' '}
               <span className="relative inline-block">
@@ -163,13 +163,12 @@ function Hero(): React.JSX.Element {
                   RGB channels and the token held a hex, see the alpha
                   channels in globals.css, which that bug is the reason for.
 
-                  It is a solid tint rather than a transparency now: the brand
-                  blue at 14% over white is indistinguishable from grey, and a
-                  grey bar under a heading reads as a rendering fault.
+                  Ember: the signal orange at 35%, the one warm mark in the
+                  hero, so the eye lands on the promise first.
                 */}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-[-0.06em] bottom-[0.18em] h-[0.3em] rounded-[0.06em] bg-primary-light"
+                  className="absolute inset-x-[-0.06em] bottom-[0.18em] h-[0.3em] rounded-[0.06em] bg-accent/35"
                 />
                 <span className="relative">your chats.</span>
               </span>
@@ -188,8 +187,9 @@ function Hero(): React.JSX.Element {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
               <Button
                 size="lg"
+                variant="accent"
                 onClick={() => navigate('/register')}
-                trailingIcon={<ArrowRight className="h-4 w-4" strokeWidth={2.5} />}
+                trailingIcon={<ArrowRight className="h-4 w-4" strokeWidth={2} />}
                 className="w-full sm:w-auto"
               >
                 Start free
@@ -254,7 +254,7 @@ function Facts(): React.JSX.Element {
       <div className="relative mx-auto grid max-w-shell grid-cols-2 gap-x-6 gap-y-10 px-5 py-16 md:grid-cols-4 lg:gap-x-10 lg:px-8 lg:py-20">
         {FACTS.map((f, i) => (
           <Reveal key={f.unit} delay={i * 45}>
-            <p className="fd-figure text-4xl font-extrabold leading-none tracking-tighter text-white lg:text-5xl">
+            <p className="fd-figure text-4xl font-light leading-none tracking-tighter text-white lg:text-5xl">
               {f.figure}
             </p>
             <p className="mt-2.5 text-sm font-semibold text-text-on-ink">{f.unit}</p>
@@ -295,7 +295,7 @@ function HowItWorks(): React.JSX.Element {
       <div className="mx-auto max-w-shell px-5 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,1fr)] lg:gap-16">
           <Reveal>
-            <h2 className="text-display-sm font-extrabold tracking-tighter lg:sticky lg:top-28">
+            <h2 className="text-display-sm font-medium tracking-[-0.045em] lg:sticky lg:top-28">
               Four steps.
             </h2>
           </Reveal>
@@ -304,11 +304,11 @@ function HowItWorks(): React.JSX.Element {
             {STEPS.map((s, i) => (
               <Reveal key={s.n} delay={i * 45} className="py-6 first:pt-0 last:pb-0">
                 <div className="grid gap-3 sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-6">
-                  <span className="fd-figure inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary-border bg-primary-light text-xs font-bold text-primary">
+                  <span className="fd-figure inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-contrast">
                     {s.n}
                   </span>
                   <div>
-                    <h3 className="text-lg font-bold tracking-tight">{s.title}</h3>
+                    <h3 className="text-lg font-semibold tracking-tight">{s.title}</h3>
                     <p className="mt-1 max-w-prose text-base text-text-secondary">{s.body}</p>
                   </div>
                 </div>
@@ -343,7 +343,7 @@ function Features(): React.JSX.Element {
     <section id="features" className="border-b border-border bg-surface py-20 lg:py-32">
       <div className="mx-auto max-w-shell px-5 lg:px-8">
         <Reveal>
-          <h2 className="text-display-sm font-extrabold tracking-tighter">What you get.</h2>
+          <h2 className="text-display-sm font-medium tracking-[-0.045em]">What you get.</h2>
         </Reveal>
 
         {/* Cards rather than grid cells with rules between them.
@@ -355,10 +355,10 @@ function Features(): React.JSX.Element {
           {FEATURES.map((f, i) => (
             <Reveal key={f.title} delay={(i % 3) * 55}>
               <div className="h-full rounded-xl bg-surface p-5 shadow-sm ring-1 ring-border-subtle transition-[transform,box-shadow] duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-md">
-                <span className="fd-figure text-2xs font-bold text-primary/70">
+                <span className="fd-figure text-2xs font-semibold text-primary/70">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <h3 className="mt-2 text-lg font-bold tracking-tight">{f.title}</h3>
+                <h3 className="mt-2 text-lg font-semibold tracking-tight">{f.title}</h3>
                 <p className="mt-1.5 text-base text-text-secondary">{f.body}</p>
               </div>
             </Reveal>
@@ -376,7 +376,7 @@ function Pricing(): React.JSX.Element {
     <section id="pricing" className="border-b border-border py-20 lg:py-32">
       <div className="mx-auto max-w-shell px-5 lg:px-8">
         <Reveal>
-          <h2 className="text-display-sm font-extrabold tracking-tighter">Pricing.</h2>
+          <h2 className="text-display-sm font-medium tracking-[-0.045em]">Pricing.</h2>
           {/* "Everything unlocked" was not true, a trial runs on a real plan
               with that plan's ceilings, and "cancel from Settings" described a
               button the billing screen does not have. */}
@@ -438,13 +438,13 @@ function Questions(): React.JSX.Element {
     <section className="border-b border-border bg-surface py-20 lg:py-32">
       <div className="mx-auto max-w-shell px-5 lg:px-8">
         <Reveal>
-          <h2 className="text-display-sm font-extrabold tracking-tighter">Questions.</h2>
+          <h2 className="text-display-sm font-medium tracking-[-0.045em]">Questions.</h2>
         </Reveal>
 
         <dl className="mt-10 grid gap-x-16 gap-y-7 border-t border-border pt-8 md:grid-cols-2">
           {QUESTIONS.map((item, i) => (
             <Reveal key={item.q} delay={(i % 2) * 40}>
-              <dt className="text-base font-bold tracking-tight">{item.q}</dt>
+              <dt className="text-base font-semibold tracking-tight">{item.q}</dt>
               <dd className="mt-1 max-w-prose text-base text-text-secondary">{item.a}</dd>
             </Reveal>
           ))}
@@ -461,7 +461,7 @@ function CallToAction(): React.JSX.Element {
     <section className="border-b border-border py-20 lg:py-32">
       <div className="mx-auto max-w-shell px-5 lg:px-8">
         <Reveal className="flex flex-col items-start gap-7 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="max-w-xl text-display-sm font-extrabold tracking-tighter">
+          <h2 className="max-w-xl text-display-sm font-medium tracking-[-0.045em]">
             Stop losing orders in your chat history.
           </h2>
 

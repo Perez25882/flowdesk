@@ -20,6 +20,7 @@ export default {
           light: 'var(--color-accent-light)',
           border: 'var(--color-accent-border)',
           contrast: 'var(--color-accent-contrast)',
+          deep: 'var(--color-accent-deep)',
         },
         background: 'var(--color-bg)',
         surface: {

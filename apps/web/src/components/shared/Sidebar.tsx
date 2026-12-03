@@ -78,14 +78,14 @@ function BusinessIdentity({ collapsed }: { collapsed: boolean }): React.JSX.Elem
   return (
     <div
       className={cn(
-        'flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-3',
+        'flex h-16 shrink-0 items-center gap-2.5 px-4',
         collapsed && 'justify-center px-0',
       )}
     >
       {/* A squircle rather than a circle. Circles read as people; this is an
           organisation. */}
       <span
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold tracking-tight text-primary-contrast"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-accent text-xs font-semibold tracking-tight text-accent-contrast"
         aria-hidden="true"
       >
         {isLoading ? '' : initials}
@@ -135,24 +135,15 @@ function SidebarItem({
       aria-current={isActive ? 'page' : undefined}
       title={collapsed ? item.label : undefined}
       className={cn(
-        'group relative flex w-full items-center gap-2.5 rounded-md py-2 text-sm',
+        'group relative flex w-full items-center gap-2.5 rounded-full py-2 text-sm',
         'transition-colors duration-fast ease-out',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-surface',
-        collapsed ? 'justify-center px-0' : 'px-2.5',
+        collapsed ? 'justify-center px-0' : 'px-3',
         isActive
-          ? 'bg-primary-muted font-semibold text-primary'
+          ? 'bg-primary font-medium text-primary-contrast shadow-[0_8px_20px_-12px_rgba(12,12,13,0.7)]'
           : 'font-medium text-text-secondary [@media(hover:hover)and(pointer:fine)]:hover:bg-surface-hover [@media(hover:hover)and(pointer:fine)]:hover:text-text-primary',
       )}
     >
-      {/* The active marker is a rule flush to the rail edge, the way a tab
-          index sticks out of a ledger. */}
-      {isActive && (
-        <span
-          aria-hidden="true"
-          className="absolute -left-3 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-primary"
-        />
-      )}
-
       <Icon
         className="h-[17px] w-[17px] shrink-0"
         strokeWidth={isActive ? 2.1 : 1.75}
@@ -164,11 +155,16 @@ function SidebarItem({
       {badgeCount > 0 &&
         (collapsed ? (
           <span
-            className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-danger"
+            className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent"
             aria-hidden="true"
           />
         ) : (
-          <span className="fd-figure ml-auto shrink-0 rounded-sm bg-danger-muted px-1.5 py-px text-2xs font-semibold text-danger">
+          <span
+            className={cn(
+              'fd-figure ml-auto shrink-0 rounded-full px-1.5 py-px text-2xs font-semibold',
+              isActive ? 'bg-accent text-accent-contrast' : 'bg-accent-light text-accent-deep',
+            )}
+          >
             {badgeCount > 99 ? '99+' : badgeCount}
           </span>
         ))}
@@ -224,7 +220,7 @@ export default function Sidebar({
     <aside
       aria-label="Main"
       className={cn(
-        'flex flex-col border-r border-border bg-surface',
+        'flex flex-col border-r border-border-subtle bg-background',
         'transition-[width] duration-base ease-out',
         isSheet ? 'h-full w-full border-r-0' : 'hidden md:flex',
         !isSheet && (isCollapsed ? 'w-[64px]' : 'w-[228px]'),
@@ -243,7 +239,7 @@ export default function Sidebar({
               <h2 className="fd-label mb-1.5 px-2.5">{group.label}</h2>
             )}
 
-            <div className="space-y-px">
+            <div className="space-y-0.5">
               {group.items.map((item) => (
                 <SidebarItem
                   key={item.path}
@@ -264,7 +260,7 @@ export default function Sidebar({
 
       <div
         className={cn(
-          'shrink-0 space-y-px border-t border-border p-3',
+          'shrink-0 space-y-px p-3',
           isCollapsed && 'px-2',
         )}
       >
@@ -274,7 +270,7 @@ export default function Sidebar({
           disabled={logout.isPending}
           title={isCollapsed ? 'Sign out' : undefined}
           className={cn(
-            'flex w-full items-center gap-2.5 rounded-md py-2 text-sm font-medium text-text-secondary',
+            'flex w-full items-center gap-2.5 rounded-full py-2 text-sm font-medium text-text-secondary',
             'transition-colors duration-fast ease-out disabled:opacity-50',
             '[@media(hover:hover)and(pointer:fine)]:hover:bg-surface-hover [@media(hover:hover)and(pointer:fine)]:hover:text-text-primary',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
@@ -291,7 +287,7 @@ export default function Sidebar({
             onClick={onToggleCollapse}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-md py-2 text-sm font-medium text-text-muted',
+              'flex w-full items-center gap-2.5 rounded-full py-2 text-sm font-medium text-text-muted',
               'transition-colors duration-fast ease-out',
               '[@media(hover:hover)and(pointer:fine)]:hover:bg-surface-hover [@media(hover:hover)and(pointer:fine)]:hover:text-text-primary',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',

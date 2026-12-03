@@ -78,7 +78,7 @@ function ConversationItem({
         aria-hidden="true"
         className={cn(
           'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-          row.needsYou ? 'bg-accent-light text-accent' : 'bg-surface-hover text-text-secondary',
+          row.needsYou ? 'bg-accent-light text-accent-deep' : 'bg-surface-hover text-text-secondary',
         )}
       >
         {initials ?? <UserRound className="h-4 w-4" />}
@@ -103,7 +103,7 @@ function ConversationItem({
             {preview}
           </span>
           {row.needsYou && (
-            <span className="shrink-0 text-2xs font-semibold text-accent">
+            <span className="shrink-0 text-2xs font-semibold text-accent-deep">
               {row.waiting === 1 ? 'Waiting' : `${row.waiting} waiting`}
             </span>
           )}

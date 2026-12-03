@@ -176,7 +176,7 @@ function Bubble({ message }: { message: ThreadMessage }): React.JSX.Element {
         {formatTime(message.createdAt)}
         {attribution && <span> — {attribution}</span>}
         {message.deliveryState && <span> · {deliveryLabels[message.deliveryState]}</span>}
-        {message.needsYou && <span className="font-semibold text-accent"> — Needs a reply</span>}
+        {message.needsYou && <span className="font-semibold text-accent-deep"> — Needs a reply</span>}
       </p>
     </div>
   );

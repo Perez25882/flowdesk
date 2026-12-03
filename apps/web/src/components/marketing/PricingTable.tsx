@@ -43,7 +43,7 @@ function PlanCard({ plan, onChoose }: { plan: Plan; onChoose: () => void }): Rea
   return (
     <div
       className={cn(
-        'relative flex flex-col rounded-2xl p-6 transition-[transform,box-shadow] duration-200 ease-out',
+        'relative flex flex-col rounded-xl p-6 transition-[transform,box-shadow] duration-200 ease-out',
         featured
           ? 'fd-ink text-white shadow-xl lg:-my-3 lg:py-9'
           : 'bg-surface shadow-sm ring-1 ring-border-subtle',
@@ -56,14 +56,14 @@ function PlanCard({ plan, onChoose }: { plan: Plan; onChoose: () => void }): Rea
       )}
     >
       {featured && (
-        <span className="mb-4 self-start rounded-full bg-accent px-2.5 py-1 text-2xs font-bold uppercase tracking-wide text-white">
+        <span className="mb-4 self-start rounded-full bg-accent px-2.5 py-1 text-2xs font-semibold uppercase tracking-wide text-accent-contrast">
           Most shops pick this
         </span>
       )}
 
       <h3
         className={cn(
-          'text-lg font-bold tracking-tight',
+          'text-lg font-semibold tracking-tight',
           featured ? 'text-white' : 'text-text-primary',
         )}
       >
@@ -92,7 +92,7 @@ function PlanCard({ plan, onChoose }: { plan: Plan; onChoose: () => void }): Rea
         </span>
         <span
           className={cn(
-            'fd-figure text-[2.75rem] font-extrabold leading-none tracking-tighter',
+            'fd-figure text-[2.75rem] font-light leading-none tracking-tighter',
             featured ? 'text-white' : 'text-text-primary',
           )}
         >
@@ -135,7 +135,7 @@ function PlanCard({ plan, onChoose }: { plan: Plan; onChoose: () => void }): Rea
       <Button
         fullWidth
         className="mt-7"
-        variant={featured ? 'secondary' : 'secondary'}
+        variant={featured ? 'accent' : 'secondary'}
         onClick={onChoose}
       >
         Start free
@@ -184,7 +184,7 @@ export default function PricingTable({
                   <th
                     key={plan.code}
                     scope="col"
-                    className="pb-3 text-center text-sm font-bold tracking-tight text-text-primary"
+                    className="pb-3 text-center text-sm font-semibold tracking-tight text-text-primary"
                   >
                     {plan.name}
                   </th>
