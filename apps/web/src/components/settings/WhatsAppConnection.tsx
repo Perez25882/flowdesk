@@ -143,6 +143,7 @@ export default function WhatsAppConnection(): React.JSX.Element {
                 className="w-fit text-danger"
                 disabled={busy}
                 autoFocus={returnFocus}
+                onFocus={() => setReturnFocus(false)}
                 onClick={() => setConfirmingDisconnect(true)}
               >
                 Disconnect

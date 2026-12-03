@@ -212,6 +212,7 @@ function PaymentLedger({ tab, setTab }: { tab: 'all' | 'review'; setTab: (next: 
                             <button
                               type="button"
                               autoFocus={returnFocusId === payment.id}
+                              onFocus={() => setReturnFocusId(null)}
                               onClick={() => setConfirmingId(payment.id)}
                               aria-label={
                                 isRefund

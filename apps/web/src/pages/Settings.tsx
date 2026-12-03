@@ -506,6 +506,7 @@ export default function SettingsPage(): React.JSX.Element {
                       size="sm"
                       variant="ghost"
                       autoFocus={returnFocusReset}
+                      onFocus={() => setReturnFocusReset(false)}
                       onClick={() => setConfirmingReset(true)}
                       leadingIcon={<RotateCw className="h-3.5 w-3.5" strokeWidth={1.75} />}
                     >

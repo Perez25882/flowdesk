@@ -107,7 +107,7 @@ function PauseShop(): React.JSX.Element {
 
         {!confirming ? (
           <div>
-            <Button variant="secondary" autoFocus={returnFocus} onClick={() => setConfirming(true)}>
+            <Button variant="secondary" autoFocus={returnFocus} onFocus={() => setReturnFocus(false)} onClick={() => setConfirming(true)}>
               Pause my shop
             </Button>
           </div>
@@ -180,7 +180,7 @@ function CloseAccount(): React.JSX.Element {
 
         {!confirming ? (
           <div>
-            <Button variant="danger" autoFocus={returnFocus} onClick={() => setConfirming(true)}>
+            <Button variant="danger" autoFocus={returnFocus} onFocus={() => setReturnFocus(false)} onClick={() => setConfirming(true)}>
               Close my account
             </Button>
           </div>

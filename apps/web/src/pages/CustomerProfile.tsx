@@ -153,6 +153,7 @@ export default function CustomerProfilePage(): React.JSX.Element {
             size="sm"
             variant="secondary"
             autoFocus={returnFocus}
+            onFocus={() => setReturnFocus(false)}
             onClick={beginEdit}
             className="shrink-0"
           >

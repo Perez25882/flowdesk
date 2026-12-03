@@ -32,6 +32,12 @@ let connecting = false;
  * belong to the account that just signed out.
  */
 let generation = 0;
+/**
+ * Whether the shared stream has said `connected`. Kept here as well as on the
+ * bus: after sign-in the stream can connect before the header mounts, and a
+ * component that only listened would show "Reconnecting" on a live stream.
+ */
+let live = false;
 const MAX_RECONNECT_DELAY = 30_000;
 
 interface TicketResponse {
@@ -59,6 +65,7 @@ async function requestTicket(): Promise<string | null> {
 function attachHandlers(es: EventSource): void {
   es.addEventListener(SSE_CONNECTED_EVENT, () => {
     reconnectDelay = 1000;
+    live = true;
     sseEventBus.emit('sse.connected', null);
   });
 
@@ -78,6 +85,7 @@ function attachHandlers(es: EventSource): void {
     if (globalEventSource === es) {
       globalEventSource = null;
     }
+    live = false;
     sseEventBus.emit('sse.disconnected', null);
     scheduleReconnect();
   };
@@ -146,6 +154,7 @@ export function disconnect(): void {
   }
 
   reconnectDelay = 1000;
+  live = false;
   sseEventBus.emit('sse.disconnected', null);
 }
 
@@ -160,7 +169,7 @@ export interface SSEHookResult {
 }
 
 export function useSSE(): SSEHookResult {
-  const [connected, setConnected] = useState(false);
+  const [connected, setConnected] = useState(live);
 
   useEffect(() => {
     void connect();
@@ -169,6 +178,8 @@ export function useSSE(): SSEHookResult {
       if (event.type === 'sse.connected') setConnected(true);
       if (event.type === 'sse.disconnected') setConnected(false);
     });
+    // Catches a `connected` that landed between the first render and this subscription.
+    setConnected(live);
 
     // Named so cleanup can remove it. As an inline closure this accumulated a
     // new permanent listener on every mount.

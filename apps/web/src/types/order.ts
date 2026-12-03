@@ -36,6 +36,8 @@ export interface OrderDelivery {
   contactPhone: string | null;
   /** Null while the assistant is still asking. */
   deliveryCapturedAt: string | null;
+  /** Delivery questions sent so far. Zero when nobody asked, such as an order typed in by the shop. */
+  deliveryAsks: number;
 }
 
 /**

@@ -79,7 +79,7 @@ export default function PayoutSettings(): React.JSX.Element {
               </p>
             </div>
             {!editing && (
-              <Button size="sm" variant="ghost" autoFocus={returnFocus} onClick={() => setEditing(true)}>
+              <Button size="sm" variant="ghost" autoFocus={returnFocus} onFocus={() => setReturnFocus(false)} onClick={() => setEditing(true)}>
                 Change
               </Button>
             )}

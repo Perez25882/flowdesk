@@ -470,7 +470,9 @@ export default function OrderDetailDrawer({
                 order.status !== 'CANCELLED' && (
                   <Section title="Delivering to">
                     <p className="text-sm text-text-muted">
-                      Flowdesk is still asking the customer for a name, address and number.
+                      {order.deliveryAsks > 0 && order.status !== 'FULFILLED'
+                        ? 'Flowdesk is still asking the customer for a name, address and number.'
+                        : 'No name, address or number was recorded for this order.'}
                     </p>
                   </Section>
                 )}
