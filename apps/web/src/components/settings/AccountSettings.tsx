@@ -90,6 +90,8 @@ function ChangePassword(): React.JSX.Element {
 function PauseShop(): React.JSX.Element {
   const [password, setPassword] = useState('');
   const [confirming, setConfirming] = useState(false);
+  // The trigger is replaced by the confirmation form, so focus moves into it and back on cancel.
+  const [returnFocus, setReturnFocus] = useState(false);
   const pause = usePauseAccount();
   const navigate = useNavigate();
 
@@ -105,7 +107,7 @@ function PauseShop(): React.JSX.Element {
 
         {!confirming ? (
           <div>
-            <Button variant="secondary" onClick={() => setConfirming(true)}>
+            <Button variant="secondary" autoFocus={returnFocus} onClick={() => setConfirming(true)}>
               Pause my shop
             </Button>
           </div>
@@ -120,6 +122,7 @@ function PauseShop(): React.JSX.Element {
           >
             <TextField
               label="Confirm with your password"
+              autoFocus
               type="password"
               autoComplete="current-password"
               value={password}
@@ -129,7 +132,14 @@ function PauseShop(): React.JSX.Element {
               <Button type="submit" variant="secondary" disabled={!password || pause.isPending}>
                 {pause.isPending ? 'Pausing…' : 'Pause my shop'}
               </Button>
-              <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setConfirming(false);
+                  setReturnFocus(true);
+                }}
+              >
                 Cancel
               </Button>
             </div>
@@ -148,6 +158,8 @@ function CloseAccount(): React.JSX.Element {
   const [password, setPassword] = useState('');
   const [typed, setTyped] = useState('');
   const [confirming, setConfirming] = useState(false);
+  // The trigger is replaced by the confirmation form, so focus moves into it and back on cancel.
+  const [returnFocus, setReturnFocus] = useState(false);
   const close = useCloseAccount();
   const navigate = useNavigate();
 
@@ -168,7 +180,7 @@ function CloseAccount(): React.JSX.Element {
 
         {!confirming ? (
           <div>
-            <Button variant="danger" onClick={() => setConfirming(true)}>
+            <Button variant="danger" autoFocus={returnFocus} onClick={() => setConfirming(true)}>
               Close my account
             </Button>
           </div>
@@ -186,6 +198,7 @@ function CloseAccount(): React.JSX.Element {
           >
             <TextField
               label="Confirm with your password"
+              autoFocus
               type="password"
               autoComplete="current-password"
               value={password}
@@ -202,7 +215,14 @@ function CloseAccount(): React.JSX.Element {
               <Button type="submit" variant="danger" disabled={!ready || close.isPending}>
                 {close.isPending ? 'Closing…' : 'Close my account for good'}
               </Button>
-              <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setConfirming(false);
+                  setReturnFocus(true);
+                }}
+              >
                 Cancel
               </Button>
             </div>

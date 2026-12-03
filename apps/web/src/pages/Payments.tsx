@@ -52,6 +52,8 @@ export default function PaymentsPage(): React.JSX.Element {
 
 function PaymentLedger({ tab, setTab }: { tab: 'all' | 'review'; setTab: (next: PaymentTab) => void }): React.JSX.Element {
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  // The confirmation replaces the focused void button, so focus is placed on Keep and returned on cancel.
+  const [returnFocusId, setReturnFocusId] = useState<string | null>(null);
 
   const { data: allPayments, isLoading: allLoading } = usePayments();
   const { data: reviewPayments, isLoading: reviewLoading } = usePayments(false, true);
@@ -178,7 +180,11 @@ function PaymentLedger({ tab, setTab }: { tab: 'all' | 'review'; setTab: (next: 
                           </button>
                           <button
                             type="button"
-                            onClick={() => setConfirmingId(null)}
+                            autoFocus
+                            onClick={() => {
+                              setConfirmingId(null);
+                              setReturnFocusId(payment.id);
+                            }}
                             className="min-h-[36px] rounded-sm px-2.5 text-xs font-medium text-text-secondary transition-colors duration-fast ease-out hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                           >
                             Keep
@@ -205,6 +211,7 @@ function PaymentLedger({ tab, setTab }: { tab: 'all' | 'review'; setTab: (next: 
                           {can('payments.void') && payment.voidedAt === null && (
                             <button
                               type="button"
+                              autoFocus={returnFocusId === payment.id}
                               onClick={() => setConfirmingId(payment.id)}
                               aria-label={
                                 isRefund

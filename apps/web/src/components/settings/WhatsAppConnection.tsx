@@ -29,6 +29,8 @@ export default function WhatsAppConnection(): React.JSX.Element {
 
   const [showManual, setShowManual] = useState(false);
   const [confirmingDisconnect, setConfirmingDisconnect] = useState(false);
+  // The confirmation replaces the focused Disconnect button, so focus moves to the safe choice and back.
+  const [returnFocus, setReturnFocus] = useState(false);
   const [manualPhoneId, setManualPhoneId] = useState('');
   const [manualToken, setManualToken] = useState('');
   const [sdkError, setSdkError] = useState<string | null>(null);
@@ -121,7 +123,15 @@ export default function WhatsAppConnection(): React.JSX.Element {
                   >
                     Yes, disconnect
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setConfirmingDisconnect(false)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    autoFocus
+                    onClick={() => {
+                      setConfirmingDisconnect(false);
+                      setReturnFocus(true);
+                    }}
+                  >
                     Keep it connected
                   </Button>
                 </div>
@@ -132,6 +142,7 @@ export default function WhatsAppConnection(): React.JSX.Element {
                 variant="secondary"
                 className="w-fit text-danger"
                 disabled={busy}
+                autoFocus={returnFocus}
                 onClick={() => setConfirmingDisconnect(true)}
               >
                 Disconnect

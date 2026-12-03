@@ -137,6 +137,8 @@ export default function SettingsPage(): React.JSX.Element {
   const [draftTemplates, setDraftTemplates] = useState<ReplyTemplatesDraft>({});
   const [draftAssistant, setDraftAssistant] = useState<AssistantDraft | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
+  // Reset all is replaced by its confirmation, so focus moves to Keep and back to Reset all on cancel.
+  const [returnFocusReset, setReturnFocusReset] = useState(false);
 
   // Detect a Paystack return. ?billing=return means the user bounced back from
   // the hosted checkout, refetch so they immediately see the upgraded plan.
@@ -487,7 +489,15 @@ export default function SettingsPage(): React.JSX.Element {
                       >
                         Reset
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setConfirmingReset(false)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        autoFocus
+                        onClick={() => {
+                          setConfirmingReset(false);
+                          setReturnFocusReset(true);
+                        }}
+                      >
                         Keep
                       </Button>
                     </span>
@@ -495,6 +505,7 @@ export default function SettingsPage(): React.JSX.Element {
                     <Button
                       size="sm"
                       variant="ghost"
+                      autoFocus={returnFocusReset}
                       onClick={() => setConfirmingReset(true)}
                       leadingIcon={<RotateCw className="h-3.5 w-3.5" strokeWidth={1.75} />}
                     >
