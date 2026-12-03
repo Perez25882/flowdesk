@@ -113,6 +113,18 @@ export default function App(): React.JSX.Element {
             {/* Inside the guard but outside the Layout: it is a full-page
                 step, not a screen of the dashboard, and wrapping it in the
                 sidebar would invite someone to wander off mid-verification. */}
+            {/* Setup is the same kind of full-page step, as the approved mock draws it. */}
+            <Route
+              path="/setup"
+              element={
+                <RequireAuth>
+                  <ErrorBoundary label="Business setup">
+                    <SetupPage />
+                  </ErrorBoundary>
+                </RequireAuth>
+              }
+            />
+
             <Route
               path="/verify-email"
               element={
@@ -132,7 +144,6 @@ export default function App(): React.JSX.Element {
               }
             >
               <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/setup" element={<SetupPage />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/customers" element={<CustomersPage />} />
               <Route path="/customers/:id" element={<CustomerProfilePage />} />
