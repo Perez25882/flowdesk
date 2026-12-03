@@ -668,7 +668,12 @@ export default function SettingsPage(): React.JSX.Element {
                         <span className="fd-figure mt-1 text-sm text-text-secondary">
                           {details.price}
                         </span>
-                        <span className="mt-2 flex-1 text-xs text-text-muted">
+                        <span
+                          className={cn(
+                            'mt-2 flex-1 text-xs',
+                            isCurrent ? 'text-text-secondary' : 'text-text-muted',
+                          )}
+                        >
                           {limit(details.conversationsPerMonth)} conversations a month
                         </span>
 

@@ -4,7 +4,6 @@ import {
   useSensor,
   useSensors,
   DndContext,
-  KeyboardSensor,
   PointerSensor,
   TouchSensor,
   type DragEndEvent,
@@ -100,7 +99,7 @@ function OrderCardDraggable({
   onClick: (o: OrderWithRelations) => void;
   draggable: boolean;
 }): React.JSX.Element {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: order.id,
     data: { order },
     disabled: !draggable,
@@ -121,7 +120,9 @@ function OrderCardDraggable({
     <div
       ref={setNodeRef}
       style={style}
-      {...(draggable ? { ...listeners, ...attributes } : {})}
+      // Pointer and touch drag only. dnd-kit's attributes would make this wrapper a second
+      // button around the card's own button; keyboard users change status in the order drawer.
+      {...(draggable ? listeners : {})}
       className={cn(
         'touch-manipulation',
         draggable && 'cursor-grab active:cursor-grabbing',
@@ -298,7 +299,6 @@ export default function OrderBoard({ onSelectOrder, staffId }: OrderBoardProps):
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
-    useSensor(KeyboardSensor),
   );
 
   const handleDragEnd = (event: DragEndEvent): void => {

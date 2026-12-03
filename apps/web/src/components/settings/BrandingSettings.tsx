@@ -90,6 +90,9 @@ export default function BrandingSettings(): React.JSX.Element {
           ref={fileInput}
           type="file"
           accept={ACCEPTED_IMAGE_TYPES}
+          // Opened by the logo button above; named for assistive tech but kept out of the tab order.
+          aria-label="Logo image"
+          tabIndex={-1}
           className="sr-only"
           onChange={(event) => void handleFile(event.target.files?.[0])}
         />
