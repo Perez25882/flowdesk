@@ -6,6 +6,7 @@ import {
   type OutboundTemplate,
 } from '../../queues/outbound.queue.js';
 import { canSendOutbound } from '../plan/plan.service.js';
+import { accountState, assistantMaySpeak, type AccountState } from '../../modules/auth/account-state.js';
 import {
   formatAmount,
   getCustomerFirstName,
@@ -36,11 +37,19 @@ export interface NotificationContext {
   customerName: string | null;
   lastInboundAt: Date | null;
   blacklisted: boolean;
+  /**
+   * Whether the shop is open, paused by its owner, or closed.
+   *
+   * Optional so the places that build a context for a known-open shop need not
+   * each say so; absent reads as open.
+   */
+  accountState?: AccountState;
   relatedOrderId?: string;
 }
 
 /** Why a message was not delivered. Machine-readable so callers can explain it. */
 export type DeliverySuppressionReason =
+  | 'shop_paused'
   | 'blacklisted'
   | 'template_disabled'
   | 'owner_replying'
@@ -121,6 +130,17 @@ export async function evaluateDelivery(
   context: NotificationContext,
   options: EvaluateDeliveryOptions = {},
 ): Promise<DeliveryDecision> {
+  // 0. The shop is paused or closed.
+  //
+  // First, before every other gate, because this is the owner saying "not in my
+  // name". A paused shop still receives messages — customers have no way to
+  // know it is paused — but nothing answers them automatically until the owner
+  // comes back. Answering for a shop that has stepped away is the whole thing
+  // pausing exists to prevent.
+  if (!assistantMaySpeak(context.accountState ?? 'open')) {
+    return { allowed: false, reason: 'shop_paused' };
+  }
+
   // 1. Owner has muted this contact.
   if (context.blacklisted) {
     return { allowed: false, reason: 'blacklisted' };
@@ -163,6 +183,7 @@ export async function evaluateDelivery(
 
 /** Human-readable log line for a suppression, kept next to the reasons themselves. */
 const SUPPRESSION_LOG: Record<DeliverySuppressionReason, string> = {
+  shop_paused: 'Auto-reply suppressed: the owner has paused or closed this shop',
   blacklisted: 'Auto-reply suppressed: customer is blacklisted',
   template_disabled: 'Auto-reply suppressed: template disabled by owner',
   owner_replying:
@@ -363,8 +384,8 @@ async function deliver(
   context: NotificationContext,
   key: TemplateKey,
   variables: Record<string, string>,
-  options: { idempotencyKey?: string } = {},
-): Promise<void> {
+  options: { idempotencyKey?: string; requireQueueHandoff?: boolean } = {},
+): Promise<DeliveryDecision> {
   const values = {
     name: getCustomerFirstName(context.customerName) || 'there',
     business: context.businessName,
@@ -374,10 +395,11 @@ async function deliver(
   const text = renderTemplate(context.templateConfig, key, values);
   const fallback = resolveTemplateFallback(key, values);
 
-  await deliverText(context, text, {
+  return deliverText(context, text, {
     templateKey: key,
     ...(fallback ? { templateFallback: fallback } : {}),
     ...(options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : {}),
+    ...(options.requireQueueHandoff ? { requireQueueHandoff: true } : {}),
   });
 }
 
@@ -391,7 +413,7 @@ async function deliver(
 export async function deliverText(
   context: NotificationContext,
   text: string,
-  options: EvaluateDeliveryOptions = {},
+  options: EvaluateDeliveryOptions & { requireQueueHandoff?: boolean; serviceCheckoutId?: string } = {},
 ): Promise<DeliveryDecision> {
   const decision = await evaluateDelivery(context, options);
 
@@ -416,6 +438,7 @@ export async function deliverText(
         customerId: context.customerId,
         to: context.customerWaNumber,
         body: text,
+        ...(options.serviceCheckoutId ? { serviceCheckoutId: options.serviceCheckoutId } : {}),
         // The template rides along only when the window has closed. Inside it,
         // free-form text carries the owner's own wording, which an approved
         // template cannot.
@@ -440,7 +463,7 @@ export async function deliverText(
       options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : {},
     );
 
-    if (!outcome.queued) {
+    if (!outcome.queued && (!outcome.accepted || !outcome.sendId)) {
       // Not an error, but not nothing either: the caller asked for a send and
       // did not get one. Logged so a suppression is never invisible.
       logger.info(
@@ -454,6 +477,7 @@ export async function deliverText(
       );
     }
   } catch (error: unknown) {
+    if (options.requireQueueHandoff) throw error;
     // Failing to enqueue must not roll back the order that triggered it.
     logger.error(
       { error, businessId: context.businessId, template: options.templateKey },
@@ -516,23 +540,27 @@ function toContext(row: OrderNotificationRow): NotificationContext {
  * lifecycle transition so the customer is kept informed without the owner
  * typing anything.
  */
-export async function notifyOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+export async function notifyOrderStatus(orderId: string, status: OrderStatus, reliable?: { businessId: string; key: string }): Promise<DeliveryDecision | undefined> {
   const key = getTemplateKeyForOrderStatus(status);
   if (!key) return;
 
   const row = await loadOrderContext(orderId).catch((error: unknown) => {
+    if (reliable) throw error;
     logger.error({ error, orderId }, 'Failed to load order for status notification');
     return null;
   });
 
-  if (!row) return;
+  if (!row || (reliable && row.business.id !== reliable.businessId)) {
+    if (reliable) throw new Error('Order notification target unavailable');
+    return;
+  }
 
-  await deliver(toContext(row), key, {
+  return deliver(toContext(row), key, {
     ref: row.referenceNumber,
     reason: row.cancelReason ?? '',
     status: humanizeStatus(status),
     details: status === 'DISPATCHED' ? await describeShipment(orderId) : '',
-  });
+  }, reliable ? { idempotencyKey: reliable.key, requireQueueHandoff: true } : {});
 }
 
 /**
@@ -622,7 +650,14 @@ export async function loadNotificationContext(
   const [business, customer] = await Promise.all([
     prisma.business.findUnique({
       where: { id: businessId },
-      select: { id: true, name: true, replyTemplates: true },
+      select: {
+        id: true,
+        name: true,
+        replyTemplates: true,
+        active: true,
+        deactivatedAt: true,
+        deletedAt: true,
+      },
     }),
     prisma.customer.findUnique({
       where: { id: customerId },
@@ -641,6 +676,7 @@ export async function loadNotificationContext(
     customerName: customer.name,
     lastInboundAt: customer.lastInboundAt,
     blacklisted: customer.blacklisted,
+    accountState: accountState(business),
   };
 }
 

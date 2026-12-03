@@ -79,6 +79,7 @@ const envSchema = z.object({
     .regex(/^[0-9a-fA-F]{64}$/, 'ENCRYPTION_KEY must be 64 hex characters (32 bytes)'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().max(65535).default(3000),
+  HOST: z.string().min(1).default('0.0.0.0'),
 
   // How much to trust `X-Forwarded-For` when deriving the client IP.
   //
@@ -110,6 +111,8 @@ const envSchema = z.object({
   // Meta Embedded Signup configuration id. Only needed for self-serve
   // WhatsApp onboarding; account signup itself uses email + password.
   META_CONFIG_ID: optionalString,
+  WHATSAPP_TEXT_DISPATCH_ENABLED: booleanFromString.default(true),
+  WORKFLOW_DEFINITION_VERSION: z.enum(['1', '2']).default('1'),
 
   // ── AI / Intent classification ──────────────────────────────────────────
   // Absent = rule engine only. The rule engine handles ~80% of traffic, so the

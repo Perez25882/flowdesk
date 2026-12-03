@@ -128,23 +128,14 @@ export default function AuthShell({
           */}
           <dl className="mt-10 flex flex-col gap-7">
             {ASSURANCES.map((item, index) => (
-              <div key={item.head} className="flex gap-4">
-                {/*
-                  A number, not an icon. The previous version repeated one
-                  shield three times, which looks considered and carries no
-                  information at all: the same glyph beside three different
-                  claims tells you nothing about any of them. A numeral at
-                  least says how many there are and in what order.
-                */}
-                <span className="fd-figure mt-0.5 w-4 shrink-0 text-sm font-bold text-white/35">
-                  {index + 1}
-                </span>
-                <div className="min-w-0">
-                  <dt className="text-base font-bold tracking-tight text-white">{item.head}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-text-on-ink-muted">
-                    {item.body}
-                  </dd>
-                </div>
+              <div key={item.head} className="relative min-w-0 pl-8">
+                <dt className="text-base font-bold tracking-tight text-white">
+                  <span aria-hidden="true" className="fd-figure absolute left-0 top-0.5 text-sm font-bold text-white/35">
+                    {index + 1}
+                  </span>
+                  {item.head}
+                </dt>
+                <dd className="mt-1 text-sm leading-relaxed text-text-on-ink-muted">{item.body}</dd>
               </div>
             ))}
           </dl>

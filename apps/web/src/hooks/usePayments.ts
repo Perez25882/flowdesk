@@ -45,11 +45,11 @@ export function usePayments(attested?: boolean, hasScreenshot?: boolean): UseQue
   });
 }
 
-export function useCreatePayment(): UseMutationResult<Payment, Error, CreatePaymentInput> {
+export function useCreatePayment(): UseMutationResult<Payment, Error, { data: CreatePaymentInput; key: string }> {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: CreatePaymentInput) =>
-      apiFetch<Payment>('/payments', { method: 'POST', body: data }),
+    mutationFn: ({ data, key }: { data: CreatePaymentInput; key: string }) =>
+      apiFetch<Payment>('/payments', { method: 'POST', body: data, idempotencyKey: key }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['payments'] });
       qc.invalidateQueries({ queryKey: ['orders'] });
@@ -257,11 +257,12 @@ export interface RevenueStats {
   byMethod: Record<string, number>;
 }
 
-export function useRevenueStats(): UseQueryResult<RevenueStats, Error> {
+export function useRevenueStats(enabled = true): UseQueryResult<RevenueStats, Error> {
   return useQuery({
     queryKey: ['payments', 'stats'],
     queryFn: () => apiFetch<RevenueStats>('/payments/stats'),
     staleTime: 60_000,
+    enabled,
   });
 }
 

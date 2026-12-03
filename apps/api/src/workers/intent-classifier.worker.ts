@@ -1,5 +1,5 @@
 import { Worker } from 'bullmq';
-import { IntentType, type AssistantAction, type ClassificationSource } from '@flowdesk/shared';
+import { IntentType, ClassificationSource, type AssistantAction, type ClassificationResult } from '@flowdesk/shared';
 import { prisma } from '../config/database.js';
 import { logger } from '../config/logger.js';
 import { redisSubscriber } from '../config/redis.js';
@@ -7,6 +7,7 @@ import { emitMessageFlagged } from '../services/sse/sse.events.js';
 import { classifyMessage } from '../services/intent/index.js';
 import { runAssistant } from '../services/assistant/index.js';
 import { requiresReview } from '../services/assistant/router.js';
+import { explicitOrderRequest, hasPolicyOverride } from '../services/assistant/commitment.js';
 import {
   notifyAssistantHold,
   notifyIntentReply,
@@ -16,11 +17,17 @@ import {
 } from '../services/notifications/customer-notifications.js';
 import type { TemplateKey } from '../services/templates/template-engine.js';
 import { createOrderFromMessage } from '../modules/orders/orders.service.js';
+import { supportRequest } from '../modules/workflows/workflow.support.js';
+import { followupConsent, quoteCommand } from '../modules/commerce/commerce.contract.js';
+import { commerceCaseKind } from '../modules/commerce/commerce.workflow.js';
 import { findOrderByReference } from '../modules/orders/orders.repository.js';
 import { findActiveCatalogProducts } from '../modules/products/products.repository.js';
 import {
   INTENT_CLASSIFICATION_QUEUE_NAME,
-} from './message-processor.worker.js';
+  CLASSIFICATION_EFFECT_WAITING,
+  CLASSIFICATION_EFFECT_INTERRUPTED,
+  type IntentClassificationJobData,
+} from '../queues/intent.queue.js';
 import { moveToDeadLetter } from './dead-letter.worker.js';
 import { withTenantSlot } from './tenant-fairness.js';
 
@@ -34,12 +41,6 @@ import { withTenantSlot } from './tenant-fairness.js';
  * keeps one busy shop from taking every slot.
  */
 const WORKER_CONCURRENCY = 10;
-
-interface IntentClassificationJobData {
-  businessId: string;
-  messageId: string;
-  waMessageId: string;
-}
 
 /**
  * Intents the assistant handles instead of a template.
@@ -64,15 +65,20 @@ const ASSISTANT_INTENTS: ReadonlySet<IntentType> = new Set([
 ]);
 
 interface ClassifiedMessage {
+  textReceipt: { kind: string } | null;
+  mediaPhoneNumberId: string | null;
   id: string;
+  waMessageId: string;
   body: string | null;
   businessId: string;
   customerId: string | null;
   /** True once this message has been carried through the pipeline. */
   processed: boolean;
+  processingError: string | null;
   /** Prisma types this as a string union, and the SSE payload takes a string. */
   intent: string;
-  customer: { id: string; waNumber: string; name: string | null; blacklisted: boolean } | null;
+  direction: string;
+  customer: { id: string; businessId: string; waNumber: string; name: string | null; blacklisted: boolean } | null;
 }
 
 async function fetchMessageWithCustomer(messageId: string): Promise<ClassifiedMessage> {
@@ -80,13 +86,18 @@ async function fetchMessageWithCustomer(messageId: string): Promise<ClassifiedMe
     where: { id: messageId },
     select: {
       id: true,
+      waMessageId: true,
       body: true,
       businessId: true,
       customerId: true,
       processed: true,
+      processingError: true,
       intent: true,
+      direction: true,
+      textReceipt: { select: { kind: true } },
+      mediaPhoneNumberId: true,
       customer: {
-        select: { id: true, waNumber: true, name: true, blacklisted: true },
+        select: { id: true, businessId: true, waNumber: true, name: true, blacklisted: true },
       },
     },
   });
@@ -109,21 +120,31 @@ async function handleOrderIntent(message: ClassifiedMessage): Promise<void> {
     return;
   }
 
+  await prisma.message.updateMany({
+    where: { id: message.id, businessId: message.businessId, processingError: null },
+    data: { processingError: 'ORDER_EFFECT_WAITING' },
+  });
   try {
-    const order = await createOrderFromMessage(
+    const { order } = await createOrderFromMessage(
       message.body ?? '',
       message.businessId,
       message.customerId,
+      message.id,
     );
-
-    await prisma.message.update({
-      where: { id: message.id },
-      data: { relatedOrderId: order.id },
+    await notifyOrderStatus(order.id, 'PENDING', {
+      businessId: message.businessId, key: `order-status-${order.id}-PENDING`,
     });
-
-    await notifyOrderStatus(order.id, 'PENDING');
+    await prisma.message.updateMany({
+      where: { id: message.id, businessId: message.businessId, processingError: 'ORDER_EFFECT_WAITING' },
+      data: { processingError: null },
+    });
   } catch (error: unknown) {
-    logger.error({ error, messageId: message.id }, 'Failed to create order from message');
+    await prisma.message.update({
+      where: { id: message.id, businessId: message.businessId },
+      data: { requiresReview: true, processingError: 'ORDER_EFFECT_WAITING' },
+    });
+    logger.error({ errorType: error instanceof Error ? error.name : 'Unknown', messageId: message.id }, 'Order effect requires review');
+    throw error;
   }
 }
 
@@ -142,7 +163,7 @@ async function handleStatusCheckIntent(message: ClassifiedMessage): Promise<void
   }
 
   const reference = refMatch[0].toUpperCase();
-  const order = await findOrderByReference(reference, message.businessId);
+  const order = await findOrderByReference(reference, message.businessId, message.customer.id);
 
   if (!order) {
     await notifyUnknownOrderReference(message.businessId, message.customer.id, reference);
@@ -218,10 +239,29 @@ async function abandonRetryOfHandledMessage(message: ClassifiedMessage): Promise
   });
 }
 
-async function processIntentClassification(jobData: IntentClassificationJobData): Promise<void> {
+export async function processIntentClassification(jobData: IntentClassificationJobData, retryAfterFailure = false): Promise<void> {
   const message = await fetchMessageWithCustomer(jobData.messageId);
+  if (message.businessId !== jobData.businessId || message.waMessageId !== jobData.waMessageId || message.direction !== 'INBOUND' ||
+      (message.customer && message.customer.businessId !== message.businessId)) return;
+  const mediaReceipt = Boolean(message.mediaPhoneNumberId) || message.textReceipt?.kind === 'MEDIA';
+  if (mediaReceipt && !message.mediaPhoneNumberId) return;
 
   if (message.processed) {
+    if (message.processingError === 'ORDER_EFFECT_WAITING') {
+      await handleOrderIntent(message);
+      return;
+    }
+    if (message.processingError === CLASSIFICATION_EFFECT_WAITING) {
+      if (retryAfterFailure) {
+        const change = await prisma.message.updateMany({
+          where: { id: message.id, businessId: message.businessId, processingError: CLASSIFICATION_EFFECT_WAITING },
+          data: { processingError: CLASSIFICATION_EFFECT_INTERRUPTED, requiresReview: true },
+        });
+        if (change.count) emitMessageFlagged(message.businessId, { messageId: message.id, intent: message.intent, requiresReview: true });
+      }
+      return;
+    }
+    if (message.processingError === CLASSIFICATION_EFFECT_INTERRUPTED) return;
     await abandonRetryOfHandledMessage(message);
     return;
   }
@@ -256,19 +296,39 @@ async function processIntentClassification(jobData: IntentClassificationJobData)
   // nothing has been done to the message yet; the call below refines it once
   // the assistant has had its say.
   const provisionalReview = requiresReview(result.intent, result.confidence, 'none', false);
+  const ruleOrder = result.intent === IntentType.ORDER && result.source === ClassificationSource.RULE_ENGINE &&
+    explicitOrderRequest(message.body) && !hasPolicyOverride(message.body) && message.customerId && !message.customer?.blacklisted &&
+    Boolean(await prisma.business.findFirst({
+      where: { id: message.businessId, active: true, deletedAt: null, deactivatedAt: null, aiAssistMode: 'OFF' }, select: { id: true },
+    }));
 
-  await prisma.message.update({
-    where: { id: jobData.messageId },
+  const claimed = await prisma.message.updateMany({
+    where: { id: jobData.messageId, businessId: message.businessId, processed: false,
+      OR: [{ processingError: null }, { processingError: { not: 'CLASSIFICATION_HANDOFF_EXHAUSTED' } }] },
     data: {
       intent: result.intent,
       intentConfidence: result.confidence,
       classifiedBy: result.source as ClassificationSource,
       processed: true,
       processedAt: new Date(),
+      processingError: ruleOrder ? 'ORDER_EFFECT_WAITING' : CLASSIFICATION_EFFECT_WAITING,
       requiresReview: provisionalReview,
     },
   });
+  if (!claimed.count) return;
 
+  await applyClassificationEffects(message, jobData, result, provisionalReview, Boolean(ruleOrder));
+  if (!ruleOrder) await prisma.message.updateMany({
+    where: { id: message.id, businessId: message.businessId, processingError: CLASSIFICATION_EFFECT_WAITING },
+    data: { processingError: null },
+  });
+}
+
+async function applyClassificationEffects(
+  message: ClassifiedMessage, jobData: IntentClassificationJobData, result: ClassificationResult,
+  provisionalReview: boolean, ruleOrder: boolean,
+): Promise<void> {
+  const body = message.body!;
   if (provisionalReview) {
     emitMessageFlagged(jobData.businessId, {
       messageId: jobData.messageId,
@@ -288,7 +348,22 @@ async function processIntentClassification(jobData: IntentClassificationJobData)
     return;
   }
 
-  if (result.intent === IntentType.STATUS_CHECK) {
+  if (ruleOrder) {
+    await handleOrderIntent(message);
+    return;
+  }
+
+  if ((quoteCommand(body) || followupConsent(body) !== undefined || commerceCaseKind(body, result.intent === IntentType.COMPLAINT)) &&
+      await prisma.commercePolicy.findUnique({ where: { businessId: message.businessId, enabled: true }, select: { businessId: true } }) &&
+      await prisma.workflow.findUnique({ where: { businessId_sourceId: { businessId: message.businessId, sourceId: message.id }, version: 3 },
+        select: { id: true } })) return;
+
+  if (supportRequest(body, result.intent === IntentType.STATUS_CHECK) && await prisma.workflow.findUnique({
+    where: { businessId_sourceId: { businessId: message.businessId, sourceId: message.id } },
+    select: { id: true },
+  })) return;
+
+  if (result.intent === IntentType.STATUS_CHECK && result.source === ClassificationSource.RULE_ENGINE && !hasPolicyOverride(body)) {
     await handleStatusCheckIntent(message);
     return;
   }
@@ -297,12 +372,12 @@ async function processIntentClassification(jobData: IntentClassificationJobData)
   // either answers it, asks about it, or writes the owner a draft. It falls back
   // to the template when it is switched off, unconfigured, or unavailable.
   const assisted =
-    ASSISTANT_INTENTS.has(result.intent) && message.customerId
+    (ASSISTANT_INTENTS.has(result.intent) || result.intent === IntentType.STATUS_CHECK) && message.customerId
       ? await runAssistant({
           businessId: message.businessId,
           customerId: message.customerId,
           messageId: message.id,
-          body: message.body,
+          body,
           ruleIntent: result.intent,
           ruleConfidence: result.confidence,
         })
@@ -342,7 +417,8 @@ async function processIntentClassification(jobData: IntentClassificationJobData)
   // The assistant did not run, and this is an order. Fall back to the old
   // record-driven path so an order is still created — degrading to "no order
   // was taken" would cost the owner a sale.
-  if (assisted.action === 'template_reply' && result.intent === IntentType.ORDER) {
+  if (assisted.action === 'template_reply' && result.intent === IntentType.ORDER &&
+      result.source === ClassificationSource.RULE_ENGINE && explicitOrderRequest(body) && !hasPolicyOverride(body)) {
     await handleOrderIntent(message);
     return;
   }
@@ -375,6 +451,8 @@ async function processIntentClassification(jobData: IntentClassificationJobData)
       );
       return;
     }
+
+    if (('policyHandled' in assisted && assisted.policyHandled) || result.source !== ClassificationSource.RULE_ENGINE) return;
 
     await handleAutoReplyIntent(message, templateKey);
   }
@@ -422,11 +500,11 @@ export const intentClassifierWorker = new Worker<IntentClassificationJobData>(
   INTENT_CLASSIFICATION_QUEUE_NAME,
   async (job) => {
     try {
-      await withTenantSlot(job.data.businessId, () => processIntentClassification(job.data));
+      await withTenantSlot(job.data.businessId, () => processIntentClassification(job.data, job.attemptsMade > 0));
     } catch (error: unknown) {
       logger.error(
         {
-          error,
+          errorType: error instanceof Error ? error.name : 'Unknown',
           jobId: job.id,
           messageId: job.data.messageId,
           businessId: job.data.businessId,
@@ -440,6 +518,7 @@ export const intentClassifierWorker = new Worker<IntentClassificationJobData>(
     // @ts-expect-error ioredis v5.11.0 vs BullMQ bundled v5.10.1 type mismatch
     connection: redisSubscriber,
     concurrency: WORKER_CONCURRENCY,
+    autorun: false,
   },
 );
 
@@ -450,7 +529,7 @@ intentClassifierWorker.on('completed', (job) => {
 intentClassifierWorker.on('failed', async (job, error) => {
   logger.error(
     {
-      error,
+      errorType: error.name,
       jobId: job?.id,
       messageId: job?.data.messageId,
       attemptsMade: job?.attemptsMade,

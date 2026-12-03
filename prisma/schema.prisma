@@ -23,6 +23,10 @@ datasource db {
 /// are the login credentials. Meta OAuth is used solely to attach a WhatsApp
 /// number (`metaUserId` / `waPhoneNumberId`), never as the identity provider.
 model Business {
+  serviceSettings ServiceBusinessSettings?
+  commerceReminderPolicy CommerceReminderPolicy?
+  whatsAppSends WhatsAppSend[]
+  fulfillmentTasks FulfillmentTask[]
   id                 String             @id @default(cuid())
   name               String
   ownerName          String
@@ -185,6 +189,14 @@ model Business {
   notifyOnLowStock   Boolean            @default(true)
   notifyOnPayment    Boolean            @default(true)
   active             Boolean            @default(true)
+  /// Set when the OWNER pauses the shop, and cleared when they sign back in.
+  ///
+  /// Separate from `active` because sign-in refuses an inactive account: a
+  /// pause expressed as `active: false` would have locked the owner out of the
+  /// shop they were trying to return to, which is not a pause but a deletion
+  /// with extra steps. Distinct from `suspendedAt` too — that one is ours, for
+  /// unpaid billing; this one is theirs.
+  deactivatedAt      DateTime?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   deletedAt          DateTime?
@@ -193,6 +205,9 @@ model Business {
   customers          Customer[]
   intentCorrections  IntentCorrection[]
   messages           Message[]
+  whatsappTextReceipts WhatsAppTextReceipt[]
+  paystackReceipts PaystackReceipt[]
+  paystackInitializations PaystackInitialization[]
   orders             Order[]
   passwordResets     PasswordResetToken[]
   dailyInsights      DailyInsight[]
@@ -207,7 +222,11 @@ model Business {
   emailOtps          EmailOtp[]
   shipments          Shipment[]
   staff              Staff[]
+  staffActivities    StaffActivity[]
   stockMovements     StockMovement[]
+  workflowSettings   WorkflowSettings?
+  workflows          Workflow[]
+  commercePolicy     CommercePolicy?
 
   @@index([phone])
   @@index([plan])
@@ -257,6 +276,20 @@ model Session {
 
 /// Auto-created on first inbound message. No manual entry required.
 model Customer {
+  inboxThreads InboxThread[]
+  serviceUpdatesId String?
+  serviceUpdatesAt DateTime?
+  serviceUpdates Boolean @default(false)
+  serviceFollowupId String?
+  serviceFollowupAt DateTime?
+  serviceFollowup Boolean @default(false)
+  commerceInvoices CommerceInvoice[]
+  reminderConsentId String?
+  reminderConsentAt DateTime?
+  reminderConsent Boolean @default(false)
+  commerceFollowup Boolean @default(false)
+  commerceConsentId String?
+  commerceConsentAt DateTime?
   id                 String    @id @default(cuid())
   businessId         String
   waNumber           String
@@ -300,8 +333,12 @@ model Customer {
   paymentRequests    PaymentRequest[]
   payments           Payment[]
   appointments       Appointment[]
+  workflows          Workflow[]
+  commerceQuotes     CommerceQuote[]
+  commerceCases      CommerceCase[]
 
   @@unique([businessId, waNumber])
+  @@unique([id, businessId])
   @@index([businessId])
   @@index([businessId, waNumber])
   @@index([businessId, lastInteractionAt(sort: Desc)])
@@ -310,8 +347,53 @@ model Customer {
   @@map("customers")
 }
 
+model InboxThread {
+  businessId      String
+  customerId      String @unique
+  inboundPosition BigInt @default(0)
+  assignedStaffId String?
+  revision        Int @default(0)
+  customer        Customer @relation(fields: [customerId, businessId], references: [id, businessId], onDelete: Cascade)
+  readers         InboxReader[]
+  history         InboxAssignmentEvent[]
+
+  @@id([businessId, customerId])
+  @@index([businessId, assignedStaffId])
+  @@map("inbox_threads")
+}
+
+model InboxReader {
+  businessId   String
+  customerId   String
+  reader       String
+  position     BigInt @default(0)
+  manualUnread Boolean @default(false)
+  revision     Int @default(0)
+  thread       InboxThread @relation(fields: [businessId, customerId], references: [businessId, customerId], onDelete: Cascade)
+
+  @@id([businessId, customerId, reader])
+  @@index([businessId, reader])
+  @@map("inbox_readers")
+}
+
+model InboxAssignmentEvent {
+  businessId     String
+  customerId     String
+  revision       Int
+  actorStaffId   String?
+  previousStaffId String?
+  assignedStaffId String?
+  createdAt      DateTime @default(now())
+  thread         InboxThread @relation(fields: [businessId, customerId], references: [businessId, customerId], onDelete: Cascade)
+
+  @@id([businessId, customerId, revision])
+  @@map("inbox_assignment_events")
+}
+
 /// Created automatically from ORDER-intent messages or manually by owner.
 model Order {
+  commerceReturns CommerceReturn[]
+  inboundSourceMessageId String? @unique
   id              String               @id @default(cuid())
   businessId      String
   customerId      String
@@ -363,8 +445,12 @@ model Order {
   paymentRequests PaymentRequest[]
   payments        Payment[]
   shipment        Shipment?
+  commerceQuote   CommerceQuote?
+  commerceInvoice CommerceInvoice?
+  commerceCases   CommerceCase[]
 
   @@unique([businessId, referenceNumber])
+  @@unique([id, businessId, customerId])
   @@index([businessId])
   @@index([businessId, status])
   @@index([businessId, createdAt(sort: Desc)])
@@ -378,6 +464,7 @@ model Order {
 /// Individual line items within an order.
 /// Matched items have productId and pricing. Unmatched are description-only.
 model OrderItem {
+  commerceReturnLines CommerceReturnLine[]
   id              String   @id @default(cuid())
   orderId         String
   productId       String?
@@ -392,6 +479,7 @@ model OrderItem {
   product         Product? @relation(fields: [productId], references: [id])
 
   @@index([orderId])
+  @@unique([id, orderId])
   @@index([productId])
   @@map("order_items")
 }
@@ -414,6 +502,12 @@ model OrderStatusHistory {
 
 /// Products owned by the business. Used for order matching, pricing, and inventory.
 model Product {
+  commerceMode CommerceProductMode @default(TRACKED)
+  variantOfId String?
+  variantLabel String?
+  variantOf Product? @relation("CommerceVariants", fields: [variantOfId, businessId], references: [id, businessId], onDelete: Restrict)
+  variants Product[] @relation("CommerceVariants")
+  quoteLines CommerceQuoteLine[]
   id               String          @id @default(cuid())
   businessId       String
   name             String
@@ -451,6 +545,8 @@ model Product {
   @@index([businessId])
   @@index([businessId, active])
   @@index([businessId, stockQuantity])
+  @@unique([id, businessId])
+  @@index([variantOfId, businessId])
   @@map("products")
 }
 
@@ -516,6 +612,7 @@ model ProductImage {
 /// Immutable record of every stock change.
 /// Enables full inventory audit trail.
 model StockMovement {
+  commerceReturnLine CommerceReturnLine?
   id           String            @id @default(cuid())
   businessId   String
   productId    String
@@ -537,6 +634,12 @@ model StockMovement {
 
 /// Every payment logged against a customer or order.
 model Payment {
+  commerceReturnResolution CommerceReturn?
+  invoiceId String?
+  invoice CommerceInvoice? @relation(fields: [invoiceId, businessId, customerId], references: [id, businessId, customerId], onDelete: Restrict)
+  @@index([businessId, invoiceId])
+  manualRequestKey String?
+  manualRequestHash String?
   id            String        @id @default(cuid())
   businessId    String
   customerId    String
@@ -570,15 +673,19 @@ model Payment {
   business      Business      @relation(fields: [businessId], references: [id])
   customer      Customer      @relation(fields: [customerId], references: [id])
   order         Order?        @relation(fields: [orderId], references: [id])
+  paystackSettlement PaystackSettlement?
 
   @@index([businessId])
   @@index([businessId, customerId])
   @@index([businessId, orderId])
   @@unique([businessId, sourceMessageId])
+  @@unique([id, businessId, customerId])
   @@index([businessId, confidence])
   @@index([businessId, voidedAt])
   @@index([businessId, screenshotKey])
+  @@index([reference])
   @@index([businessId, createdAt(sort: Desc)])
+  @@unique([businessId, manualRequestKey])
   @@map("payments")
 }
 
@@ -594,6 +701,9 @@ model Payment {
 /// that Payment is written with `GATEWAY_CONFIRMED` — the one confidence level
 /// nobody has to take anyone's word for.
 model PaymentRequest {
+  invoiceId String?
+  invoice CommerceInvoice? @relation(fields: [invoiceId, businessId, customerId], references: [id, businessId, customerId], onDelete: Restrict)
+  @@index([businessId, invoiceId])
   id            String               @id @default(cuid())
   businessId    String
   customerId    String
@@ -633,6 +743,7 @@ model PaymentRequest {
   business      Business             @relation(fields: [businessId], references: [id])
   customer      Customer             @relation(fields: [customerId], references: [id])
   order         Order?               @relation(fields: [orderId], references: [id])
+  paystackSettlement PaystackSettlement?
 
   @@index([businessId, status])
   @@index([businessId, customerId])
@@ -640,6 +751,100 @@ model PaymentRequest {
   @@index([businessId, createdAt(sort: Desc)])
   @@index([status, expiresAt])
   @@map("payment_requests")
+}
+
+enum PaystackReceiptState {
+  PENDING
+  PROCESSING
+  WAITING
+  SETTLED
+  REVIEW
+}
+
+enum PaystackInitializationState {
+  INITIALIZING
+  CREATED
+  REVIEW
+  ABANDONED
+}
+
+enum PaystackNotificationState {
+  PENDING
+  SENDING
+  HANDED_OFF
+  SUPPRESSED
+  REVIEW
+}
+
+model PaystackReceipt {
+  id                    String @id @default(cuid())
+  eventKey              String @unique
+  reference             String
+  callbackTransactionId String?
+  businessId            String?
+  requestId             String?
+  state                 PaystackReceiptState @default(PENDING)
+  reason                String?
+  evidence              Json?
+  attempts              Int @default(0)
+  nextAttemptAt         DateTime?
+  leaseToken            String?
+  leaseUntil            DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  completedAt           DateTime?
+  business              Business? @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  settlement            PaystackSettlement?
+
+  @@index([state, nextAttemptAt])
+  @@index([state, leaseUntil])
+  @@index([businessId, createdAt])
+  @@index([reference])
+  @@map("paystack_receipts")
+}
+
+model PaystackSettlement {
+  id                     String @id @default(cuid())
+  transactionId          String @unique
+  requestId              String @unique
+  paymentId              String @unique
+  receiptId              String @unique
+  notificationState      PaystackNotificationState @default(PENDING)
+  notificationAttempts   Int @default(0)
+  notificationNextAt     DateTime?
+  notificationLeaseToken String?
+  notificationLeaseUntil DateTime?
+  createdAt              DateTime @default(now())
+  request                PaymentRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  payment                Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  receipt                PaystackReceipt @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+
+  @@index([notificationState, notificationNextAt])
+  @@index([notificationState, notificationLeaseUntil])
+  @@map("paystack_settlements")
+}
+
+model PaystackInitialization {
+  invoiceId String?
+  invoice CommerceInvoice? @relation(fields: [invoiceId, businessId, customerId], references: [id, businessId, customerId], onDelete: Restrict)
+  @@index([businessId, invoiceId, state])
+  reference      String @id
+  businessId     String
+  customerId     String
+  orderId        String?
+  amountMinor    Int
+  subaccountCode String
+  state          PaystackInitializationState @default(INITIALIZING)
+  reason         String?
+  requestId      String?
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  business       Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+
+  @@index([businessId, customerId, orderId, amountMinor, state], map: "paystack_init_relationship_state_idx")
+  @@index([state, createdAt])
+  @@map("paystack_initializations")
 }
 
 /// One morning's read of how the shop did yesterday.
@@ -679,6 +884,72 @@ model DailyInsight {
   @@unique([businessId, forDate])
   @@index([businessId, forDate(sort: Desc)])
   @@map("daily_insights")
+}
+
+/// Durable ingress for authenticated Meta WhatsApp text messages.
+model WhatsAppTextReceipt {
+  id            String                    @id @default(cuid())
+  phoneNumberId String
+  waMessageId   String
+  businessId    String?
+  sender        String?
+  profileName   String?
+  body          String?
+  sentAt        DateTime
+  replyToWaId   String?
+  kind          String                    @default("TEXT")
+  messageType   MessageType               @default(TEXT)
+  mediaId       String?
+  mediaMime     String?
+  mediaDigest   String?
+  mediaArchivedAt DateTime?
+  echoSender    String?
+  reactionEmoji String?
+  reactionTarget String?
+  leaseToken    String?
+  leaseUntil    DateTime?
+  ownershipId   BigInt?
+  mediaClaims   Int @default(0)
+  classificationCheckAt DateTime?
+  classificationChecks Int @default(0)
+  status        WhatsAppTextReceiptStatus @default(PENDING)
+  reason        String?
+  attempts      Int                       @default(0)
+  nextAttemptAt DateTime?
+  messageId     String?                   @unique
+  receivedAt    DateTime                  @default(now())
+  finishedAt    DateTime?
+  business      Business?                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  message       Message?                  @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  // This table is specific to Meta WhatsApp, so the provider is implicit.
+  @@unique([phoneNumberId, waMessageId])
+  @@index([nextAttemptAt, id])
+  @@index([finishedAt])
+  @@index([businessId, status])
+  @@index([waMessageId])
+  @@index([classificationCheckAt])
+  @@map("whatsapp_text_receipts")
+}
+
+enum WhatsAppTextReceiptStatus {
+  PENDING
+  WAITING_MAPPING
+  WAITING_QUEUE
+  WAITING_MEDIA
+  FAILED
+  COMPLETED
+}
+
+model WhatsAppPhoneOwnership {
+  id            BigInt    @id @default(autoincrement())
+  phoneNumberId String
+  businessId    String
+  startedAt     DateTime
+  endedAt       DateTime?
+
+  @@index([phoneNumberId, startedAt])
+  @@map("whatsapp_phone_ownership")
 }
 
 /// Every WhatsApp message — inbound and outbound.
@@ -751,6 +1022,8 @@ model Message {
   /// The full decision envelope, for auditing and offline evaluation. Never
   /// read at runtime — routing decisions are made from the typed columns.
   aiDecision         Json?
+  /// Versioned policy outcome and scoped evidence references for this inbound turn.
+  aiPolicy           Json?
   aiReplyModel       String?
   aiDetectedLanguage String?
 
@@ -767,6 +1040,9 @@ model Message {
   customer         Customer?             @relation(fields: [customerId], references: [id])
 
   @@index([businessId])
+  textReceipt      WhatsAppTextReceipt?
+  mediaPhoneNumberId String?
+
   @@index([waMessageId])
   @@index([businessId, processed])
   @@index([businessId, requiresReview])
@@ -782,6 +1058,62 @@ model Message {
   @@index([businessId, aiReplyStatus, createdAt(sort: Desc)])
   @@index([inReplyToMessageId])
   @@map("messages")
+}
+
+enum WhatsAppSendState {
+  AUTHORIZED
+  QUEUED
+  SENDING
+  PROVIDER_ACCEPTED
+  DELIVERED
+  READ
+  FAILED
+  RETRY_PENDING
+  REVIEW_REQUIRED
+}
+
+model WhatsAppSend {
+  commerceReminder CommerceReminder?
+  id String @id @default(uuid())
+  businessId String
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  eventKey String
+  payload Json
+  state WhatsAppSendState @default(AUTHORIZED)
+  attempts Int @default(0)
+  nextAttemptAt DateTime? @default(now())
+  leaseUntil DateTime?
+  phoneNumberId String?
+  providerMessageId String?
+  reason String?
+  acceptedAt DateTime?
+  deliveredAt DateTime?
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([businessId, eventKey])
+  @@unique([phoneNumberId, providerMessageId])
+  @@index([nextAttemptAt])
+  @@index([state, leaseUntil])
+  @@map("whatsapp_sends")
+}
+
+model WhatsAppDeliveryReceipt {
+  id String @id @default(uuid())
+  phoneNumberId String
+  providerMessageId String
+  recipient String
+  status String
+  outboundId String?
+  sentAt DateTime
+  consumedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@unique([phoneNumberId, providerMessageId, recipient, status, sentAt], map: "whatsapp_delivery_receipts_identity")
+  @@index([phoneNumberId, providerMessageId, consumedAt], map: "whatsapp_delivery_receipts_pending")
+  @@index([outboundId, consumedAt])
+  @@map("whatsapp_delivery_receipts")
 }
 
 /// Tracks when owners manually correct the system's intent classification.
@@ -836,17 +1168,21 @@ model Staff {
 /// Immutable log of staff actions for owner audit trail.
 model StaffActivity {
   id           String   @id @default(cuid())
-  staffId      String
+  staffId      String?
+  /// Required by financial writes. Legacy staff-only activity remains readable.
+  businessId   String?
   action       String
   resourceId   String?
   resourceType String?
   note         String?
   createdAt    DateTime @default(now())
-  staff        Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  staff        Staff?   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  business     Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@index([staffId])
   @@index([staffId, createdAt(sort: Desc)])
   @@index([resourceType, resourceId])
+  @@index([businessId, createdAt(sort: Desc)])
   @@map("staff_activity")
 }
 
@@ -966,6 +1302,9 @@ enum MessageType {
 /// stock query had to remember to exclude the rows that are not things, and one
 /// forgotten filter tells a customer the appointment is out of stock.
 model Service {
+  bookingRules Json?
+  bookingRevision Int @default(0)
+  serviceLeads ServiceLead[]
   id             String        @id @default(cuid())
   businessId     String
   name           String
@@ -980,7 +1319,7 @@ model Service {
   bufferMinutes  Int           @default(0)
   /// How many can run at the same time: chairs, rooms, practitioners.
   capacity       Int           @default(1)
-  /// Display only. There is no payment on a booking — see the migration.
+  /// Legacy bookings display the price. Managed reservations snapshot it on their exact invoice.
   price          Decimal?      @db.Decimal(12, 2)
   active         Boolean       @default(true)
   createdAt      DateTime      @default(now())
@@ -1001,6 +1340,7 @@ model Service {
 /// silently move. It is also what the overlap constraint compares, and a
 /// constraint cannot call a function on another table.
 model Appointment {
+  serviceVisit ServiceVisit?
   id          String            @id @default(cuid())
   businessId  String
   serviceId   String
@@ -1021,6 +1361,7 @@ model Appointment {
   notes       String?
   /// True when the assistant booked it rather than a person.
   bookedByAssistant Boolean     @default(false)
+  assistantMessageId String?    @unique
   remindedAt  DateTime?
   cancelledAt DateTime?
   cancelReason String?
@@ -1045,6 +1386,146 @@ enum AppointmentStatus {
   COMPLETED
   CANCELLED
   NO_SHOW
+}
+
+model ServiceBusinessSettings {
+  businessId String @id
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  enabled Boolean @default(false)
+  timeZone String
+  hours Json
+  closures String[] @default([])
+  reminderMinutes Int?
+  followupEnabled Boolean @default(false)
+  templateName String?
+  templateLanguage String?
+  templateCheckedAt DateTime?
+  approvedAt DateTime?
+  approvedWabaId String?
+  approvedPhoneId String?
+  revision Int @default(1)
+  resources ServiceResource[]
+
+  @@map("service_business_settings")
+}
+
+model ServiceResource {
+  id String @id @default(uuid())
+  businessId String
+  settings ServiceBusinessSettings @relation(fields: [businessId], references: [businessId], onDelete: Restrict)
+  name String
+  staffId String?
+  hours Json?
+  closures String[] @default([])
+  active Boolean @default(true)
+  blocks ServiceReservation[]
+
+  @@unique([businessId, staffId])
+  @@unique([id, businessId])
+  @@map("service_resources")
+}
+
+model ServiceLead {
+  id String @id @default(uuid())
+  businessId String
+  customerId String
+  sourceId String?
+  workflowId String? @unique
+  serviceId String?
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  caseId String? @unique
+  supportCase CommerceCase? @relation(fields: [caseId], references: [id], onDelete: Restrict)
+  status String @default("NEW")
+  requirements String?
+  budgetMinor Int?
+  preferredAt DateTime?
+  assignedStaffId String?
+  followupAt DateTime?
+  evidence Json @default("[]")
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  visit ServiceVisit?
+
+  @@unique([businessId, sourceId])
+  @@index([businessId, status, createdAt])
+  @@map("service_leads")
+}
+
+model ServiceVisit {
+  appointmentId String @id
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  businessId String
+  customerId String
+  leadId String? @unique
+  lead ServiceLead? @relation(fields: [leadId], references: [id], onDelete: Restrict)
+  invoiceId String? @unique
+  invoice CommerceInvoice? @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  requestKey String
+  requestHash String
+  state String
+  approvalRequired Boolean
+  approvedAt DateTime?
+  holdUntil DateTime?
+  assignedStaffId String?
+  paymentReviewAt DateTime?
+  snapshot Json
+  stageIndex Int @default(0)
+  revision Int @default(0)
+  scheduleRevision Int @default(0)
+  blocks ServiceReservation[]
+  history ServiceVisitEvent[]
+  notices ServiceVisitNotice[]
+
+  @@unique([businessId, requestKey])
+  @@unique([appointmentId, businessId])
+  @@index([state, holdUntil])
+  @@index([businessId, assignedStaffId])
+  @@map("service_visits")
+}
+
+model ServiceReservation {
+  id String @id @default(uuid())
+  appointmentId String
+  businessId String
+  visit ServiceVisit @relation(fields: [appointmentId, businessId], references: [appointmentId, businessId], onDelete: Restrict)
+  resourceId String
+  resource ServiceResource @relation(fields: [resourceId, businessId], references: [id, businessId], onDelete: Restrict)
+  startsAt DateTime
+  endsAt DateTime
+  releasedAt DateTime?
+
+  @@index([appointmentId])
+  @@map("service_reservations")
+}
+
+model ServiceVisitEvent {
+  appointmentId String
+  revision Int
+  visit ServiceVisit @relation(fields: [appointmentId], references: [appointmentId], onDelete: Restrict)
+  action String
+  staffId String?
+  evidence String?
+  createdAt DateTime @default(now())
+
+  @@id([appointmentId, revision])
+  @@map("service_visit_events")
+}
+
+model ServiceVisitNotice {
+  id String @id @default(uuid())
+  appointmentId String
+  visit ServiceVisit @relation(fields: [appointmentId], references: [appointmentId], onDelete: Restrict)
+  kind String
+  scheduleRevision Int
+  reason String?
+  sendId String? @unique
+  dueAt DateTime
+  expiresAt DateTime
+  checkedAt DateTime?
+
+  @@unique([appointmentId, kind, scheduleRevision])
+  @@index([checkedAt, dueAt])
+  @@map("service_visit_notices")
 }
 
 enum IntentType {
@@ -1245,6 +1726,24 @@ model Shipment {
   @@map("shipments")
 }
 
+model FulfillmentTask {
+  id String @id @default(uuid())
+  businessId String
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  orderId String?
+  kind String
+  subject String
+  attempts Int @default(0)
+  nextAttemptAt DateTime? @default(now())
+  state String @default("PENDING")
+  reason String?
+  createdAt DateTime @default(now())
+
+  @@unique([businessId, orderId, kind, subject])
+  @@index([nextAttemptAt])
+  @@map("fulfillment_tasks")
+}
+
 
 enum OtpPurpose {
   EMAIL_VERIFICATION
@@ -1279,4 +1778,393 @@ model EmailOtp {
   @@index([businessId, purpose, createdAt(sort: Desc)])
   @@index([expiresAt])
   @@map("email_otps")
+}
+
+enum WorkflowState {
+  CREATED
+  READY
+  RUNNING
+  WAITING_CUSTOMER
+  WAITING_OWNER_APPROVAL
+  WAITING_STAFF
+  WAITING_PROVIDER
+  RETRY_SCHEDULED
+  REVIEW_REQUIRED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WorkflowOperator {
+  SALES
+  BOOKINGS
+  PAYMENTS
+  FULFILLMENT
+  CARE
+}
+
+model WorkflowSettings {
+  businessId String @id
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  profile String
+  enabled Boolean @default(false)
+  supportMode String @default("OWNER_REVIEW")
+  revision Int @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@map("workflow_settings")
+}
+
+model Workflow {
+  id String @id @default(uuid())
+  businessId String
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  customerId String
+  customer Customer @relation(fields: [customerId, businessId], references: [id, businessId], onDelete: Restrict)
+  sourceId String
+  actionSourceId String?
+  correlationKey String
+  definition String
+  version Int
+  policyRevision Int
+  state WorkflowState @default(CREATED)
+  operator WorkflowOperator @default(CARE)
+  reason String
+  dueAt DateTime?
+  deadlineAt DateTime
+  revision Int @default(0)
+  recoveryCount Int @default(0)
+  orderId String?
+  appointmentId String?
+  sendId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  evidence WorkflowEvidence[]
+  approval WorkflowApproval?
+
+  @@unique([businessId, sourceId])
+  @@unique([businessId, actionSourceId])
+  @@unique([businessId, correlationKey])
+  @@unique([id, businessId])
+  @@index([dueAt])
+  @@index([businessId, createdAt, id])
+  @@map("workflows")
+}
+
+model WorkflowEvidence {
+  id BigInt @id @default(autoincrement())
+  workflowId String
+  businessId String
+  workflow Workflow @relation(fields: [workflowId, businessId], references: [id, businessId], onDelete: Restrict)
+  eventKey String
+  eventType String
+  state WorkflowState
+  operator WorkflowOperator
+  reason String
+  facts Json
+  createdAt DateTime @default(now())
+
+  @@unique([workflowId, eventKey])
+  @@index([workflowId, id])
+  @@map("workflow_evidence")
+}
+
+model WorkflowApproval {
+  workflowId String @id
+  businessId String
+  workflow Workflow @relation(fields: [workflowId, businessId], references: [id, businessId], onDelete: Restrict)
+  action String
+  resourceId String
+  evidenceKey String
+  definitionVersion Int
+  policyRevision Int
+  expiresAt DateTime
+  decision String?
+  decidedAt DateTime?
+  executedAt DateTime?
+
+  @@unique([workflowId, businessId])
+  @@map("workflow_approvals")
+}
+
+enum CommerceProductMode {
+  TRACKED
+  MADE_TO_ORDER
+  SERVICE
+}
+
+enum CommerceQuoteState {
+  DRAFT
+  OFFERED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum CommerceDeliveryMode {
+  PICKUP
+  DELIVERY
+}
+
+enum CommercePreparationState {
+  PREPARING
+  READY
+  COLLECTED
+  CANCELLED
+}
+
+enum CommerceCaseKind {
+  COMPLAINT
+  CANCELLATION
+  RETURN
+  EXCHANGE
+}
+
+enum CommerceCaseState {
+  OPEN
+  ASSIGNED
+  WAITING
+  ESCALATED
+  RESOLVED
+}
+
+model CommercePolicy {
+  businessId String @id
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  enabled Boolean @default(false)
+  allowPickup Boolean @default(true)
+  allowDelivery Boolean @default(false)
+  quoteMinutes Int @default(30)
+  invoiceDays Int @default(7)
+  depositPercent Int @default(0)
+  releaseOnDeposit Boolean @default(false)
+  allowFollowup Boolean @default(false)
+  revision Int @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@map("commerce_policies")
+}
+
+model CommerceQuote {
+  id String @id @default(uuid())
+  businessId String
+  customerId String
+  customer Customer @relation(fields: [customerId, businessId], references: [id, businessId], onDelete: Restrict)
+  requestKey String
+  requestHash String
+  sourceId String?
+  acceptanceMessageId String? @unique
+  orderId String? @unique
+  order Order? @relation(fields: [orderId, businessId, customerId], references: [id, businessId, customerId], onDelete: Restrict)
+  state CommerceQuoteState
+  deliveryMode CommerceDeliveryMode
+  address String?
+  specification String?
+  total Decimal @db.Decimal(12, 2)
+  currency String @default("GHS")
+  policyRevision Int
+  expiresAt DateTime
+  issuedAt DateTime?
+  acceptedAt DateTime?
+  createdAt DateTime @default(now())
+  lines CommerceQuoteLine[]
+
+  @@unique([businessId, requestKey])
+  @@unique([id, businessId])
+  @@unique([orderId, businessId, customerId])
+  @@index([state, expiresAt])
+  @@index([businessId, createdAt])
+  @@map("commerce_quotes")
+}
+
+model CommerceQuoteLine {
+  quoteId String
+  businessId String
+  quote CommerceQuote @relation(fields: [quoteId, businessId], references: [id, businessId], onDelete: Restrict)
+  productId String
+  product Product @relation(fields: [productId, businessId], references: [id, businessId], onDelete: Restrict)
+  itemName String
+  sku String?
+  quantity Int
+  productMode CommerceProductMode
+  listPrice Decimal @db.Decimal(12, 2)
+  unitPrice Decimal @db.Decimal(12, 2)
+
+  @@id([quoteId, productId])
+  @@index([businessId, productId])
+  @@map("commerce_quote_lines")
+}
+
+model CommerceInvoice {
+  serviceVisit ServiceVisit?
+  id String @id @default(uuid())
+  businessId String
+  customerId String
+  customer Customer @relation(fields: [customerId, businessId], references: [id, businessId], onDelete: Restrict)
+  orderId String? @unique
+  order Order? @relation(fields: [orderId, businessId, customerId], references: [id, businessId, customerId], onDelete: Restrict)
+  reference String
+  currency String @default("GHS")
+  receiptLines Json
+  total Decimal @db.Decimal(12, 2)
+  deposit Decimal @default(0) @db.Decimal(12, 2)
+  releaseThreshold Decimal @db.Decimal(12, 2)
+  dueAt DateTime
+  issuedAt DateTime @default(now())
+  status CommerceInvoiceStatus @default(ISSUED)
+  terms String?
+  payments Payment[]
+  requests PaymentRequest[]
+  initializations PaystackInitialization[]
+  reminders CommerceReminder[]
+  preparation CommercePreparation?
+
+  @@unique([businessId, reference])
+  @@unique([orderId, businessId, customerId])
+  @@unique([id, businessId])
+  @@unique([id, businessId, customerId])
+  @@map("commerce_invoices")
+}
+
+enum CommerceInvoiceStatus {
+  DRAFT
+  ISSUED
+  CANCELLED
+}
+
+model CommerceReminderPolicy {
+  businessId String @id
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  enabled Boolean @default(false)
+  intervalDays Int @default(3)
+  maxReminders Int @default(2)
+  templateName String?
+  templateLanguage String?
+  approvedWabaId String?
+  approvedPhoneId String?
+  approvedAt DateTime?
+  templateCheckedAt DateTime?
+
+  @@map("commerce_reminder_policies")
+}
+
+model CommerceReminder {
+  id String @id @default(uuid())
+  invoiceId String
+  businessId String
+  invoice CommerceInvoice @relation(fields: [invoiceId, businessId], references: [id, businessId], onDelete: Restrict)
+  sequence Int
+  sendId String? @unique
+  send WhatsAppSend? @relation(fields: [sendId], references: [id], onDelete: Restrict)
+  status String @default("WAITING")
+  reason String?
+  dueAt DateTime
+  nextCheckAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@unique([invoiceId, sequence])
+  @@index([status, nextCheckAt])
+  @@map("commerce_reminders")
+}
+
+model CommercePreparation {
+  invoiceId String @id
+  businessId String
+  invoice CommerceInvoice @relation(fields: [invoiceId, businessId], references: [id, businessId], onDelete: Restrict)
+  state CommercePreparationState @default(PREPARING)
+  assignedStaffId String?
+  madeToOrder Boolean
+  readyAt DateTime?
+  collectedAt DateTime?
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@unique([invoiceId, businessId])
+  @@index([businessId, state])
+  @@map("commerce_preparations")
+}
+
+model CommerceCase {
+  serviceLead ServiceLead?
+  returns CommerceReturn[]
+  id String @id @default(uuid())
+  businessId String
+  customerId String
+  customer Customer @relation(fields: [customerId, businessId], references: [id, businessId], onDelete: Restrict)
+  sourceId String
+  orderId String?
+  order Order? @relation(fields: [orderId, businessId, customerId], references: [id, businessId, customerId], onDelete: Restrict)
+  kind CommerceCaseKind
+  state CommerceCaseState @default(OPEN)
+  assignedStaffId String?
+  resolution String?
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  history CommerceCaseEvent[]
+
+  @@unique([businessId, sourceId])
+  @@unique([id, businessId])
+  @@index([businessId, state, createdAt])
+  @@unique([id, businessId, customerId, orderId])
+  @@map("commerce_cases")
+}
+
+model CommerceCaseEvent {
+  caseId String
+  businessId String
+  supportCase CommerceCase @relation(fields: [caseId, businessId], references: [id, businessId], onDelete: Restrict)
+  revision Int
+  state CommerceCaseState
+  staffId String?
+  resolution String?
+  evidenceMessageId String?
+  createdAt DateTime @default(now())
+
+  @@id([caseId, revision])
+  @@map("commerce_case_events")
+}
+
+model CommerceReturn {
+  id String @id @default(uuid())
+  businessId String
+  customerId String
+  caseId String
+  supportCase CommerceCase @relation(fields: [caseId, businessId, customerId, orderId], references: [id, businessId, customerId, orderId], onDelete: Restrict)
+  orderId String
+  order Order @relation(fields: [orderId, businessId, customerId], references: [id, businessId, customerId], onDelete: Restrict)
+  requestKey String
+  requestHash String
+  verifiedBy String?
+  approvedAt DateTime?
+  rejectedAt DateTime?
+  resolvedAt DateTime?
+  resolutionPaymentId String? @unique
+  resolutionPayment Payment? @relation(fields: [resolutionPaymentId], references: [id], onDelete: Restrict)
+  obligation String
+  evidence String
+  lines CommerceReturnLine[]
+  noticeId String?
+  createdAt DateTime @default(now())
+
+  @@unique([businessId, requestKey])
+  @@unique([id, orderId])
+  @@index([orderId])
+  @@map("commerce_returns")
+}
+
+model CommerceReturnLine {
+  returnId String
+  orderId String
+  orderItemId String
+  returned CommerceReturn @relation(fields: [returnId, orderId], references: [id, orderId], onDelete: Restrict)
+  orderItem OrderItem @relation(fields: [orderItemId, orderId], references: [id, orderId], onDelete: Restrict)
+  quantity Int
+  condition String
+  movementId String? @unique
+  movement StockMovement? @relation(fields: [movementId], references: [id], onDelete: Restrict)
+
+  @@id([returnId, orderItemId])
+  @@index([orderItemId])
+  @@map("commerce_return_lines")
 }

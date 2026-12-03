@@ -1,0 +1,23 @@
+sha=2fc130c
+install exit=0 127s
+generate exit=0 28s
+build exit=0 164s
+typecheck exit=0 51s
+lint exit=0 40s
+test exit=0 135s
+regression exit=1 93s
+browser-retail-signoff exit=0 150s
+browser-retail-signoff-repeat exit=0 123s
+browser-service-operations exit=0 125s
+browser-product-workspace exit=0 158s
+browser-batch-commerce exit=0 158s
+browser-batch-workflow exit=0 78s
+browser-access-change exit=0 112s
+continued on the same archive: regression rerun with GIT_DIR, then the steps the interrupted script did not reach
+regression exit=1 927s
+controls exit=0 3506s
+a11y exit=1 1111s
+smoke exit=0 97s
+restore exit=0 286s
+a11y-rerun exit=0
+controls-rerun exit=0

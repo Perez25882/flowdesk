@@ -21,7 +21,8 @@ import { BILLABLE_PLAN_CODES, PLANS, getPlan, limit, planHighlights } from '@/co
 import WhatsAppConnection from '@/components/settings/WhatsAppConnection';
 import PageHeader from '@/components/shared/PageHeader';
 import { Panel, PanelHead, Row, RowList } from '@/components/ui/Panel';
-import { isOwner } from '@/hooks/useAuth';
+import { can, isOwner } from '@/hooks/useAuth';
+import AccountSettings from '@/components/settings/AccountSettings';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Tabs, type TabOption } from '@/components/ui/Tabs';
@@ -71,7 +72,7 @@ function assistantDraftFrom(business: Business): AssistantDraft {
 type ReplyTemplatesDraft = Record<string, string>;
 
 
-type SettingsTab = 'business' | 'assistant' | 'replies' | 'payouts' | 'plan';
+type SettingsTab = 'business' | 'assistant' | 'replies' | 'payouts' | 'plan' | 'account';
 
 const TAB_OPTIONS: readonly TabOption<SettingsTab>[] = [
   { value: 'business', label: 'Business' },
@@ -79,9 +80,12 @@ const TAB_OPTIONS: readonly TabOption<SettingsTab>[] = [
   { value: 'replies', label: 'Automatic replies' },
   { value: 'payouts', label: 'Payouts' },
   { value: 'plan', label: 'Plan and billing' },
+  { value: 'account', label: 'Account' },
 ];
 
 const SETTINGS_TAB_VALUES = TAB_OPTIONS.map((t) => t.value);
+const STAFF_TAB_OPTIONS = TAB_OPTIONS.filter(({ value }) => value !== 'account' && value !== 'plan');
+const STAFF_TAB_VALUES = STAFF_TAB_OPTIONS.map(({ value }) => value);
 
 /**
  * The wording currently in force for each template: the owner's override where
@@ -126,11 +130,15 @@ export default function SettingsPage(): React.JSX.Element {
   const checkout = useCheckout();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [tab, setTab] = useTabParam<SettingsTab>('section', SETTINGS_TAB_VALUES, 'business');
+  const owner = isOwner();
+  const editable = can('settings.write');
+  const [tab, setTab] = useTabParam<SettingsTab>('section', owner ? SETTINGS_TAB_VALUES : STAFF_TAB_VALUES, 'business');
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [draftTemplates, setDraftTemplates] = useState<ReplyTemplatesDraft>({});
   const [draftAssistant, setDraftAssistant] = useState<AssistantDraft | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
+  // Reset all is replaced by its confirmation, so focus moves to Keep and back to Reset all on cancel.
+  const [returnFocusReset, setReturnFocusReset] = useState(false);
 
   // Detect a Paystack return. ?billing=return means the user bounced back from
   // the hosted checkout, refetch so they immediately see the upgraded plan.
@@ -277,6 +285,11 @@ export default function SettingsPage(): React.JSX.Element {
       )
     : null;
 
+  if (!editable && business) return <div className="grid gap-4">
+    <PageHeader title="Business settings" description="Your business contact details." />
+    <Panel><PanelHead title={business.name} /><p className="p-4 text-sm text-text-secondary">Account owner {business.ownerName}</p></Panel>
+  </div>;
+
   return (
     // Bottom padding leaves room for the save bar so it never covers the last
     // control on the page.
@@ -288,16 +301,16 @@ export default function SettingsPage(): React.JSX.Element {
 
       {/* The connection sits above the tabs because it is the only setting
           that can stop the entire product working. */}
-      <WhatsAppConnection />
+      {owner && <WhatsAppConnection />}
 
-      {wantsWhatsAppSetup && (
+      {owner && wantsWhatsAppSetup && (
         <p className="rounded-lg border border-info-border bg-info-muted px-4 py-3 text-sm text-text-secondary">
-          Connect your number above. Everything else can wait.
+          Review your messaging configuration above, or continue setting up your workspace.
         </p>
       )}
 
       <div>
-        <Tabs label="Settings sections" options={TAB_OPTIONS} value={tab} onChange={setTab} />
+        <Tabs label="Settings sections" options={owner ? TAB_OPTIONS : STAFF_TAB_OPTIONS} value={tab} onChange={setTab} />
 
         <div className="mt-5 flex flex-col gap-5">
           {/* ── Business ── */}
@@ -432,6 +445,8 @@ export default function SettingsPage(): React.JSX.Element {
             </div>
           )}
 
+          {tab === 'account' && isOwner() && <AccountSettings />}
+
           {tab === 'payouts' && (
             <div className="flex flex-col gap-5">
               {/*
@@ -474,7 +489,15 @@ export default function SettingsPage(): React.JSX.Element {
                       >
                         Reset
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setConfirmingReset(false)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        autoFocus
+                        onClick={() => {
+                          setConfirmingReset(false);
+                          setReturnFocusReset(true);
+                        }}
+                      >
                         Keep
                       </Button>
                     </span>
@@ -482,6 +505,7 @@ export default function SettingsPage(): React.JSX.Element {
                     <Button
                       size="sm"
                       variant="ghost"
+                      autoFocus={returnFocusReset}
                       onClick={() => setConfirmingReset(true)}
                       leadingIcon={<RotateCw className="h-3.5 w-3.5" strokeWidth={1.75} />}
                     >
@@ -644,7 +668,12 @@ export default function SettingsPage(): React.JSX.Element {
                         <span className="fd-figure mt-1 text-sm text-text-secondary">
                           {details.price}
                         </span>
-                        <span className="mt-2 flex-1 text-xs text-text-muted">
+                        <span
+                          className={cn(
+                            'mt-2 flex-1 text-xs',
+                            isCurrent ? 'text-text-secondary' : 'text-text-muted',
+                          )}
+                        >
                           {limit(details.conversationsPerMonth)} conversations a month
                         </span>
 

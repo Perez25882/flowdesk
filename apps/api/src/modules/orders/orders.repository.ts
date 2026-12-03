@@ -16,6 +16,7 @@ export interface CreateOrderItemInput {
 }
 
 export interface CreateOrderInput {
+  id?: string;
   businessId: string;
   customerId: string;
   referenceNumber: string;
@@ -23,6 +24,7 @@ export interface CreateOrderInput {
   isManual: boolean;
   items: CreateOrderItemInput[];
   notes?: string;
+  inboundSourceMessageId?: string;
 }
 
 export interface OrderWithRelations {
@@ -42,6 +44,7 @@ export interface OrderWithRelations {
   cancelledAt: Date | null;
   cancelReason: string | null;
   notes: string | null;
+  deliveryAddress: string | null;
   createdAt: Date;
   updatedAt: Date;
   items: Array<{
@@ -96,9 +99,9 @@ export interface PaginationParams {
 export interface OrderStats {
   totalOrders: number;
   byStatus: Record<string, number>;
-  totalRevenue: number;
-  totalPaid: number;
-  pendingAmount: number;
+  totalRevenue?: number;
+  totalPaid?: number;
+  pendingAmount?: number;
 }
 
 export interface DateRange {
@@ -133,10 +136,19 @@ function buildWhereClause(businessId: string, filters: OrderFilters): Prisma.Ord
   }
 
   if (filters.search) {
+    // Numbers are stored in wire format (233551234567) but owners read and type
+    // them locally (0551234567). Without dropping the leading zero, searching a
+    // number exactly as it appears in their own phone found nothing.
+    const digits = filters.search.replace(/\D/g, '');
+    const national = digits.startsWith('0') ? digits.slice(1) : digits;
+
     where.OR = [
       { referenceNumber: { contains: filters.search, mode: 'insensitive' } },
       { customer: { name: { contains: filters.search, mode: 'insensitive' } } },
-      { customer: { waNumber: { contains: filters.search, mode: 'insensitive' } } },
+      // What was ordered, not only who ordered it. An owner looking for "the
+      // baggy jeans order" searches the product, which matched nothing before.
+      { items: { some: { description: { contains: filters.search, mode: 'insensitive' } } } },
+      ...(national.length >= 3 ? [{ customer: { waNumber: { contains: national } } }] : []),
     ];
   }
 
@@ -149,26 +161,27 @@ export async function createOrder(
 ): Promise<OrderWithRelations> {
   const db = tx ?? prisma;
 
-  const totalAmount = data.items.reduce((sum, item) => {
-    return sum + item.quantity * item.unitPrice;
-  }, 0);
+  const subtotals = data.items.map((item) => new Prisma.Decimal(item.quantity).mul(item.unitPrice).toDecimalPlaces(2));
+  const totalAmount = subtotals.reduce((sum, subtotal) => sum.add(subtotal), new Prisma.Decimal(0));
 
   const order = await db.order.create({
     data: {
+      ...(data.id ? { id: data.id } : {}),
       businessId: data.businessId,
       customerId: data.customerId,
       referenceNumber: data.referenceNumber,
       rawMessage: data.rawMessage,
       isManual: data.isManual,
-      totalAmount: new Prisma.Decimal(totalAmount),
+      totalAmount,
       notes: data.notes ?? null,
+      inboundSourceMessageId: data.inboundSourceMessageId ?? null,
       items: {
-        create: data.items.map((item) => ({
+        create: data.items.map((item, index) => ({
           productId: item.productId ?? null,
           description: item.description,
           quantity: new Prisma.Decimal(item.quantity),
           unitPrice: new Prisma.Decimal(item.unitPrice),
-          subtotal: new Prisma.Decimal(item.quantity * item.unitPrice),
+          subtotal: subtotals[index]!,
           matched: !!item.productId,
           matchConfidence: item.matchConfidence ?? null,
         })),
@@ -196,18 +209,21 @@ export async function createOrder(
 export async function findOrderById(
   id: string,
   businessId: string,
+  options?: { tx?: PrismaTransaction; assignedStaffId?: string | undefined },
 ): Promise<OrderWithRelations | null> {
-  const order = await prisma.order.findFirst({
+  const db = options?.tx ?? prisma;
+  const order = await db.order.findFirst({
     where: {
       id,
       businessId,
       deletedAt: null,
+      ...(options?.assignedStaffId === undefined ? {} : { assignedStaffId: options.assignedStaffId }),
     },
     include: {
       items: true,
       customer: { select: { id: true, waNumber: true, name: true } },
       assignedTo: { select: { id: true, name: true } },
-      payments: { select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
+      payments: { where: { businessId }, select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
       statusHistory: { orderBy: { createdAt: 'desc' } },
     },
   });
@@ -218,18 +234,20 @@ export async function findOrderById(
 export async function findOrderByReference(
   ref: string,
   businessId: string,
+  customerId?: string,
 ): Promise<OrderWithRelations | null> {
   const order = await prisma.order.findFirst({
     where: {
       referenceNumber: ref,
       businessId,
+      ...(customerId ? { customerId } : {}),
       deletedAt: null,
     },
     include: {
       items: true,
       customer: { select: { id: true, waNumber: true, name: true } },
       assignedTo: { select: { id: true, name: true } },
-      payments: { select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
+      payments: { where: { businessId }, select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
       statusHistory: { orderBy: { createdAt: 'desc' } },
     },
   });
@@ -258,6 +276,7 @@ export async function findOrderByReference(
  */
 export async function updateOrderStatus(
   id: string,
+  businessId: string,
   status: OrderStatus,
   changedBy: string | null,
   note: string | null,
@@ -284,7 +303,7 @@ export async function updateOrderStatus(
   }
 
   const claimed = await db.order.updateMany({
-    where: { id, deletedAt: null, status: expectedFrom },
+    where: { id, businessId, deletedAt: null, status: expectedFrom },
     data: updateData,
   });
 
@@ -303,12 +322,12 @@ export async function updateOrderStatus(
   });
 
   const order = await db.order.findFirst({
-    where: { id },
+    where: { id, businessId },
     include: {
       items: true,
       customer: { select: { id: true, waNumber: true, name: true } },
       assignedTo: { select: { id: true, name: true } },
-      payments: { select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
+      payments: { where: { businessId }, select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
       statusHistory: true,
     },
   });
@@ -364,7 +383,7 @@ export async function listOrders(
         items: true,
         customer: { select: { id: true, waNumber: true, name: true } },
         assignedTo: { select: { id: true, name: true } },
-        payments: { select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
+        payments: { where: { businessId }, select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
         statusHistory: { orderBy: { createdAt: 'desc' }, take: 5 },
       },
     }),
@@ -377,17 +396,75 @@ export async function listOrders(
   };
 }
 
+const ORDER_STATUSES = [
+  'PENDING',
+  'CONFIRMED',
+  'PROCESSING',
+  'DISPATCHED',
+  'FULFILLED',
+  'CANCELLED',
+] as const;
+
+export type StatusCounts = Record<(typeof ORDER_STATUSES)[number] | 'ALL', number>;
+
+/**
+ * Every status with its count, zero-filled, plus the total.
+ *
+ * Zero-filled because a status nobody is in still has to appear as a tab:
+ * dropping it would shift every tab after it and make the strip jump about as
+ * orders move between states.
+ */
+export function fillStatusCounts(
+  rows: Array<{ status: string; _count: { _all: number } }>,
+): StatusCounts {
+  const counts = Object.fromEntries(
+    [...ORDER_STATUSES, 'ALL'].map((status) => [status, 0]),
+  ) as StatusCounts;
+
+  for (const row of rows) {
+    if (row.status in counts && row.status !== 'ALL') {
+      counts[row.status as keyof StatusCounts] = row._count._all;
+      counts.ALL += row._count._all;
+    }
+  }
+  return counts;
+}
+
+/**
+ * How many orders are in each state, under the same filters as the list.
+ *
+ * Built on `buildWhereClause` so a tab's number always matches what clicking
+ * it shows — including under a search or a rider's assignment scope. Status is
+ * left out of the filter on purpose: this is the count FOR each status.
+ *
+ * The board used to derive these from what it had fetched, and it fetched the
+ * API's default page of 20 per status without saying so. A shop with 180
+ * pending orders saw "20", and the rest were on screen nowhere.
+ */
+export async function countOrdersByStatus(
+  businessId: string,
+  filters: Omit<OrderFilters, 'status'>,
+): Promise<StatusCounts> {
+  const rows = await prisma.order.groupBy({
+    by: ['status'],
+    where: buildWhereClause(businessId, filters),
+    _count: { _all: true },
+  });
+  return fillStatusCounts(rows);
+}
+
 export async function assignOrderToStaff(
   orderId: string,
   staffId: string,
   businessId: string,
+  tx: PrismaTransaction = prisma,
 ): Promise<OrderWithRelations> {
   // The staff member must belong to THIS business. The order update below is
   // scoped by businessId, but `assignedStaffId` was trusted verbatim — so one
   // tenant could pin another tenant's employee onto its own order, breaking the
   // foreign key's tenant boundary and exposing that employee to order data
   // through any assignment-scoped read.
-  const staff = await prisma.staff.findFirst({
+  const staff = await tx.staff.findFirst({
     where: { id: staffId, businessId, active: true },
     select: { id: true },
   });
@@ -396,7 +473,7 @@ export async function assignOrderToStaff(
     throw new NotFoundError('Staff member not found');
   }
 
-  const order = await prisma.order.update({
+  const order = await tx.order.update({
     where: { id: orderId, businessId, deletedAt: null },
     data: {
       assignedStaffId: staffId,
@@ -405,7 +482,7 @@ export async function assignOrderToStaff(
       items: true,
       customer: { select: { id: true, waNumber: true, name: true } },
       assignedTo: { select: { id: true, name: true } },
-      payments: { select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
+      payments: { where: { businessId }, select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
       statusHistory: true,
     },
   });
@@ -514,7 +591,7 @@ export async function findOrdersByStatus(
       items: true,
       customer: { select: { id: true, waNumber: true, name: true } },
       assignedTo: { select: { id: true, name: true } },
-      payments: { select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
+      payments: { where: { businessId }, select: { id: true, amount: true, method: true, confidence: true, voidedAt: true } },
       statusHistory: { orderBy: { createdAt: 'desc' }, take: 3 },
     },
   });
@@ -573,5 +650,21 @@ export async function getOrderStats(
     totalRevenue,
     totalPaid,
     pendingAmount: totalRevenue - totalPaid,
+  };
+}
+
+export async function getOrderCountStats(
+  businessId: string,
+  dateRange: DateRange,
+  staffId?: string,
+): Promise<OrderStats> {
+  const rows = await prisma.order.groupBy({
+    by: ['status'],
+    where: buildWhereClause(businessId, { dateFrom: dateRange.start, dateTo: dateRange.end, staffId }),
+    _count: { _all: true },
+  });
+  return {
+    totalOrders: rows.reduce((total, row) => total + row._count._all, 0),
+    byStatus: Object.fromEntries(rows.map((row) => [row.status, row._count._all])),
   };
 }

@@ -170,6 +170,7 @@ export interface MetaMessageStatus {
   status: 'sent' | 'delivered' | 'read' | 'failed';
   timestamp: string;
   recipient_id: string;
+  biz_opaque_callback_data?: string;
   conversation?: {
     id: string;
     expiration_timestamp?: string;
@@ -236,9 +237,11 @@ export interface ParsedEchoMessage {
   displayPhoneNumber: string;
   waMessageId: string;
   to: string;
+  from: string;
   timestamp: Date;
   type: MessageType;
   body?: string | undefined;
+  reaction?: ParsedIncomingMessage['reaction'];
   rawPayload: MetaEchoMessage;
 }
 

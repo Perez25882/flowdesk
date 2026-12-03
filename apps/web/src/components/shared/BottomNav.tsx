@@ -16,7 +16,7 @@ import {
   LogOut,
   type LucideIcon,
 } from 'lucide-react';
-import { getNavItemsForRole } from '@/config/navigation';
+import { getNavItemsForRole, workspaceFeatures } from '@/config/navigation';
 import { getUserRole, useLogout } from '@/hooks/useAuth';
 import { useBadges } from '@/hooks/useBadges';
 import { useBusiness } from '@/hooks/useBusiness';
@@ -66,16 +66,14 @@ export default function BottomNav(): React.JSX.Element {
   const [moreOpen, setMoreOpen] = useState(false);
   const role = getUserRole();
   const { data: business } = useBusiness();
-  const visibleNavItems = getNavItemsForRole(role, {
-    bookings: business?.bookingsEnabled ?? false,
-  });
+  const visibleNavItems = getNavItemsForRole(role, workspaceFeatures(business));
   const primaryItems = visibleNavItems.filter((item) => item.mobile);
   const overflowItems = visibleNavItems.filter((item) => !item.mobile);
   const { data: badges } = useBadges();
   const logout = useLogout();
 
   const overflowBadgeCount = overflowItems.reduce((sum, item) => {
-    if (item.badge === 'reviewMessages') return sum + (badges?.reviewMessages ?? 0);
+    if (item.badge === 'reviewMessages') return sum + (badges?.unreadConversations ?? 0);
     if (item.badge === 'pendingOrders') return sum + (badges?.pendingOrders ?? 0);
     return sum;
   }, 0);
@@ -101,7 +99,7 @@ export default function BottomNav(): React.JSX.Element {
             item.badge === 'pendingOrders'
               ? (badges?.pendingOrders ?? 0)
               : item.badge === 'reviewMessages'
-                ? (badges?.reviewMessages ?? 0)
+                ? (badges?.unreadConversations ?? 0)
                 : 0;
 
           return (
@@ -137,7 +135,7 @@ export default function BottomNav(): React.JSX.Element {
               </span>
 
               <span>{item.label}</span>
-              {badgeCount > 0 && <span className="sr-only">{`, ${badgeCount} pending`}</span>}
+              {badgeCount > 0 && <span className="sr-only">{`, ${badgeCount} needing attention`}</span>}
             </button>
           );
         })}
@@ -145,7 +143,11 @@ export default function BottomNav(): React.JSX.Element {
         <button
           type="button"
           onClick={() => setMoreOpen(true)}
-          aria-label="More sections"
+          aria-label={
+            overflowBadgeCount > 0
+              ? `More sections, ${overflowBadgeCount} needing attention`
+              : 'More sections'
+          }
           className="relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 pt-1.5 text-2xs font-medium text-text-secondary transition-colors duration-fast ease-out active:bg-surface-hover"
         >
           <span className="relative">
@@ -173,7 +175,7 @@ export default function BottomNav(): React.JSX.Element {
                 const Icon = iconMap[item.icon] ?? Circle;
                 const isActive = location.pathname.startsWith(item.path);
                 const badgeCount =
-                  item.badge === 'reviewMessages' ? (badges?.reviewMessages ?? 0) : 0;
+                  item.badge === 'reviewMessages' ? (badges?.unreadConversations ?? 0) : 0;
 
                 return (
                   <SheetClose asChild key={item.path}>
@@ -195,6 +197,7 @@ export default function BottomNav(): React.JSX.Element {
                       {badgeCount > 0 && (
                         <span className="fd-figure rounded-sm bg-danger-muted px-1.5 py-px text-2xs font-semibold text-danger">
                           {badgeCount}
+                          <span className="sr-only"> needing attention</span>
                         </span>
                       )}
                     </button>

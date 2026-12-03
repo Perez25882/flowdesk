@@ -1,0 +1,2846 @@
+[
+  {
+    "type": "route",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "access": "open",
+    "finalPath": "/customers/cmx78izp00005s3gj0oalu705",
+    "controls": 21
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /customers/cmx78izp00005s3gj0oalu705"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard",
+      "announced: Loading your overview…"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Orders & work1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Inbox1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Customers",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Products",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products",
+      "announced: Loading"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Payments",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Reports",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports",
+      "announced: Loading"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Team",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff",
+      "announced: Loading"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Settings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings",
+      "announced: Loading"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Business setup",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /setup",
+      "announced: Business profile saved."
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "All customers",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "a",
+    "label": "233209400001Open this conversation in WhatsApp",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "https://wa.me/233209400001",
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Edit details",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "replaced in place by <input placeholder=\"What do you call them?\" class=\"fd-input fd-input-compact h-1"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "input:checkbox",
+    "label": "Regular customerMarks them on every order so whoever is packing knows.",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened window",
+      "checked false -> true",
+      "PATCH /api/v1/customers/cmx78izp00005s3gj0oalu705 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "input:checkbox",
+    "label": "BlockedTheir messages are still recorded. Flowdesk stops replying automatically.",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "confirmation: Block Audit customer?"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD02DispatchedGH₵42.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD01ConfirmedGH₵41.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD00PendingGH₵40.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 16
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard",
+      "announced: Loading your overview…"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": ", 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": ", 1 needing attention",
+    "occurrence": 1,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 1,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 2,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 3,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 4,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 5,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 6,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 7,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /setup",
+      "announced: Business profile saved."
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 8,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Expand sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=operations",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 50
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Orders & work",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Inbox",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Bookings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Customers",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Payments",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Reports",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Team",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Settings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Business setup",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /setup",
+      "announced: Business profile saved."
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=diary",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "summary",
+    "label": "Business hours and reminders",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> false"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:checkbox",
+    "label": "Enable service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "checked true -> false"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:text",
+    "label": "Business time zone",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Sun hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Mon opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Mon closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Mon hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Mon hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Tue opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Tue closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Tue hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Tue hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Wed opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Wed closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Wed hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Wed hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Thu opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Thu closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Thu hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Thu hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Fri opens",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:time",
+    "label": "Fri closes",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Remove Fri hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <button type=\"button\" class=\"inline-flex items-center justify-center whitespace-"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Fri hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Add Sat hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:text",
+    "label": "Closures (YYYY-MM-DD, comma separated)",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:number",
+    "label": "Reminder minutes before appointment",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:text",
+    "label": "Approved WhatsApp service template",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:text",
+    "label": "Template language",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "entry accepted"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "input:checkbox",
+    "label": "Allow opt-in service follow-ups",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "checked false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Save business hours",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "open true -> null",
+      "replaced in place by <p tabindex=\"-1\" role=\"status\" class=\"pt-2 text-sm text-text-secondary\">Business",
+      "announced: Business hours and reminders saved.",
+      "PUT /api/v1/service-operations/settings 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "List",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Day",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?calendar=day",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "owner",
+    "profile": "PROFESSIONAL_SERVICES",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Seven days",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?calendar=week",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "access": "open",
+    "finalPath": "/customers/cmx78izp00005s3gj0oalu705",
+    "controls": 20
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /customers/cmx78izp00005s3gj0oalu705"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Orders & work1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Inbox1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Customers",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Products",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Payments",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Reports",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Team",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Settings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "All customers",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "a",
+    "label": "233209400001Open this conversation in WhatsApp",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "https://wa.me/233209400001",
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Edit details",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "replaced in place by <input placeholder=\"What do you call them?\" class=\"fd-input fd-input-compact h-1"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "input:checkbox",
+    "label": "Regular customerMarks them on every order so whoever is packing knows.",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened window",
+      "checked true -> false",
+      "PATCH /api/v1/customers/cmx78izp00005s3gj0oalu705 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "input:checkbox",
+    "label": "BlockedTheir messages are still recorded. Flowdesk stops replying automatically.",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "confirmation: Block Audit customer?"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD02DispatchedGH₵42.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD01ConfirmedGH₵41.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD00PendingGH₵40.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 15
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": ", 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": ", 1 needing attention",
+    "occurrence": 1,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 1,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 2,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 3,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 4,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /reports"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 5,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /staff"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 6,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 7,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Expand sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "MANAGER",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=operations",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "access": "open",
+    "finalPath": "/customers/cmx78izp00005s3gj0oalu705",
+    "controls": 18
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /customers/cmx78izp00005s3gj0oalu705"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Orders & work1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Inbox1, 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Customers",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Products",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Payments",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Settings",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "All customers",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "a",
+    "label": "233209400001Open this conversation in WhatsApp",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "https://wa.me/233209400001",
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Edit details",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "replaced in place by <input placeholder=\"What do you call them?\" class=\"fd-input fd-input-compact h-1"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "input:checkbox",
+    "label": "Regular customerMarks them on every order so whoever is packing knows.",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "opened window",
+      "checked false -> true",
+      "PATCH /api/v1/customers/cmx78izp00005s3gj0oalu705 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "input:checkbox",
+    "label": "BlockedTheir messages are still recorded. Flowdesk stops replying automatically.",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "confirmation: Block Audit customer?"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD02DispatchedGH₵42.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD01ConfirmedGH₵41.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "FD-AUD00PendingGH₵40.00",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "open",
+    "finalPath": "/bookings",
+    "controls": 16
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": ", 1 needing attention",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": ", 1 needing attention",
+    "occurrence": 1,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /messages"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 1,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /customers"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 2,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /products"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 3,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /payments"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 4,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /settings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 5,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Expand sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy diary",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=diary",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Legacy services",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?view=services",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Service operations",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "List",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Day",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?calendar=day",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "OPERATIONS",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "tab",
+    "label": "Seven days",
+    "occurrence": 0,
+    "chrome": false,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /bookings?calendar=week",
+      "selected false -> true"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "access": "restricted",
+    "finalPath": "/customers/cmx78izp00005s3gj0oalu705",
+    "controls": 6
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /customers/cmx78izp00005s3gj0oalu705"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Overview",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Orders & work",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Sign out",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "button",
+    "label": "Collapse sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/customers/<customer>",
+    "kind": "a",
+    "label": "Return to overview",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "/dashboard",
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "route",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "access": "restricted",
+    "finalPath": "/bookings",
+    "controls": 6
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Skip to content",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "#main",
+    "disposition": "VERIFIED",
+    "effects": [
+      "operated from the keyboard",
+      "navigated to /bookings"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 1,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /orders"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "",
+    "occurrence": 2,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /login",
+      "POST /api/v1/auth/logout 200"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "button",
+    "label": "Expand sidebar",
+    "occurrence": 0,
+    "chrome": true,
+    "disposition": "VERIFIED",
+    "effects": [
+      "focus moved"
+    ],
+    "errors": []
+  },
+  {
+    "type": "control",
+    "role": "DELIVERY",
+    "profile": "ONLINE_RETAIL",
+    "width": 1366,
+    "path": "/bookings",
+    "kind": "a",
+    "label": "Return to overview",
+    "occurrence": 0,
+    "chrome": false,
+    "href": "/dashboard",
+    "disposition": "VERIFIED",
+    "effects": [
+      "navigated to /dashboard"
+    ],
+    "errors": []
+  }
+]

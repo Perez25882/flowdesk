@@ -12,7 +12,7 @@ import { ZodError } from 'zod';
 import { allowedOrigins, env, trustProxyValue } from './config/env.js';
 import { logger } from './config/logger.js';
 import { prisma } from './config/database.js';
-import { redis, rateLimitRedis } from './config/redis.js';
+import { rateLimitRedis } from './config/redis.js';
 import { isAppError } from './utils/errors.js';
 import type { ApiError } from './utils/response.js';
 import { requireAuth } from './middleware/auth.middleware.js';
@@ -78,15 +78,11 @@ async function getHealth(): Promise<HealthResponse> {
   const timestamp = new Date().toISOString();
   const uptime = process.uptime();
 
-  const db = await prisma
-    .$queryRaw`SELECT 1`
-    .then(() => 'connected' as const)
-    .catch(() => 'disconnected' as const);
-
-  const redisStatus = await redis
-    .ping()
-    .then(() => 'connected' as const)
-    .catch(() => 'disconnected' as const);
+  const dbProbe = prisma.$transaction(async (tx) => { await tx.$queryRaw`SELECT 1`; }, { maxWait: 1_500, timeout: 1_500 });
+  const [db, redisStatus] = await Promise.all([
+    dbProbe.then(() => 'connected' as const, () => 'disconnected' as const),
+    rateLimitRedis.ping().then(() => 'connected' as const, () => 'disconnected' as const),
+  ]);
 
   const status = db === 'connected' && redisStatus === 'connected' ? 'ok' : 'down';
 
@@ -226,7 +222,10 @@ export async function createApp(): Promise<FastifyInstance> {
     return sendError(reply, 500, 'Internal server error', 'INTERNAL_SERVER_ERROR');
   });
 
-  app.get('/health', async () => getHealth());
+  app.get('/health', async (_request, reply) => {
+    const health = await getHealth();
+    return reply.code(health.status === 'ok' ? 200 : 503).send(health);
+  });
 
   await app.register(async (apiApp: FastifyInstance) => {
     // Raw request bytes, for webhook signature verification.
@@ -273,10 +272,13 @@ export async function createApp(): Promise<FastifyInstance> {
       await protectedApp.register((await import('./modules/products/products.route.js')).default);
       await protectedApp.register((await import('./modules/customers/customers.route.js')).default);
       await protectedApp.register((await import('./modules/bookings/bookings.route.js')).default);
+      await protectedApp.register((await import('./modules/bookings/service.routes.js')).default);
       await protectedApp.register((await import('./modules/messages/messages.route.js')).default);
       await protectedApp.register((await import('./modules/settings/settings.route.js')).default);
       await protectedApp.register((await import('./modules/staff/staff.route.js')).default);
       await protectedApp.register((await import('./modules/dashboard/dashboard.route.js')).default);
+      await protectedApp.register((await import('./modules/workflows/workflow.route.js')).default);
+      await protectedApp.register((await import('./modules/commerce/commerce.route.js')).default);
       await protectedApp.register((await import('./modules/settings/insights.route.js')).default);
       await protectedApp.register((await import('./modules/billing/billingCheckout.route.js')).default);
     });

@@ -1,17 +1,38 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { hasCapability, type StaffRole } from '@flowdesk/shared';
-import { assignedStaffScope, isOwner, requireCapability } from '../../middleware/role.middleware.js';
+import { assignedStaffScope, callerHasCapability, isOwner, requireCapability } from '../../middleware/role.middleware.js';
+import { getProductOverview } from './overview.service.js';
+import { orderActor, requireStaffMembership } from '../orders/orders.authorization.js';
 import { success } from '../../utils/response.js';
 import { prisma } from '../../config/database.js';
 import { buildReport, reportToCsv, type ReportWindow } from './reports.service.js';
+import { countConversationsNeedingYou } from '../messages/conversations.js';
+import { unreadConversationCount } from '../messages/inbox-state.js';
 
 export interface DashboardBadges {
   pendingOrders: number;
   reviewMessages: number;
   lowStockProducts: number;
+  unreadConversations: number;
 }
 
 export default async function dashboardRoutes(app: FastifyInstance): Promise<void> {
+  app.get('/dashboard/overview', { preHandler: requireCapability('orders.read') }, async (request, reply) => {
+    const actor = orderActor(request);
+    await requireStaffMembership(prisma, actor);
+    const scoped = assignedStaffScope(request);
+    const operations = actor.role === 'OPERATIONS' && actor.staffId ? actor.staffId : undefined;
+    const days = Number((request.query as { days?: string }).days);
+    return success(reply, await getProductOverview({
+      businessId: actor.businessId,
+      ...(scoped ? { orderAssignee: scoped } : {}),
+      ...(operations ? { visitAssignee: operations, caseAssignee: operations } : {}),
+      bookings: callerHasCapability(request, 'orders.create'),
+      care: callerHasCapability(request, 'messages.read'),
+      revenue: callerHasCapability(request, 'revenue.read'),
+      owner: isOwner(request),
+    }, new Date(), [30, 60, 90].includes(days) ? days : 1));
+  });
   /**
    * Lightweight badge counts — used by the sidebar / bottom nav so they don't
    * need to fetch full orders/messages/products lists just to render a counter.
@@ -30,8 +51,10 @@ export default async function dashboardRoutes(app: FastifyInstance): Promise<voi
       const scopedStaffId = assignedStaffScope(request);
       const canReadMessages = hasCapability(role, 'messages.read');
       const canReadProducts = hasCapability(role, 'products.read');
+      const actor = orderActor(request);
+      if (canReadMessages) await requireStaffMembership(prisma, actor);
 
-      const [pendingOrders, reviewMessages, lowStockCount] = await Promise.all([
+      const [pendingOrders, reviewMessages, lowStockCount, unreadConversations] = await Promise.all([
         prisma.order.count({
           where: {
             businessId,
@@ -40,9 +63,10 @@ export default async function dashboardRoutes(app: FastifyInstance): Promise<voi
             ...(scopedStaffId ? { assignedStaffId: scopedStaffId } : {}),
           },
         }),
-        canReadMessages
-          ? prisma.message.count({ where: { businessId, requiresReview: true } })
-          : Promise.resolve(0),
+        // People waiting on the owner, by the same definition the inbox uses.
+        // This used to count every message ever flagged — outbound ones too,
+        // answered or not — and read 39 in a shop with nobody waiting.
+        canReadMessages ? countConversationsNeedingYou(businessId) : Promise.resolve(0),
         // Broadly: low-stock = stockQuantity <= reorderThreshold (and threshold > 0)
         canReadProducts
           ? prisma.product
@@ -55,12 +79,14 @@ export default async function dashboardRoutes(app: FastifyInstance): Promise<voi
                   rows.filter((r) => Number(r.stockQuantity) <= Number(r.reorderThreshold)).length,
               )
           : Promise.resolve(0),
+        canReadMessages ? unreadConversationCount(actor) : Promise.resolve(0),
       ]);
 
       const badges: DashboardBadges = {
         pendingOrders,
         reviewMessages,
         lowStockProducts: lowStockCount,
+        unreadConversations,
       };
       return success(reply, badges);
     },
@@ -76,6 +102,7 @@ export default async function dashboardRoutes(app: FastifyInstance): Promise<voi
     '/reports',
     { preHandler: requireCapability('revenue.read') },
     async (request: FastifyRequest, reply: FastifyReply) => {
+      await requireStaffMembership(prisma, orderActor(request));
       const { days } = request.query as { days?: string };
       return success(reply, await buildReport(request.business!.id, parseWindow(days)));
     },
@@ -93,6 +120,7 @@ export default async function dashboardRoutes(app: FastifyInstance): Promise<voi
     '/reports/export.csv',
     { preHandler: requireCapability('revenue.read') },
     async (request: FastifyRequest, reply: FastifyReply) => {
+      await requireStaffMembership(prisma, orderActor(request));
       const { days } = request.query as { days?: string };
       const report = await buildReport(request.business!.id, parseWindow(days));
 

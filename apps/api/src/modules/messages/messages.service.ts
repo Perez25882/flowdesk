@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
+import { hasCapability } from '@flowdesk/shared';
+import type { Prisma, StaffRole } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { logger } from '../../config/logger.js';
 import { redis } from '../../config/redis.js';
-import { ConflictError, NotFoundError, ValidationError } from '../../utils/errors.js';
-import { enqueueOutboundMessage } from '../../queues/outbound.queue.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../utils/errors.js';
+import { enqueueOutboundMessage, persistOutboundSend, scheduleOutbound, type OutboundJobData } from '../../queues/outbound.queue.js';
 import { loadTenantCredentials } from '../../services/whatsapp/client.js';
 import { shouldSendAutoReply } from '../../services/templates/template-engine.js';
 import { canSendOutbound } from '../../services/plan/plan.service.js';
@@ -14,6 +16,34 @@ import type {
   UpdateMessageIntentInput,
 } from './messages.schema.js';
 import * as repository from './messages.repository.js';
+import { draftAudit, verifyAssistantDraft } from '../../services/assistant/draft-policy.js';
+import { getArchivedMedia, type ArchivedMedia } from '../../services/s3/media.js';
+import { isWhatsAppArchiveMime, whatsappMediaKey } from '../../services/media/whatsapp-archive.js';
+
+export async function readInboundArchive(businessId: string, messageId: string): Promise<ArchivedMedia | null> {
+  const message = await prisma.message.findFirst({
+    where: { id: messageId, businessId, direction: 'INBOUND', customer: { businessId } },
+    select: { waMessageId: true, mediaKey: true, mediaType: true, mediaUrl: true, mediaPhoneNumberId: true },
+  });
+  if (!message?.mediaUrl || !message.mediaType || !message.mediaPhoneNumberId ||
+      !message.waMessageId || message.mediaKey !== whatsappMediaKey({
+        businessId, phoneNumberId: message.mediaPhoneNumberId, waMessageId: message.waMessageId,
+      }) || !isWhatsAppArchiveMime(message.mediaType)) return null;
+  const media = await getArchivedMedia(message.mediaKey);
+  if (media && media.contentType !== message.mediaType) {
+    media.body.destroy();
+    return null;
+  }
+  return media;
+}
+
+async function requireMessageActor(businessId: string, staffId: string | null, tx?: Prisma.TransactionClient): Promise<void> {
+  if (staffId === null) return;
+  const staff = tx ? (await tx.$queryRaw<Array<{ role: StaffRole }>>`
+    SELECT role::text FROM staff WHERE id = ${staffId} AND "businessId" = ${businessId} AND active FOR SHARE
+  `)[0] : await prisma.staff.findFirst({ where: { id: staffId, businessId, active: true }, select: { role: true } });
+  if (!staff || !hasCapability(staff.role, 'messages.send')) throw new ForbiddenError('You do not have permission to send messages');
+}
 
 export async function listMessages(
   businessId: string,
@@ -41,6 +71,7 @@ export interface SendReplyResult {
    * queued. The customer still receives the message — once.
    */
   duplicate: boolean;
+  sendId?: string;
 }
 
 /**
@@ -112,6 +143,7 @@ export async function sendReply(
   data: SendReplyInput,
   staffId: string | null,
 ): Promise<SendReplyResult> {
+  await requireMessageActor(businessId, staffId);
   const message = await prisma.message.findFirst({
     where: { id: messageId, businessId },
     select: {
@@ -119,8 +151,10 @@ export async function sendReply(
       customerId: true,
       aiReplyText: true,
       aiReplyStatus: true,
+      aiPolicy: true,
+      body: true,
       customer: {
-        select: { id: true, waNumber: true, blacklisted: true, lastInboundAt: true },
+        select: { id: true, businessId: true, deletedAt: true, waNumber: true, blacklisted: true, lastInboundAt: true },
       },
     },
   });
@@ -129,12 +163,23 @@ export async function sendReply(
     throw new NotFoundError('Message not found');
   }
 
-  if (!message.customer || !message.customerId) {
+  if (!message.customer || !message.customerId || message.customer.businessId !== businessId || message.customer.deletedAt) {
     throw new ValidationError('This message has no customer to reply to');
   }
 
   if (message.customer.blacklisted) {
     throw new ValidationError('This customer is blocked. Unblock them to reply.');
+  }
+
+  const takingOver = data.source === 'human_takeover';
+  if (takingOver && message.aiReplyText === data.body) throw new ConflictError('Review the unchanged assistant draft before sending it.');
+  const approving = !takingOver && (data.source === 'assistant_draft' ||
+    (message.aiReplyText !== null && data.body === message.aiReplyText) ||
+    (message.aiReplyStatus === 'DRAFT' && data.source !== 'human'));
+  if (approving) {
+    if (message.aiReplyStatus !== 'DRAFT' || message.aiReplyText !== data.body || !message.body) {
+      throw new ConflictError('This draft changed or was already resolved.');
+    }
   }
 
   // Meta's rule, checked before we accept rather than after we fail.
@@ -160,24 +205,70 @@ export async function sendReply(
     );
   }
 
+  const outbound: OutboundJobData = {
+    businessId, customerId: message.customerId, to: message.customer.waNumber,
+    body: data.body, inReplyToMessageId: message.id, ...(staffId ? { sentByStaffId: staffId } : {}),
+    ...(!approving ? { operatorReply: true } : {}),
+  };
+  if (takingOver) {
+    const id = await prisma.$transaction(async (tx) => {
+      await requireMessageActor(businessId, staffId, tx);
+      const key = 'operator-replaced-draft-' + messageId;
+      const prior = await tx.whatsAppSend.findUnique({ where: { businessId_eventKey: { businessId, eventKey: key } } });
+      if (prior) {
+        const payload = prior.payload as unknown as OutboundJobData;
+        if (payload.customerId !== message.customerId || payload.body !== data.body) {
+          throw new ConflictError('The team already replaced this draft.');
+        }
+        return prior.id;
+      }
+      const claim = await tx.message.updateMany({ where: { id: messageId, businessId, customerId: message.customerId,
+        aiReplyStatus: 'DRAFT', customer: { businessId, deletedAt: null, blacklisted: false },
+        business: { active: true, deletedAt: null, deactivatedAt: null, suspendedAt: null } },
+      data: { aiReplyStatus: 'DISMISSED', requiresReview: false, aiPolicy: {
+        ...draftAudit(message.aiPolicy), state: 'REJECTED', rejectedBy: staffId ?? 'owner',
+      } } });
+      if (!claim.count) throw new ConflictError('The draft changed. Refresh the conversation before replying.');
+      const saved = await persistOutboundSend(tx, outbound, key);
+      if (!saved) throw new ConflictError('The team already replaced this draft.');
+      return saved;
+    });
+    void scheduleOutbound(id, outbound).catch(() => logger.warn({ sendId: id }, 'Team reply awaits Redis'));
+    return { messageId, body: data.body, edited: true, duplicate: false, sendId: id };
+  }
+  let sendId: string | null = null;
   // Claim the draft. `updateMany` with the expected status is atomic, so only
   // one of two concurrent clicks can transition it — the same idiom used for
   // WhatsApp connection state. A message with no draft is still replyable.
-  if (message.aiReplyStatus === 'DRAFT') {
-    const claim = await prisma.message.updateMany({
-      where: { id: messageId, businessId, aiReplyStatus: 'DRAFT' },
-      data: { aiReplyStatus: 'SENT' },
+  if (approving) {
+    await verifyAssistantDraft({ businessId, customerId: message.customerId, messageId,
+      message: message.body!, policy: message.aiPolicy, text: data.body });
+    const claim = await prisma.$transaction(async (tx) => {
+      await requireMessageActor(businessId, staffId, tx);
+      const change = await tx.message.updateMany({
+        where: { id: messageId, businessId, customerId: message.customerId, aiReplyStatus: 'DRAFT', aiReplyText: data.body,
+          customer: { businessId, deletedAt: null, blacklisted: false }, business: { active: true, deletedAt: null, deactivatedAt: null } },
+        data: { aiReplyStatus: 'SENT', requiresReview: false, aiPolicy: {
+          ...draftAudit(message.aiPolicy), state: 'APPROVED', approvedBy: staffId ?? 'owner',
+        } },
+      });
+      if (!change.count) return null;
+      const id = await persistOutboundSend(tx, outbound, `assistant-approved-${messageId}`);
+      if (!id) throw new ConflictError('The approved reply already exists');
+      return id;
     });
 
-    if (claim.count === 0) {
+    if (!claim) {
       throw new ConflictError('This reply was already sent or dismissed.');
     }
+    sendId = claim;
+    void scheduleOutbound(claim, outbound).catch(() => logger.warn({ sendId: claim }, 'Approved draft awaits Redis'));
   }
 
   const edited = message.aiReplyText !== null && message.aiReplyText !== data.body;
   const claimKey = replyClaimKey(messageId, data.body);
 
-  if (!(await claimReply(claimKey))) {
+  if (!approving && !(await claimReply(claimKey))) {
     // Not an error and not a drop: this exact text is already on its way to
     // this customer. Reported rather than swallowed so the caller can tell one
     // delivery from two, which is the whole complaint against the jobId this
@@ -191,30 +282,17 @@ export async function sendReply(
   }
 
   try {
-    // No idempotency key on the job. A second reply to the same message is an
-    // ordinary thing for an owner to send, and BullMQ has no way to report that
-    // it refused one.
-    await enqueueOutboundMessage({
-      businessId,
-      customerId: message.customerId,
-      to: message.customer.waNumber,
-      body: data.body,
-      inReplyToMessageId: message.id,
-      ...(staffId ? { sentByStaffId: staffId } : {}),
-    });
+    // Only draft approval uses a fixed job identity. The human composer can
+    // send an independent follow-up for the same inbound message.
+    if (!approving) {
+      const accepted = await enqueueOutboundMessage(outbound);
+      sendId = accepted.sendId ?? null;
+    }
   } catch (error: unknown) {
     // Release both claims so the owner can try again rather than being told for
     // the next minute that their own reply is a duplicate.
-    await releaseReplyClaim(claimKey);
+    if (!approving) await releaseReplyClaim(claimKey);
 
-    if (message.aiReplyStatus === 'DRAFT') {
-      await prisma.message
-        .updateMany({
-          where: { id: messageId, businessId, aiReplyStatus: 'SENT' },
-          data: { aiReplyStatus: 'DRAFT' },
-        })
-        .catch(() => undefined);
-    }
     throw error;
   }
 
@@ -230,17 +308,21 @@ export async function sendReply(
 
   logger.info(
     { businessId, messageId, staffId, hadDraft: message.aiReplyText !== null, edited },
-    'Reply sent from dashboard',
+    'Dashboard reply durably accepted',
   );
 
-  return { messageId, body: data.body, edited, duplicate: false };
+  return { messageId, body: data.body, edited, duplicate: false, ...(sendId ? { sendId } : {}) };
 }
 
 /** Discards a draft the owner does not want to send. */
-export async function dismissDraft(messageId: string, businessId: string): Promise<void> {
-  const dismissed = await prisma.message.updateMany({
-    where: { id: messageId, businessId, aiReplyStatus: 'DRAFT' },
-    data: { aiReplyStatus: 'DISMISSED' },
+export async function dismissDraft(messageId: string, businessId: string, staffId: string | null = null): Promise<void> {
+  const dismissed = await prisma.$transaction(async (tx) => {
+    await requireMessageActor(businessId, staffId, tx);
+    const where = { id: messageId, businessId, aiReplyStatus: 'DRAFT' as const };
+    const draft = await tx.message.findFirst({ where, select: { aiPolicy: true } });
+    return tx.message.updateMany({ where, data: { aiReplyStatus: 'DISMISSED', requiresReview: false, aiPolicy: {
+      ...draftAudit(draft?.aiPolicy ?? null), version: 1, state: 'REJECTED', rejectedBy: staffId ?? 'owner',
+    } } });
   });
 
   if (dismissed.count === 0) {

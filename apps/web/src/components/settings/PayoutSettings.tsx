@@ -29,6 +29,8 @@ export default function PayoutSettings(): React.JSX.Element {
   const [bankCode, setBankCode] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [editing, setEditing] = useState(false);
+  // Change is removed while editing, so focus moves into the form and back to Change on cancel.
+  const [returnFocus, setReturnFocus] = useState(false);
 
   // Pre-select what they are already settled to, so "change my momo number"
   // does not start by making them find their own network in a list again.
@@ -69,7 +71,7 @@ export default function PayoutSettings(): React.JSX.Element {
             <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" strokeWidth={2} aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-text-primary">
-                {status.accountName ?? 'Connected'}
+                {status.accountName ?? 'Settlement details saved'}
               </p>
               <p className="text-xs text-text-muted">
                 {status.bankName ?? 'Settlement account'} ·{' '}
@@ -77,7 +79,7 @@ export default function PayoutSettings(): React.JSX.Element {
               </p>
             </div>
             {!editing && (
-              <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
+              <Button size="sm" variant="ghost" autoFocus={returnFocus} onClick={() => setEditing(true)}>
                 Change
               </Button>
             )}
@@ -92,6 +94,7 @@ export default function PayoutSettings(): React.JSX.Element {
                 value={bankCode}
                 onChange={(e) => setBankCode(e.target.value)}
                 disabled={destinationsLoading}
+                autoFocus={editing}
                 className="fd-input fd-input-compact h-11 py-0 sm:h-10"
               >
                 <option value="">
@@ -149,7 +152,13 @@ export default function PayoutSettings(): React.JSX.Element {
               </Button>
 
               {status.connected && editing && (
-                <Button variant="ghost" onClick={() => setEditing(false)}>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setEditing(false);
+                    setReturnFocus(true);
+                  }}
+                >
                   Cancel
                 </Button>
               )}

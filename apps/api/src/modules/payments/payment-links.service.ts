@@ -1,21 +1,23 @@
 import { randomBytes } from 'node:crypto';
-import type { PaymentMethod } from '@prisma/client';
+import { setTimeout as delay } from 'node:timers/promises';
+import type { PaymentMethod, Prisma } from '@prisma/client';
 import { prisma } from '../../config/database.js';
+import { requireInvoiceCheckout } from '../commerce/commerce.invoices.js';
 import { env, features } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
-import { NotFoundError, ValidationError } from '../../utils/errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '../../utils/errors.js';
 import {
   commissionPercentFor,
   initializeHostedCharge,
-  verifyCharge,
 } from '../../services/billing/paystack-connect.js';
 import {
   deliverText,
   loadNotificationContext,
 } from '../../services/notifications/customer-notifications.js';
-import { sendPaymentReceipt } from '../../services/notifications/receipts.js';
-import { createGatewayPayment } from './payments.repository.js';
 import * as repository from './payment-links.repository.js';
+import { lockPaymentRelationship, requirePaymentActor } from './payment-relationships.js';
+import { logActivity } from '../staff/staff-activity.repository.js';
+import { explicitPaymentRequest } from '../../services/assistant/commitment.js';
 
 /**
  * Payment links: asking a customer for money, and recognising it when it lands.
@@ -115,13 +117,13 @@ interface PayoutReadyBusiness {
  * would be owed money by us, which is exactly the arrangement this design
  * exists to avoid.
  */
-async function requirePayoutReady(businessId: string): Promise<PayoutReadyBusiness> {
+async function requirePayoutReady(businessId: string, tx: Prisma.TransactionClient): Promise<PayoutReadyBusiness> {
   if (!features.billing) {
     throw new ValidationError('Card and mobile money payments are not configured on this deployment.');
   }
 
-  const business = await prisma.business.findUnique({
-    where: { id: businessId },
+  const business = await tx.business.findFirst({
+    where: { id: businessId, deletedAt: null, active: true },
     select: {
       id: true,
       name: true,
@@ -152,11 +154,41 @@ async function requirePayoutReady(businessId: string): Promise<PayoutReadyBusine
 export interface CreateLinkInput {
   customerId: string;
   orderId?: string | null | undefined;
+  invoiceId?: string | null | undefined;
+  checkoutVersion?: string | undefined;
   amount: number;
   /** Send the link to the customer on WhatsApp straight away. */
   send?: boolean | undefined;
   /** Overrides the default sentence that carries the link. */
   message?: string | null | undefined;
+  assistantCheckout?: { messageId?: string };
+}
+
+async function verifyAssistantCheckout(tx: Prisma.TransactionClient, businessId: string, input: CreateLinkInput): Promise<void> {
+  if (!input.assistantCheckout) return;
+  const { customerId, orderId, assistantCheckout } = input;
+  await tx.$queryRaw`SELECT id FROM businesses WHERE id = ${businessId} FOR SHARE`;
+  const [order, business, message, ledger] = await Promise.all([
+    tx.order.findFirst({ where: { id: orderId ?? '', businessId, customerId, deletedAt: null,
+      customer: { blacklisted: false }, status: { in: ['CONFIRMED', 'PROCESSING', 'DISPATCHED', 'FULFILLED'] } },
+      select: { totalAmount: true, deliveryCapturedAt: true } }),
+    tx.business.findFirst({ where: { id: businessId, active: true, deletedAt: null, deactivatedAt: null,
+      aiAssistMode: 'AUTONOMOUS', autonomyAcceptedAt: { not: null } }, select: { id: true } }),
+    assistantCheckout.messageId ? tx.message.findFirst({ where: { id: assistantCheckout.messageId, businessId, customerId,
+      direction: 'INBOUND' }, select: { body: true } }) : null,
+    tx.payment.findMany({ where: { orderId: orderId ?? '', businessId, customerId, voidedAt: null,
+      confidence: { not: 'CLAIMED' } }, select: { amount: true, direction: true } }),
+  ]);
+  const requested = assistantCheckout.messageId ? Boolean(message?.body && explicitPaymentRequest(message.body)) : Boolean(order?.deliveryCapturedAt);
+  if (assistantCheckout.messageId && requested) {
+    const other = await tx.order.findFirst({ where: { id: { not: orderId ?? '' }, businessId, customerId, deletedAt: null,
+      status: { in: ['CONFIRMED', 'PROCESSING', 'DISPATCHED', 'FULFILLED'] } }, select: { id: true } });
+    if (other) throw new ConflictError('Assistant checkout requires a specific order');
+  }
+  const due = order && ledger.reduce((balance, payment) => payment.direction === 'IN' ? balance.minus(payment.amount) : balance.plus(payment.amount), order.totalAmount);
+  if (!business || !due || !requested || !due.eq(input.amount)) {
+    throw new ConflictError('Assistant checkout no longer matches the outstanding order');
+  }
 }
 
 /**
@@ -170,10 +202,8 @@ export interface CreateLinkInput {
 export async function createPaymentLink(
   businessId: string,
   input: CreateLinkInput,
-  staffId: string | null,
+  staffId: string | null | undefined,
 ): Promise<PaymentLinkView> {
-  const business = await requirePayoutReady(businessId);
-
   if (!Number.isFinite(input.amount) || input.amount < MIN_AMOUNT) {
     throw new ValidationError(`A payment link has to be for at least GHS ${MIN_AMOUNT}.`);
   }
@@ -181,32 +211,114 @@ export async function createPaymentLink(
     throw new ValidationError('That amount is too large for a single payment link.');
   }
 
-  const customer = await prisma.customer.findFirst({
-    where: { id: input.customerId, businessId },
-    select: { id: true, waNumber: true, name: true },
-  });
-  if (!customer) throw new NotFoundError('Customer not found');
-
-  if (input.orderId) {
-    const order = await prisma.order.findFirst({
-      where: { id: input.orderId, businessId },
-      select: { id: true },
+  const amountMinor = Math.round(input.amount * 100);
+  const normalized = { ...input, amount: amountMinor / 100 };
+  const prepared = await prisma.$transaction(async (tx) => {
+    await requirePaymentActor(tx, businessId, staffId ?? null, 'payments.create');
+    await lockPaymentRelationship(tx, { ...input, businessId });
+    const invoiceId = await requireInvoiceCheckout(tx, { ...input, businessId }, amountMinor, input.checkoutVersion);
+    await verifyAssistantCheckout(tx, businessId, normalized);
+    const business = await requirePayoutReady(businessId, tx);
+    if (input.orderId) {
+      const existing = await repository.findOpenRequestForOrder(
+        businessId, input.orderId, normalized.amount, input.customerId, tx,
+      );
+      if (existing) return { kind: 'existing' as const, row: existing };
+    } else if (invoiceId) {
+      const existing = await tx.paymentRequest.findFirst({ where: {
+        businessId, customerId: input.customerId, invoiceId, orderId: null,
+        status: 'PENDING', expiresAt: { gt: new Date() }, amount: normalized.amount,
+      } });
+      if (existing) return { kind: 'existing' as const, row: existing };
+    }
+    const scope = { businessId, customerId: input.customerId, orderId: input.orderId ?? null, amountMinor };
+    const unresolved = await tx.paystackInitialization.findFirst({
+      where: { ...scope, ...(!input.orderId ? { invoiceId } : {}), state: { in: ['INITIALIZING', 'REVIEW'] } },
+      orderBy: { createdAt: 'asc' },
     });
-    if (!order) throw new NotFoundError('Order not found');
+    if (unresolved) return { kind: 'waiting' as const, reference: unresolved.reference };
 
-    const existing = await repository.findOpenRequestForOrder(
-      businessId,
-      input.orderId,
-      input.amount,
-    );
+    const intent = await tx.paystackInitialization.create({
+      data: {
+        ...scope, invoiceId, reference: newReference(), subaccountCode: business.paystackSubaccountCode,
+        expiresAt: new Date(Date.now() + LINK_TTL_MS),
+      },
+    });
+    return { kind: 'new' as const, intent };
+  });
 
-    if (existing) {
-      if (input.send) await sendLinkToCustomer(businessId, existing, input.message ?? null);
-      return toView(existing);
+  let row: repository.PaymentRequestRow;
+  if (prepared.kind === 'existing') row = prepared.row;
+  else if (prepared.kind === 'waiting') row = await waitForInitialization(businessId, prepared.reference);
+  else {
+    const { intent } = prepared;
+    try {
+      row = await prisma.$transaction(async (tx) => {
+        await requirePaymentActor(tx, businessId, staffId ?? null, 'payments.create');
+        await lockPaymentRelationship(tx, { ...normalized, businessId });
+        const liveInvoiceId = await requireInvoiceCheckout(tx, { ...input, invoiceId: intent.invoiceId, businessId }, amountMinor, input.checkoutVersion);
+        if (liveInvoiceId !== intent.invoiceId) throw new ConflictError('Invoice changed during checkout initialization');
+        await verifyAssistantCheckout(tx, businessId, normalized);
+        await tx.$queryRaw`SELECT id FROM businesses WHERE id = ${businessId} FOR SHARE`;
+        const business = await requirePayoutReady(businessId, tx);
+        if (business.paystackSubaccountCode !== intent.subaccountCode) {
+          throw new ConflictError('Payout destination changed during checkout initialization');
+        }
+        const [owned] = await tx.$queryRaw<Array<{ reference: string }>>`
+          SELECT reference FROM paystack_initializations WHERE reference = ${intent.reference}
+            AND "businessId" = ${businessId} AND state = 'INITIALIZING' FOR UPDATE
+        `;
+        if (!owned) throw new ConflictError('Checkout initialization is no longer eligible');
+        const created = await initializePaymentRequest(tx, business, { ...normalized, invoiceId: intent.invoiceId }, staffId ?? null, intent.reference, intent.expiresAt);
+        await tx.paystackInitialization.update({
+          where: { reference: intent.reference, businessId, state: 'INITIALIZING' },
+          data: { state: 'CREATED', requestId: created.id },
+        });
+        if (staffId !== undefined) {
+          await logActivity({
+            staffId, businessId, action: 'payment.link_created', resourceId: created.id, resourceType: 'payment_request',
+          }, tx);
+        }
+        return created;
+      }, { timeout: 15_000 });
+    } catch (error: unknown) {
+      await prisma.paystackInitialization.updateMany({
+        where: { reference: intent.reference, businessId, state: 'INITIALIZING' },
+        data: { state: 'REVIEW', reason: 'INITIALIZATION_UNCONFIRMED' },
+      }).catch(() => logger.warn({ reference: intent.reference }, 'Paystack initialization remains unresolved'));
+      throw error;
     }
   }
 
-  const reference = newReference();
+  if (input.send) await sendLinkToCustomer(businessId, row, input.message ?? null, input.assistantCheckout);
+  return toView(row);
+}
+
+async function waitForInitialization(businessId: string, reference: string): Promise<repository.PaymentRequestRow> {
+  const deadline = Date.now() + 12_000;
+  do {
+    const intent = await prisma.paystackInitialization.findUnique({ where: { reference, businessId } });
+    if (intent?.state === 'CREATED' && intent.requestId) {
+      const row = await repository.findById(intent.requestId, businessId);
+      if (row?.status === 'PENDING' && row.expiresAt > new Date()) return row;
+    }
+    if (intent?.state !== 'INITIALIZING' || Date.now() - intent.createdAt.getTime() > 60_000) {
+      throw new ConflictError('An earlier checkout requires reconciliation');
+    }
+    await delay(150);
+  } while (Date.now() < deadline);
+  throw new ConflictError('An earlier checkout is still being initialized');
+}
+
+async function initializePaymentRequest(
+  tx: Prisma.TransactionClient,
+  business: PayoutReadyBusiness,
+  input: CreateLinkInput,
+  staffId: string | null,
+  reference: string,
+  expiresAt: Date,
+): Promise<repository.PaymentRequestRow> {
+  const businessId = business.id;
   const commission = commissionPercentFor(business.commissionPercent);
 
   const charge = await initializeHostedCharge({
@@ -223,8 +335,9 @@ export async function createPaymentLink(
     ...(env.PAYSTACK_CALLBACK_URL ? { callbackUrl: env.PAYSTACK_CALLBACK_URL } : {}),
     metadata: {
       flowdeskBusinessId: businessId,
-      flowdeskCustomerId: customer.id,
+      flowdeskCustomerId: input.customerId,
       ...(input.orderId ? { flowdeskOrderId: input.orderId } : {}),
+      ...(input.invoiceId ? { flowdeskInvoiceId: input.invoiceId } : {}),
       custom_fields: [
         { display_name: 'Shop', variable_name: 'shop', value: business.name },
       ],
@@ -233,8 +346,9 @@ export async function createPaymentLink(
 
   const row = await repository.createPaymentRequest({
     businessId,
-    customerId: customer.id,
+    customerId: input.customerId,
     orderId: input.orderId ?? null,
+    invoiceId: input.invoiceId ?? null,
     amount: input.amount,
     reference,
     authorizationUrl: charge.authorizationUrl,
@@ -243,18 +357,16 @@ export async function createPaymentLink(
     // Recorded as cedis at today's rate, not recomputed later from whatever the
     // commission happens to be when someone opens a report.
     platformFee: Math.round(input.amount * commission) / 100,
-    expiresAt: new Date(Date.now() + LINK_TTL_MS),
+    expiresAt,
     createdByStaffId: staffId,
-  });
+  }, tx);
 
   logger.info(
     { businessId, reference, amount: input.amount, orderId: input.orderId ?? null },
     'Payment link created',
   );
 
-  if (input.send) await sendLinkToCustomer(businessId, row, input.message ?? null);
-
-  return toView(row);
+  return row;
 }
 
 /**
@@ -265,25 +377,38 @@ export async function createPaymentLink(
  * A payment request that talks over an owner mid-negotiation is worse than one
  * that waits.
  */
-export async function sendLinkToCustomer(
+async function sendLinkToCustomer(
   businessId: string,
   row: repository.PaymentRequestRow,
   message: string | null,
+  assistantCheckout?: CreateLinkInput['assistantCheckout'],
 ): Promise<void> {
   const context = await loadNotificationContext(businessId, row.customerId);
-  if (!context) return;
+  if (!context) {
+    if (assistantCheckout) throw new ConflictError('Assistant checkout awaits notification');
+    return;
+  }
 
   const amount = Number(row.amount).toFixed(2);
   const text =
     message?.trim() ||
     `Here's your payment link for GHS ${amount}. You can pay with MTN MoMo, Telecel Cash, AirtelTigo Money or a card:\n${row.authorizationUrl}`;
+  const forService = row.invoiceId && await prisma.serviceVisit.findFirst({ where: {
+    invoiceId: row.invoiceId, businessId, customerId: row.customerId,
+  }, select: { appointmentId: true } });
 
-  await deliverText(context, text, {
+  const sent = await deliverText(context, text, {
     humanInitiated: true,
+    ...(forService ? { serviceCheckoutId: row.id } : {}),
+    ...(assistantCheckout ? {
+      idempotencyKey: `assistant-checkout-${assistantCheckout.messageId ?? row.id}`,
+      requireQueueHandoff: true,
+    } : row.invoiceId ? { idempotencyKey: `invoice-checkout-${row.id}` } : {}),
     // One send per request per call. Repeating a reminder is a legitimate thing
     // for an owner to do, so the key is not the request id alone — see the note
     // on `EnqueueOptions.idempotencyKey`.
   });
+  if (assistantCheckout && !sent.allowed) throw new ConflictError('Assistant checkout awaits notification');
 }
 
 export async function listPaymentLinks(
@@ -306,117 +431,21 @@ export async function listPaymentLinks(
 }
 
 /** Withdraws a link the owner no longer wants honoured. */
-export async function cancelPaymentLink(id: string, businessId: string): Promise<void> {
-  const cancelled = await repository.markStatus(id, businessId, 'CANCELLED');
-
-  if (cancelled === 0) {
-    const existing = await repository.findById(id, businessId);
+export async function cancelPaymentLink(id: string, businessId: string, staffId: string | null): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await requirePaymentActor(tx, businessId, staffId, 'payments.create');
+    const existing = await repository.findById(id, businessId, tx);
     if (!existing) throw new NotFoundError('Payment link not found');
-    throw new ValidationError(
-      existing.status === 'PAID'
-        ? 'That link has already been paid, so it cannot be cancelled. Void the payment instead.'
-        : 'That link is no longer open.',
-    );
-  }
-}
-
-/**
- * Turns a settled charge into money in the shop's books.
- *
- * Called from the Paystack webhook, and safe to call again with the same
- * reference: `claimForSettlement` is a conditional update, so a redelivery, a
- * retry and a manual reconciliation racing each other produce exactly one
- * Payment between them.
- *
- * The webhook payload is not trusted for anything that matters. It identifies
- * the reference; everything else — that it settled, for how much, on what
- * channel — is read back from Paystack. A signature proves who sent a message,
- * not that the message is true.
- */
-export async function settleFromWebhook(reference: string): Promise<void> {
-  const request = await repository.findByReference(reference);
-
-  if (!request) {
-    logger.warn({ reference }, 'Paystack charge for an unknown payment reference — ignored');
-    return;
-  }
-
-  if (request.status === 'PAID' && request.paymentId) {
-    logger.debug({ reference }, 'Payment already settled — duplicate delivery');
-    return;
-  }
-
-  const verified = await verifyCharge(reference);
-
-  if (!verified) {
-    logger.error({ reference }, 'Could not verify a charge with Paystack — not recording money');
-    return;
-  }
-
-  if (verified.status !== 'success') {
-    logger.info({ reference, status: verified.status }, 'Charge did not settle');
-    return;
-  }
-
-  const paidMinor = verified.amountMinor;
-  const expectedMinor = Math.round(Number(request.amount) * 100);
-
-  // A part payment is money, and refusing to record it would leave the customer
-  // out of pocket with nothing on the shop's books. An overpayment is recorded
-  // at what actually arrived. Either way it is the verified figure that is
-  // written, never the one we asked for.
-  if (paidMinor !== expectedMinor) {
-    logger.warn(
-      { reference, expectedMinor, paidMinor },
-      'Settled amount differs from the amount requested — recording what was paid',
-    );
-  }
-
-  if (!(await repository.claimForSettlement(reference))) {
-    logger.debug({ reference }, 'Another worker is already settling this payment');
-    return;
-  }
-
-  try {
-    const payment = await createGatewayPayment(request.businessId, {
-      customerId: request.customerId,
-      orderId: request.orderId,
-      amount: paidMinor / 100,
-      method: methodFromCharge(verified.channel, verified.bank),
-      reference,
-      notes: 'Paid through a Flowdesk payment link',
-    });
-
-    await repository.recordSettlement(reference, {
-      paymentId: payment.id,
-      channel: verified.channel,
-      gatewayFee: verified.feesMinor === null ? null : verified.feesMinor / 100,
-      paidAt: verified.paidAt ? new Date(verified.paidAt) : new Date(),
-    });
-
-    logger.info(
-      {
-        businessId: request.businessId,
-        reference,
-        amount: paidMinor / 100,
-        channel: verified.channel,
-      },
-      'Payment link settled',
-    );
-
-    // Deliberately after the money is recorded and deliberately not awaited for
-    // its success: the receipt is a courtesy on top of a settled payment, and a
-    // messaging failure must never make the webhook look like it failed, which
-    // would have Paystack redeliver a charge we have already banked.
-    await sendPaymentReceipt(payment.id);
-  } catch (error: unknown) {
-    // The claim is released so the next delivery, or the reconciliation job,
-    // can try again. A request stuck at PAID with no Payment is money the
-    // customer sent and the shop cannot see.
-    await repository.releaseClaim(reference);
-    logger.error({ error, reference }, 'Failed to record a settled payment — claim released');
-    throw error;
-  }
+    await lockPaymentRelationship(tx, existing, true);
+    if (!(await repository.cancelRequest(existing, tx))) {
+      throw new ValidationError(
+        existing.status === 'PAID'
+          ? 'That link has already been paid, so it cannot be cancelled. Void the payment instead.'
+          : 'That link is no longer open.',
+      );
+    }
+    await logActivity({ staffId, businessId, action: 'payment.link_cancelled', resourceId: id, resourceType: 'payment_request' }, tx);
+  });
 }
 
 /**

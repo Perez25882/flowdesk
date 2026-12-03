@@ -62,9 +62,13 @@ export async function resolveRepliedTo(
   businessId: string,
   replyToWaId: string,
   describeImage?: ImageDescriber,
+  customerId?: string,
 ): Promise<RepliedToContext | null> {
   const target = await prisma.message.findFirst({
-    where: { businessId, waMessageId: replyToWaId },
+    where: {
+      businessId, waMessageId: replyToWaId,
+      ...(customerId ? { OR: [{ customerId }, { customerId: null, direction: 'OUTBOUND' }] } : {}),
+    },
     select: {
       id: true,
       body: true,
@@ -109,7 +113,7 @@ export async function resolveRepliedTo(
   }
 
   // Nothing stored yet. Read it once, keep it, and never read it again.
-  if (describeImage && target.mediaKey) {
+  if (describeImage && target.mediaKey?.startsWith(`businesses/${businessId}/media/`)) {
     const described = await describeAndStore(target.id, target.mediaKey, describeImage);
     if (described) {
       return { body: described, fromShop, isImage: true, unresolved: false };

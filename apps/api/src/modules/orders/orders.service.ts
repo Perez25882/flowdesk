@@ -1,10 +1,12 @@
+import { createHash } from 'node:crypto';
 import { Prisma, type OrderStatus } from '@prisma/client';
+import { cancelCommerceOrder, prepareForDelivery, requireCommercePreparation } from '../commerce/commerce.fulfillment.js';
 import { logger } from '../../config/logger.js';
-import { ConflictError, NotFoundError, ValidationError } from '../../utils/errors.js';
+import { prisma } from '../../config/database.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../utils/errors.js';
 import { extractItemsFromText } from '../../utils/item-extractor.js';
-import { notifyOrderStatus } from '../../services/notifications/customer-notifications.js';
 import { recordOrder } from '../../services/plan/plan.service.js';
-import { notifyOwnerLowStock, notifyOwnerNewOrder } from '../../services/notifications/owner-notifications.js';
+import { notifyOwnerNewOrder } from '../../services/notifications/owner-notifications.js';
 import { emitOrderCreated, emitOrderUpdated, emitStockAlert } from '../../services/sse/sse.events.js';
 import {
   createOrder,
@@ -14,21 +16,34 @@ import {
   generateOrderReference,
   findOrdersByStatus,
   assignOrderToStaff,
+  getOrderCountStats,
+  getOrderStats,
+  type DateRange,
+  type OrderStats,
   type OrderWithRelations,
   type CreateOrderInput,
   type CreateOrderItemInput,
 } from './orders.repository.js';
 import {
   findActiveCatalogProducts,
+  findCatalogProductsWithStock,
   deductStockForOrderItems,
   restoreStockForOrderItems,
 } from '../products/products.repository.js';
 import type { CreateOrderInput as ManualOrderInput } from './orders.schema.js';
 import { logActivity } from '../staff/staff-activity.repository.js';
 import { normalizeGhanaPhone } from '../../utils/phone.js';
-import { upsertCustomerByPhone } from '../customers/customers.service.js';
-import { findCustomerById, recalculateCustomerTotals } from '../customers/customers.repository.js';
-import { findProductById } from '../products/products.repository.js';
+import { recalculateCustomerTotals, upsertCustomerByPhone } from '../customers/customers.repository.js';
+import { lockCustomerForTotals } from '../customers/customers.repository.js';
+import { buildLadder } from '../../services/pricing/ladder.js';
+import { approvedNegotiatedPrice, displayLabel, explicitOrderRequest, hasPolicyOverride, mentioned } from '../../services/assistant/commitment.js';
+import {
+  lockOrderForDelivery,
+  orderActorHasCapability,
+  orderAssignmentScope,
+  requireStaffMembership,
+  type OrderActor,
+} from './orders.authorization.js';
 
 /**
  * Legal order lifecycle transitions. Encoding them in one table means an
@@ -68,7 +83,7 @@ function isReferenceCollision(error: unknown): boolean {
  */
 async function createOrderWithReference(
   businessId: string,
-  build: (referenceNumber: string) => CreateOrderInput,
+  create: (referenceNumber: string) => Promise<OrderWithRelations>,
 ): Promise<OrderWithRelations> {
   const MAX_ATTEMPTS = 5;
   let lastError: unknown;
@@ -77,7 +92,7 @@ async function createOrderWithReference(
     const referenceNumber = await generateOrderReference(businessId);
 
     try {
-      return await createOrder(build(referenceNumber), undefined);
+      return await create(referenceNumber);
     } catch (error: unknown) {
       if (!isReferenceCollision(error)) throw error;
       lastError = error;
@@ -142,43 +157,63 @@ export async function createOrderFromMessage(
   body: string,
   businessId: string,
   customerId: string,
-): Promise<OrderWithRelations> {
-  const catalog = await findActiveCatalogProducts(businessId);
-  const extracted = extractItemsFromText(body, catalog);
+  messageId: string,
+): Promise<{ order: OrderWithRelations; created: boolean }> {
+  const referenceNumber = await generateOrderReference(businessId);
+  const result = await prisma.$transaction(async (tx) => {
+    const source = await lockInboundOrderSource(tx, businessId, customerId, messageId, body);
+    const existing = await recoverInboundOrder(tx, businessId, customerId, source.relatedOrderId);
+    if (existing) return { order: existing, created: false };
+    const [business] = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM businesses WHERE id = ${businessId} AND active AND "deletedAt" IS NULL
+        AND "deactivatedAt" IS NULL AND "aiAssistMode" = 'OFF' FOR SHARE
+    `;
+    if (!business || !explicitOrderRequest(body) || hasPolicyOverride(body)) {
+      throw new ForbiddenError('Inbound order is outside the current policy');
+    }
+    await tx.$queryRaw`SELECT id FROM products WHERE "businessId" = ${businessId} AND active AND "deletedAt" IS NULL ORDER BY id FOR SHARE`;
+    const extracted = extractItemsFromText(body, await findActiveCatalogProducts(businessId, tx));
+    const items = extracted.length ? toOrderItems(extracted) : [{ description: body, quantity: 1, unitPrice: 0 }];
+    const order = await createOrder({
+      businessId, customerId, referenceNumber, rawMessage: body, isManual: false, items, inboundSourceMessageId: messageId,
+    }, tx);
+    await tx.message.update({ where: { id: messageId }, data: { relatedOrderId: order.id } });
+    await recalculateCustomerTotals(customerId, tx);
+    return { order, created: true };
+  }, { timeout: 10_000 });
+  if (result.created) await Promise.allSettled([recordOrder(businessId), emitCreated(result.order)]);
+  return result;
+}
 
-  const items: CreateOrderItemInput[] =
-    extracted.length > 0
-      ? toOrderItems(extracted)
-      : // Never drop an order because parsing failed — record the raw text and
-        // let the owner price it by hand.
-        [{ description: body, quantity: 1, unitPrice: 0 }];
+async function lockInboundOrderSource(
+  tx: Prisma.TransactionClient,
+  businessId: string,
+  customerId: string,
+  messageId: string,
+  body: string,
+): Promise<{ relatedOrderId: string | null }> {
+  const customer = await lockCustomerForTotals(tx, customerId, businessId);
+  if (!customer || customer.deletedAt) throw new NotFoundError('Customer not found');
+  const [source] = await tx.$queryRaw<Array<{ relatedOrderId: string | null }>>`
+    SELECT m."relatedOrderId" FROM messages m JOIN customers c ON c.id = m."customerId"
+    WHERE m.id = ${messageId} AND m."businessId" = ${businessId} AND m."customerId" = ${customerId}
+      AND m.direction = 'INBOUND' AND m.body = ${body} AND c."businessId" = ${businessId} AND NOT c.blacklisted
+    FOR UPDATE OF m
+  `;
+  if (!source) throw new NotFoundError('Inbound message not found');
+  return source;
+}
 
-  const order = await createOrderWithReference(businessId, (referenceNumber) => ({
-    businessId,
-    customerId,
-    referenceNumber,
-    rawMessage: body,
-    isManual: false,
-    items,
-  }));
-
-  await Promise.all([recalculateCustomerTotals(customerId), recordOrder(businessId)]);
-
-  await emitCreated(order);
-
-  logger.info(
-    {
-      orderId: order.id,
-      businessId,
-      reference: order.referenceNumber,
-      itemCount: items.length,
-      matched: extracted.filter((item) => item.matched).length,
-      total: Number(order.totalAmount),
-    },
-    'Order created from customer message',
-  );
-
-  return order;
+async function recoverInboundOrder(
+  tx: Prisma.TransactionClient,
+  businessId: string,
+  customerId: string,
+  orderId: string | null,
+): Promise<OrderWithRelations | null> {
+  if (!orderId) return null;
+  const prior = await findOrderById(orderId, businessId, { tx });
+  if (!prior || prior.customerId !== customerId) throw new ConflictError('Inbound order cannot be recovered');
+  return prior;
 }
 
 export interface AssistantOrderItem {
@@ -204,23 +239,63 @@ export async function createOrderFromAssistant(
   customerId: string,
   items: AssistantOrderItem[],
   rawMessage: string,
+  source: { messageId: string; pendingOrderId?: string },
 ): Promise<OrderWithRelations> {
-  const order = await createOrderWithReference(businessId, (referenceNumber) => ({
-    businessId,
-    customerId,
-    referenceNumber,
-    rawMessage,
-    isManual: false,
-    items: items.map((item) => ({
-      productId: item.productId,
-      description: item.description,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-    })),
-  }));
+  const referenceNumber = await generateOrderReference(businessId);
+  const { order, created } = await prisma.$transaction(async (tx) => {
+    const message = await lockInboundOrderSource(tx, businessId, customerId, source.messageId, rawMessage);
+    const prior = await recoverInboundOrder(tx, businessId, customerId, message.relatedOrderId);
+    if (prior) return { order: prior, created: false };
+    if (source.pendingOrderId) {
+      const pending = await tx.pendingOrder.findFirst({ where: { id: source.pendingOrderId, businessId, customerId,
+        status: 'AWAITING_REPLY', expiresAt: { gt: new Date() } }, select: { id: true } });
+      if (!pending) throw new ConflictError('Pending order expired or was resolved');
+    }
+    const [business] = await tx.$queryRaw<Array<{ aiAssistMode: string; bargainingEnabled: boolean }>>`
+      SELECT "aiAssistMode"::text, "bargainingEnabled" FROM businesses WHERE id = ${businessId}
+        AND active AND "deletedAt" IS NULL AND "deactivatedAt" IS NULL
+        AND ("aiAssistMode" = 'GROUNDED_AUTO' OR ("aiAssistMode" = 'AUTONOMOUS' AND "autonomyAcceptedAt" IS NOT NULL)) FOR SHARE
+    `;
+    if (!business || !explicitOrderRequest(rawMessage) || hasPolicyOverride(rawMessage)) {
+      throw new ForbiddenError('Assistant order is outside the current policy');
+    }
+    const ids = items.map(({ productId }) => productId);
+    if (!ids.length || ids.length > 10 || new Set(ids).size !== ids.length) throw new ValidationError('Order items are ambiguous');
+    await tx.$queryRaw`SELECT id FROM products WHERE "businessId" = ${businessId} AND active AND "deletedAt" IS NULL ORDER BY id FOR SHARE`;
+    const catalog = await findCatalogProductsWithStock(businessId, tx);
+    const extracted = extractItemsFromText(rawMessage, catalog);
+    if (extracted.length !== items.length) throw new ConflictError('Order catalogue evidence changed');
+    const verified = items.map((item) => {
+      const product = catalog.find((row) => row.id === item.productId);
+      const evidence = extracted.find((row) => row.productId === item.productId && row.matched && row.confidence === 1);
+      const ambiguous = product && !mentioned(rawMessage, product.name) && product.aliases.some((alias) =>
+        mentioned(rawMessage, alias) && catalog.some((other) => other.id !== product.id &&
+          [other.name, ...other.aliases].some((term) => term.toLowerCase() === alias.toLowerCase())));
+      if (!product || !evidence || evidence.quantity !== item.quantity || product.stockQuantity < item.quantity || !displayLabel(product.name) ||
+          ambiguous) {
+        throw new ConflictError('Order quantity or inventory is unverified');
+      }
+      const ladder = buildLadder({ ...product, bargainingEnabled: business.bargainingEnabled });
+      if (!approvedNegotiatedPrice({ ...product, ladder }, item.quantity, item.unitPrice)) throw new ConflictError('Order price changed');
+      return { ...item, description: product.name };
+    });
+    const order = await createOrder({ businessId, customerId, referenceNumber, rawMessage, isManual: false,
+      items: verified, inboundSourceMessageId: source.messageId }, tx);
+    await tx.message.update({ where: { id: source.messageId }, data: { relatedOrderId: order.id } });
+    if (source.pendingOrderId && !(await tx.pendingOrder.updateMany({
+      where: { id: source.pendingOrderId, businessId, customerId, status: 'AWAITING_REPLY', expiresAt: { gt: new Date() } },
+      data: { status: 'RESOLVED', resolvedOrderId: order.id },
+    })).count) throw new ConflictError('Pending order expired or was resolved');
+    await recalculateCustomerTotals(customerId, tx);
+    return { order, created: true };
+  });
 
-  await Promise.all([recalculateCustomerTotals(customerId), recordOrder(businessId)]);
-  await emitCreated(order);
+  if (created) {
+    const effects = await Promise.allSettled([recordOrder(businessId), emitCreated(order)]);
+    if (effects.some((effect) => effect.status === 'rejected')) {
+      logger.warn({ orderId: order.id, businessId }, 'Assistant order committed with pending secondary effects');
+    }
+  }
 
   logger.info(
     {
@@ -236,66 +311,69 @@ export async function createOrderFromAssistant(
   return order;
 }
 
-export async function createManualOrder(
+function manualOrderPrefix(businessId: string, key: string): string {
+  return 'manual-' + createHash('sha256').update(businessId + ':' + key).digest('hex').slice(0, 32) + '-';
+}
+
+export async function findManualOrderRequest(businessId: string, key: string, tx: Prisma.TransactionClient = prisma):
+  Promise<{ id: string; deletedAt: Date | null } | null> {
+  return tx.order.findFirst({ where: { businessId, isManual: true, id: { startsWith: manualOrderPrefix(businessId, key) } },
+    select: { id: true, deletedAt: true } });
+}
+
+async function manualOrderInput(
   data: ManualOrderInput,
   businessId: string,
-): Promise<OrderWithRelations> {
-  // Two ways in: an existing customer id, or a phone number for a walk-in that
-  // we upsert. The schema guarantees exactly one is present.
-  let resolvedCustomerId: string;
-
-  if (data.customerId) {
-    // The id must belong to THIS business. Trusting it verbatim let one tenant
-    // attach another tenant's customer to an order — leaking that customer's
-    // name and phone in the response and injecting a fabricated balance into
-    // the victim's books. Ownership is verified before use.
-    const customer = await findCustomerById(data.customerId, businessId);
-    if (!customer) {
-      throw new NotFoundError('Customer not found');
-    }
-    resolvedCustomerId = customer.id;
-  } else {
-    const phone = normalizeGhanaPhone(data.customerPhone!);
-    const customer = await upsertCustomerByPhone(businessId, phone, data.customerName ?? null);
-    resolvedCustomerId = customer.id;
+  referenceNumber: string,
+  tx?: Prisma.TransactionClient,
+): Promise<CreateOrderInput> {
+  const db = tx ?? prisma;
+  const customer = data.customerId
+    ? await db.customer.findFirst({ where: { id: data.customerId, businessId, deletedAt: null }, select: { id: true } })
+    : await upsertCustomerByPhone(businessId, normalizeGhanaPhone(data.customerPhone!), data.customerName ?? null, tx);
+  if (!customer) throw new NotFoundError('Customer not found');
+  const ids = [...new Set(data.items.flatMap((item) => item.productId ? [item.productId] : []))];
+  if (ids.length && await db.product.count({ where: { id: { in: ids }, businessId, deletedAt: null } }) !== ids.length) {
+    throw new NotFoundError('Product not found');
   }
+  return { businessId, customerId: customer.id, referenceNumber, rawMessage: data.rawMessage, isManual: true,
+    items: data.items.map(({ productId, description, quantity, unitPrice }) => ({ description, quantity, unitPrice,
+      ...(productId ? { productId, matchConfidence: 1 } : {}) })),
+    ...(data.notes !== undefined ? { notes: data.notes } : {}) };
+}
 
-  // Product references are validated the same way — a foreign productId would
-  // otherwise be recorded as a "matched" line against another tenant's catalogue.
-  const items: CreateOrderItemInput[] = [];
-  for (const item of data.items) {
-    const base: CreateOrderItemInput = {
-      description: item.description,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice,
-    };
-    if (item.productId) {
-      const product = await findProductById(item.productId, businessId);
-      if (!product) {
-        throw new NotFoundError('Product not found');
+export async function createManualOrder(data: ManualOrderInput, businessId: string, actor?: OrderActor): Promise<OrderWithRelations> {
+  let created = true;
+  const requestKey = data.requestKey;
+  const order = await createOrderWithReference(businessId, async (referenceNumber) => {
+    if (!requestKey) return createOrder(await manualOrderInput(data, businessId, referenceNumber));
+    const prefix = manualOrderPrefix(businessId, requestKey);
+    const digest = createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 32);
+    const id = prefix + digest;
+    return prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${prefix}, 0))`;
+      if (actor) await requireStaffMembership(tx, actor);
+      const prior = await findManualOrderRequest(businessId, requestKey, tx);
+      if (prior) {
+        if (prior.id !== id || prior.deletedAt) throw new ConflictError('This request already belongs to a different or closed order');
+        const existing = await findOrderById(prior.id, businessId, { tx });
+        if (!existing) throw new ConflictError('This order can no longer be opened');
+        created = false;
+        return existing;
       }
-      base.productId = product.id;
-      base.matchConfidence = 1;
-    }
-    items.push(base);
-  }
-
-  const order = await createOrderWithReference(businessId, (referenceNumber) => {
-    const input: CreateOrderInput = {
-      businessId,
-      customerId: resolvedCustomerId,
-      referenceNumber,
-      rawMessage: data.rawMessage,
-      isManual: true,
-      items,
-    };
-    if (data.notes !== undefined) input.notes = data.notes;
-    return input;
+      const input = await manualOrderInput(data, businessId, referenceNumber, tx);
+      const customer = await lockCustomerForTotals(tx, input.customerId, businessId);
+      if (!customer || customer.deletedAt) throw new NotFoundError('Customer not found');
+      const saved = await createOrder({ ...input, id }, tx);
+      await recalculateCustomerTotals(input.customerId, tx);
+      return saved;
+    });
   });
 
-  await Promise.all([recalculateCustomerTotals(resolvedCustomerId), recordOrder(businessId)]);
-
-  await emitCreated(order);
+  if (created) {
+    if (!requestKey) await recalculateCustomerTotals(order.customerId);
+    await Promise.all([recordOrder(businessId), emitCreated(order)]);
+  }
 
   // Manual orders get no auto-reply: the customer may have ordered in person and
   // an unexpected WhatsApp message would be confusing.
@@ -309,8 +387,14 @@ interface TransitionOptions {
   assignStaffId?: string;
 }
 
+function validateTransition(previousStatus: OrderStatus, next: OrderStatus): void {
+  if (!ALLOWED_TRANSITIONS[previousStatus].includes(next)) {
+    throw new ValidationError(`Cannot move an order from ${previousStatus} to ${next}`);
+  }
+}
+
 /**
- * The single path for every order status change.
+ * Applies commercial order transitions, including inventory movement.
  *
  * Consolidating the transitions guarantees that validation, stock movement,
  * customer-total recalculation, the WhatsApp notification, the SSE broadcast
@@ -324,134 +408,55 @@ async function transitionOrder(
   next: OrderStatus,
   options: TransitionOptions = {},
 ): Promise<OrderWithRelations> {
-  const existing = await findOrderById(orderId, businessId);
-
-  if (!existing) {
-    throw new NotFoundError('Order not found');
-  }
-
-  if (!ALLOWED_TRANSITIONS[existing.status].includes(next)) {
-    throw new ValidationError(
-      `Cannot move an order from ${existing.status} to ${next}`,
-    );
-  }
-
-  if (next === 'CANCELLED' && !options.reason?.trim()) {
-    throw new ValidationError('A reason is required when cancelling an order');
-  }
-
-  const previousStatus = existing.status;
-
-  if (options.assignStaffId) {
-    await assignOrderToStaff(orderId, options.assignStaffId, businessId);
-  }
-
-  const note = options.reason ?? `Order moved to ${next}`;
-  const order = await updateOrderStatus(
-    orderId,
-    next,
-    actorId,
-    note,
-    previousStatus,
-    options.reason ?? null,
-  );
-
-  // Someone else moved this order between our read and our write. The work
-  // below — notifying the customer, moving stock, recomputing balances — has
-  // already been done by whoever won, so doing it again is exactly the double
-  // send and double deduction the conditional write exists to prevent.
-  //
-  // What the caller sees depends on what they asked for. If the order is now in
-  // the state they wanted, their intent was carried out and a 200 is honest. If
-  // the winner moved it somewhere else, their request genuinely did not happen
-  // and they need to know.
-  if (!order) {
-    const current = await findOrderById(orderId, businessId);
-
-    if (!current) {
-      throw new NotFoundError('Order not found');
+  if (next === 'CANCELLED' && !options.reason?.trim()) throw new ValidationError('A reason is required when cancelling an order');
+  const result = await prisma.$transaction(async (tx) => {
+    const target = await findOrderById(orderId, businessId, { tx });
+    if (!target || !await lockCustomerForTotals(tx, target.customerId, businessId)) throw new NotFoundError('Order not found');
+    await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} AND "businessId" = ${businessId} AND "deletedAt" IS NULL FOR UPDATE`;
+    const existing = await findOrderById(orderId, businessId, { tx });
+    if (!existing) throw new NotFoundError('Order not found');
+    if (actorId) {
+      const [actor] = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT id FROM staff WHERE id = ${actorId} AND "businessId" = ${businessId} AND active
+          AND role IN ('MANAGER','OPERATIONS') FOR SHARE
+      `;
+      if (!actor) throw new ForbiddenError('You do not have permission to perform this action');
     }
-
-    if (current.status === next) {
-      return current;
+    if (existing.status === next) return { order: existing, previous: next, alerts: [] };
+    if (next === 'CANCELLED' && existing.status === 'DISPATCHED') {
+      const shipment = await tx.shipment.findUnique({ where: { orderId }, select: { businessId: true, deliveredAt: true } });
+      if (!shipment || shipment.businessId !== businessId || shipment.deliveredAt) {
+        throw new ConflictError('The shipment requires review before cancellation');
+      }
     }
-
-    throw new ConflictError(
-      `This order was already moved to ${current.status} by someone else.`,
-    );
-  }
-
-  // Stock leaves inventory at CONFIRMED, not at PENDING: an unconfirmed order
-  // must not deplete stock the owner has not agreed to sell.
-  //
-  // The claim, not `order.stockDeducted`, is what makes this happen once. The
-  // flag was read and written in two separate statements, so two concurrent
-  // confirmations both saw false and both deducted.
-  if (next === 'CONFIRMED' && (await claimStockMovement(orderId, businessId, false))) {
-    const alerts = await deductStockForOrderItems(
-      orderId,
-      businessId,
-      actorId,
-      order.items.map((item) => ({
-        productId: item.productId,
-        quantity: item.quantity,
-        matched: item.matched,
-      })),
-    );
-
-    for (const alert of alerts) {
-      emitStockAlert(businessId, alert);
-      // Stock most often falls low through selling, not through a manual
-      // adjustment, so this is the path that matters. The owner-notification
-      // cooldown is what keeps a busy morning from becoming forty messages.
-      await notifyOwnerLowStock(alert.productId);
+    validateTransition(existing.status, next);
+    if (next === 'PROCESSING') await requireCommercePreparation(tx, businessId, orderId);
+    if (next === 'CANCELLED') await cancelCommerceOrder(tx, businessId, existing.customerId, orderId, existing.status);
+    if (options.assignStaffId) await assignOrderToStaff(orderId, options.assignStaffId, businessId, tx);
+    const order = await updateOrderStatus(orderId, businessId, next, actorId, options.reason ?? `Order moved to ${next}`,
+      existing.status, options.reason ?? null, tx);
+    if (!order) throw new ConflictError('The order changed during transition');
+    const items = order.items.map(({ productId, quantity, matched }) => ({ productId, quantity, matched }));
+    const ids = items.flatMap((item) => item.productId ? [item.productId] : []);
+    if (ids.length && (next === 'CANCELLED' || next === 'CONFIRMED')) {
+      await tx.$queryRaw`SELECT id FROM products WHERE "businessId" = ${businessId} AND id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`;
     }
+    const alerts = next === 'CONFIRMED' && await claimStockMovement(orderId, businessId, false, tx)
+      ? await deductStockForOrderItems(orderId, businessId, actorId, items, tx) : [];
+    if (next === 'CANCELLED' && await claimStockMovement(orderId, businessId, true, tx)) {
+      await restoreStockForOrderItems(orderId, businessId, actorId, items, tx);
+    }
+    await recalculateCustomerTotals(order.customerId, tx);
+    await tx.fulfillmentTask.create({ data: { businessId, orderId, kind: 'NOTIFY', subject: next } });
+    await logActivity({ staffId: actorId, businessId, action: `order.${next.toLowerCase()}`,
+      resourceId: orderId, resourceType: 'order', note: `Order ${order.referenceNumber} → ${next}` }, tx);
+    return { order: (await findOrderById(orderId, businessId, { tx })) ?? order, previous: existing.status, alerts };
+  }, { timeout: 10_000 });
+  if (result.previous !== next) emitOrderUpdated(businessId, { orderId, status: next, previousStatus: result.previous });
+  for (const alert of result.alerts) {
+    emitStockAlert(businessId, alert);
   }
-
-  // Cancelling an order that had already taken stock out of inventory has to
-  // put it back. Without this the shop's stock count drifts down by the size of
-  // every cancelled order and never recovers — and the reorder alerts that
-  // depend on it start firing on stock the shop still has on the shelf.
-  if (next === 'CANCELLED' && (await claimStockMovement(orderId, businessId, true))) {
-    await restoreStockForOrderItems(
-      orderId,
-      businessId,
-      actorId,
-      order.items.map((item) => ({
-        productId: item.productId,
-        quantity: item.quantity,
-        matched: item.matched,
-      })),
-    );
-  }
-
-  // A status change moves the order in or out of the billable set, so the
-  // customer's outstanding balance has to be recomputed.
-  await recalculateCustomerTotals(order.customerId);
-
-  emitOrderUpdated(businessId, {
-    orderId: order.id,
-    status: order.status,
-    previousStatus,
-  });
-
-  await notifyOrderStatus(order.id, next);
-
-  // Staff activity is a staff-only audit trail — `StaffActivity.staffId` is a
-  // foreign key to Staff, and the owner has no staff row. Calling this with a
-  // placeholder id threw a constraint error that the `.catch` below swallowed,
-  // so owner transitions were silently never recorded. Skipped explicitly now.
-  if (actorId) {
-    await logActivity({
-      staffId: actorId,
-      action: `order.${next.toLowerCase()}`,
-      resourceId: orderId,
-      resourceType: 'order',
-      note: `Order ${order.referenceNumber} → ${next}${options.reason ? `: ${options.reason}` : ''}`,
-    }).catch(() => {});
-  }
-
-  return order;
+  return result.order;
 }
 
 /**
@@ -490,25 +495,67 @@ export async function markProcessing(
   return transitionOrder(orderId, businessId, staffId, 'PROCESSING', assignmentFor(staffId));
 }
 
-/**
- * Moves an order to DISPATCHED. Called by the shipments module once the
- * shipment row exists, never before: the customer's "on its way" message reads
- * the courier and tracking off that row.
- */
-export async function dispatchOrderStatus(
+/** Authorize and persist delivery changes under the order's reassignment lock. */
+export async function transitionDeliveryOrder<T>(
   orderId: string,
-  businessId: string,
-  staffId: string | null,
-): Promise<OrderWithRelations> {
-  return transitionOrder(orderId, businessId, staffId, 'DISPATCHED', assignmentFor(staffId));
+  actor: OrderActor,
+  next: 'DISPATCHED' | 'FULFILLED',
+  updateShipment: (tx: Prisma.TransactionClient, order: OrderWithRelations) => Promise<T>,
+  allowAlreadyFulfilled = false,
+): Promise<{ order: OrderWithRelations; shipment: T }> {
+  const result = await prisma.$transaction(async (tx) => {
+    await lockOrderForDelivery(tx, orderId, actor);
+    const existing = await findOrderById(orderId, actor.businessId, { tx });
+    if (!existing) throw new NotFoundError('Order not found');
+
+    const replay = existing.status === next && (next === 'DISPATCHED' || allowAlreadyFulfilled);
+    if (!replay) {
+      validateTransition(existing.status, next);
+      await prepareForDelivery(tx, actor, orderId, next, existing.status);
+    }
+
+    const shipment = await updateShipment(tx, existing);
+    const order = replay ? existing : await updateOrderStatus(
+      orderId, actor.businessId, next, actor.staffId, `Order moved to ${next}`, existing.status, null, tx,
+    );
+    if (!order) throw new ConflictError('The order changed during delivery');
+
+    if (!replay) {
+      await tx.fulfillmentTask.create({ data: { businessId: actor.businessId, orderId, kind: 'NOTIFY', subject: next } });
+      await logActivity({ staffId: actor.staffId, businessId: actor.businessId, action: `order.${next.toLowerCase()}`,
+        resourceId: orderId, resourceType: 'order', note: `Order ${order.referenceNumber} → ${next}` }, tx);
+    }
+    return { order, shipment, previousStatus: existing.status };
+  });
+
+  if (result.previousStatus !== next) {
+    emitOrderUpdated(actor.businessId, { orderId, status: next, previousStatus: result.previousStatus });
+  }
+  return { order: result.order, shipment: result.shipment };
 }
 
 export async function fulfillOrder(
   orderId: string,
-  businessId: string,
-  staffId: string | null,
+  actor: OrderActor,
 ): Promise<OrderWithRelations> {
-  return transitionOrder(orderId, businessId, staffId, 'FULFILLED');
+  const { order } = await transitionDeliveryOrder(orderId, actor, 'FULFILLED', async (tx, current) => {
+    if (current.status !== 'DISPATCHED') return;
+    const shipment = await tx.shipment.updateMany({ where: { orderId, businessId: actor.businessId, deliveredAt: null },
+      data: { deliveredAt: new Date() } });
+    if (!shipment.count) throw new ConflictError('Dispatched order has no active shipment');
+  }, true);
+  return order;
+}
+
+export async function getAuthorizedOrderStats(actor: OrderActor, dateRange: DateRange): Promise<OrderStats> {
+  if (!orderActorHasCapability(actor, 'orders.read')) {
+    throw new ForbiddenError('You do not have permission to perform this action');
+  }
+  await requireStaffMembership(prisma, actor);
+  if (orderActorHasCapability(actor, 'revenue.read')) {
+    return getOrderStats(actor.businessId, dateRange);
+  }
+  return getOrderCountStats(actor.businessId, dateRange, orderAssignmentScope(actor));
 }
 
 export async function cancelOrder(

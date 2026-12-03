@@ -1,5 +1,7 @@
 import { prisma } from '../../config/database.js';
 import { Prisma } from '@prisma/client';
+import { lockCommerceProducts, requireUnreservedStock } from '../commerce/commerce.stock.js';
+import { ConflictError, NotFoundError } from '../../utils/errors.js';
 import type { CreateProductInput, UpdateProductInput, StockAdjustmentInput, ListProductsQueryInput } from './products.schema.js';
 
 export interface ProductWithStock {
@@ -12,6 +14,9 @@ export interface ProductWithStock {
   reorderThreshold: Prisma.Decimal;
   aliases: string[];
   active: boolean;
+  commerceMode?: 'TRACKED' | 'MADE_TO_ORDER' | 'SERVICE';
+  variantOfId?: string | null;
+  variantLabel?: string | null;
   createdAt: Date;
   updatedAt: Date;
   /**
@@ -47,6 +52,9 @@ export async function createProduct(
   data: CreateProductInput,
   businessId: string,
 ): Promise<ProductWithStock> {
+  if (data.variantOfId && !await prisma.product.findFirst({ where: {
+    id: data.variantOfId, businessId, variantOfId: null, deletedAt: null, active: true,
+  }, select: { id: true } })) throw new NotFoundError('Variant parent not found');
   const product = await prisma.product.create({
     data: {
       businessId,
@@ -57,6 +65,8 @@ export async function createProduct(
       stockQuantity: new Prisma.Decimal(data.stockQuantity ?? 0),
       reorderThreshold: new Prisma.Decimal(data.reorderThreshold ?? 0),
       aliases: data.aliases ?? [],
+      ...(data.commerceMode ? { commerceMode: data.commerceMode } : {}),
+      ...(data.variantOfId && data.variantLabel ? { variantOfId: data.variantOfId, variantLabel: data.variantLabel } : {}),
       floorPrice: data.floorPrice === null || data.floorPrice === undefined
         ? null
         : new Prisma.Decimal(data.floorPrice),
@@ -143,6 +153,12 @@ export async function updateProduct(
   // create cannot leave a product with no bulk pricing the owner still sees on
   // their screen.
   const product = await prisma.$transaction(async (tx) => {
+    await lockCommerceProducts(tx, businessId, [id]);
+    if (data.stockQuantity !== undefined) {
+      const current = await tx.product.findFirstOrThrow({ where: { id, businessId }, select: { commerceMode: true } });
+      if (current.commerceMode !== 'TRACKED' && data.stockQuantity !== 0) throw new ConflictError('This item does not track stock');
+      await requireUnreservedStock(tx, businessId, id, new Prisma.Decimal(data.stockQuantity));
+    }
     if (data.tiers !== undefined) {
       await tx.quantityTier.deleteMany({ where: { productId: id } });
       if (data.tiers.length > 0) {
@@ -172,9 +188,10 @@ export async function adjustStock(
   staffId: string | null,
 ): Promise<ProductWithStock> {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM products WHERE id = ${id} AND "businessId" = ${businessId} AND "deletedAt" IS NULL FOR UPDATE`;
     const current = await tx.product.findFirst({
-      where: { id, businessId },
-      select: { stockQuantity: true },
+      where: { id, businessId, deletedAt: null },
+      select: { stockQuantity: true, commerceMode: true },
     });
     if (!current) throw new Error('Product not found');
 
@@ -184,13 +201,15 @@ export async function adjustStock(
     const newQuantity = new Prisma.Decimal(current.stockQuantity.toString()).add(
       new Prisma.Decimal(data.quantity),
     );
+    if (current.commerceMode && current.commerceMode !== 'TRACKED') throw new ConflictError('This item does not track stock');
+    await requireUnreservedStock(tx, businessId, id, newQuantity);
 
     const product = await tx.product.update({
       where: { id, businessId },
       data: { stockQuantity: newQuantity },
     });
 
-    await tx.stockMovement.create({
+    const movement = await tx.stockMovement.create({
       data: {
         businessId,
         productId: id,
@@ -202,14 +221,16 @@ export async function adjustStock(
       },
     });
 
+    await recordLowStockCrossing(tx, movement.id, businessId, current.stockQuantity, newQuantity, product.reorderThreshold);
     return product as ProductWithStock;
   });
 }
 
 export async function findActiveCatalogProducts(
   businessId: string,
+  tx: Prisma.TransactionClient = prisma,
 ): Promise<Array<{ id: string; name: string; aliases: string[]; unit: string; price: number }>> {
-  const products = await prisma.product.findMany({
+  const products = await tx.product.findMany({
     where: {
       businessId,
       active: true,
@@ -281,8 +302,9 @@ export interface CatalogProductWithStock {
  */
 export async function findCatalogProductsWithStock(
   businessId: string,
+  tx?: Prisma.TransactionClient,
 ): Promise<CatalogProductWithStock[]> {
-  const products = await prisma.product.findMany({
+  const products = await (tx ?? prisma).product.findMany({
     where: {
       businessId,
       active: true,
@@ -334,15 +356,24 @@ export interface StockDeductionAlert {
   threshold: number;
 }
 
+async function recordLowStockCrossing(
+  tx: Prisma.TransactionClient, movementId: string, businessId: string,
+  previous: Prisma.Decimal, current: Prisma.Decimal, threshold: Prisma.Decimal,
+): Promise<void> {
+  if (threshold.lte(0) || previous.lte(threshold) || current.gt(threshold)) return;
+  await tx.fulfillmentTask.create({
+    data: { id: movementId, businessId, kind: 'OWNER_LOW_STOCK', subject: movementId },
+  });
+}
+
 export async function deductStockForOrderItems(
   orderId: string,
   businessId: string,
   /** Staff id, or null when the owner confirmed it. `StockMovement.staffId` is nullable. */
   confirmedBy: string | null,
   items: Array<{ productId: string | null; quantity: number | Prisma.Decimal; matched: boolean }>,
-  tx?: Prisma.TransactionClient,
+  db: Prisma.TransactionClient,
 ): Promise<StockDeductionAlert[]> {
-  const db = tx ?? prisma;
   const alerts: StockDeductionAlert[] = [];
 
   for (const item of items) {
@@ -350,21 +381,22 @@ export async function deductStockForOrderItems(
 
     const product = await db.product.findFirst({
       where: { id: item.productId, businessId },
-      select: { id: true, stockQuantity: true, name: true, reorderThreshold: true },
+      select: { id: true, stockQuantity: true, name: true, reorderThreshold: true, commerceMode: true },
     });
 
-    if (!product) continue;
+    if (!product || (product.commerceMode && product.commerceMode !== 'TRACKED')) continue;
 
     const newQty = new Prisma.Decimal(product.stockQuantity.toString()).sub(
       new Prisma.Decimal(item.quantity.toString()),
     );
+    await requireUnreservedStock(db, businessId, product.id, newQty);
 
     await db.product.update({
       where: { id: product.id },
       data: { stockQuantity: newQty },
     });
 
-    await db.stockMovement.create({
+    const movement = await db.stockMovement.create({
       data: {
         businessId,
         productId: product.id,
@@ -375,6 +407,7 @@ export async function deductStockForOrderItems(
         staffId: confirmedBy,
       },
     });
+    await recordLowStockCrossing(db, movement.id, businessId, product.stockQuantity, newQty, product.reorderThreshold);
 
     const threshold = Number(product.reorderThreshold);
     if (threshold > 0 && Number(newQty) <= threshold) {
@@ -444,6 +477,7 @@ export async function restoreStockForOrderItems(
   cancelledBy: string | null,
   items: Array<{ productId: string | null; quantity: number | Prisma.Decimal; matched: boolean }>,
   tx?: Prisma.TransactionClient,
+  note = 'Order cancelled',
 ): Promise<void> {
   const db = tx ?? prisma;
 
@@ -452,10 +486,10 @@ export async function restoreStockForOrderItems(
 
     const product = await db.product.findFirst({
       where: { id: item.productId, businessId },
-      select: { id: true, stockQuantity: true },
+      select: { id: true, stockQuantity: true, commerceMode: true },
     });
 
-    if (!product) continue;
+    if (!product || (product.commerceMode && product.commerceMode !== 'TRACKED')) continue;
 
     const quantity = new Prisma.Decimal(item.quantity.toString());
     const newQty = new Prisma.Decimal(product.stockQuantity.toString()).add(quantity);
@@ -474,7 +508,7 @@ export async function restoreStockForOrderItems(
         balanceAfter: newQty,
         orderId,
         staffId: cancelledBy,
-        note: 'Order cancelled',
+        note,
       },
     });
   }

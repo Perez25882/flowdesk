@@ -25,12 +25,12 @@ import {
 export default async function bookingRoutes(app: FastifyInstance): Promise<void> {
   const canReadCatalogue = { preHandler: requireCapability('products.read') };
   const canWriteCatalogue = { preHandler: requireCapability('products.write') };
-  const canReadOrders = { preHandler: requireCapability('orders.read') };
-  // `orders.create` rather than a booking-specific capability: taking an
-  // appointment is creating the thing this kind of business sells, and anyone
-  // trusted to raise an order is trusted to write one into the diary.
-  const canWriteOrders = { preHandler: requireCapability('orders.create') };
-  const canTransitionOrders = { preHandler: requireCapability('orders.transition') };
+  // The diary has tenant-wide access. Staff who can take orders may operate it.
+  // The riders' assignment-scoped read and transition grants apply to shipments.
+  const canAccessDiary = requireCapability('orders.create');
+  const canReadOrders = { preHandler: [canAccessDiary, requireCapability('orders.read')] };
+  const canWriteOrders = { preHandler: canAccessDiary };
+  const canTransitionOrders = { preHandler: [canAccessDiary, requireCapability('orders.transition')] };
 
   app.get('/services', canReadCatalogue, async (request: FastifyRequest, reply: FastifyReply) => {
     return success(reply, await service.listServices(request.business!.id));
@@ -81,7 +81,7 @@ export default async function bookingRoutes(app: FastifyInstance): Promise<void>
       // a staff member holding another tenant's service id must get a 404, not
       // an edit.
       const result = await prisma.service.updateMany({
-        where: { id, businessId: request.business!.id, deletedAt: null },
+        where: { id, businessId: request.business!.id, deletedAt: null, bookingRules: { equals: Prisma.DbNull } },
         data: patch,
       });
 
@@ -103,7 +103,7 @@ export default async function bookingRoutes(app: FastifyInstance): Promise<void>
       // that has lost the name of what was booked is worse than one carrying a
       // service nobody offers any more.
       const result = await prisma.service.updateMany({
-        where: { id, businessId: request.business!.id, deletedAt: null },
+        where: { id, businessId: request.business!.id, deletedAt: null, bookingRules: { equals: Prisma.DbNull } },
         data: { deletedAt: new Date(), active: false },
       });
 

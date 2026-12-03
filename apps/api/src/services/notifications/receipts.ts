@@ -12,6 +12,7 @@ import {
 } from '../whatsapp/client.js';
 import { formatAmount } from '../templates/template-engine.js';
 import { deliverText, loadNotificationContext } from './customer-notifications.js';
+import { invoiceAmounts } from '../../modules/commerce/commerce.invoices.js';
 
 /**
  * The receipt a customer gets when their payment lands.
@@ -45,6 +46,7 @@ export interface ReceiptLines {
   amount: number;
   reference: string | null;
   orderReference: string | null;
+  invoiceReference?: string;
   method: string;
   paidAt: Date;
   /** What is still owed on the order, when this did not clear it. */
@@ -90,6 +92,7 @@ export function composeReceipt(receipt: ReceiptLines): string {
   lines.push(`Date: ${formatReceiptDate(receipt.paidAt)}`);
 
   if (receipt.orderReference) lines.push(`Order: ${receipt.orderReference}`);
+  if (receipt.invoiceReference) lines.push(`Invoice: ${receipt.invoiceReference}`);
 
   // Stated only when there is one, and stated plainly. A customer who still
   // owes money and is not told finds out in an argument later.
@@ -127,73 +130,73 @@ function formatReceiptDate(date: Date): string {
 /**
  * Sends the receipt for a payment.
  *
- * Never throws at the caller. A receipt failing must not roll back or retry the
- * settlement that produced it — the money is real whether or not the message
- * went out, and a retry loop here would re-credit nothing but would re-send.
+ * Called by the post-commit handoff worker, which records suppression or
+ * retries queue failures independently of the financial transaction.
  */
-export async function sendPaymentReceipt(paymentId: string): Promise<void> {
-  try {
-    const payment = await prisma.payment.findUnique({
-      where: { id: paymentId },
-      select: {
-        id: true,
-        amount: true,
-        method: true,
-        reference: true,
-        createdAt: true,
-        attestedAt: true,
-        businessId: true,
-        customerId: true,
-        business: { select: { name: true, receiptsEnabled: true } },
-        order: {
-          select: {
-            referenceNumber: true,
-            totalAmount: true,
-            amountPaid: true,
-            items: { select: { description: true, quantity: true, subtotal: true } },
-          },
+export async function sendPaymentReceipt(paymentId: string): Promise<'HANDED_OFF' | 'SUPPRESSED'> {
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    select: {
+      id: true,
+      amount: true,
+      method: true,
+      reference: true,
+      createdAt: true,
+      attestedAt: true,
+      voidedAt: true,
+      businessId: true,
+      customerId: true,
+      invoice: true,
+      business: { select: { name: true, receiptsEnabled: true } },
+      order: {
+        select: {
+          referenceNumber: true,
+          totalAmount: true,
+          amountPaid: true,
+          items: { select: { description: true, quantity: true, subtotal: true } },
         },
       },
-    });
+    },
+  });
 
-    if (!payment) return;
-    if (!payment.business.receiptsEnabled) return;
+  if (!payment || payment.voidedAt || !payment.business.receiptsEnabled) return 'SUPPRESSED';
 
-    const context = await loadNotificationContext(payment.businessId, payment.customerId);
-    if (!context) return;
+  const context = await loadNotificationContext(payment.businessId, payment.customerId);
+  if (!context) return 'SUPPRESSED';
+  const standalone = payment.invoice && !payment.invoice.orderId ? payment.invoice : null;
 
-    const text = composeReceipt({
-      businessName: payment.business.name,
-      amount: Number(payment.amount),
-      reference: payment.reference,
-      orderReference: payment.order?.referenceNumber ?? null,
-      method: payment.method,
-      paidAt: payment.attestedAt ?? payment.createdAt,
-      balance: payment.order
-        ? Math.max(Number(payment.order.totalAmount) - Number(payment.order.amountPaid), 0)
-        : null,
-      items:
-        payment.order?.items.map((item) => ({
-          name: item.description,
-          quantity: Number(item.quantity),
-          total: Number(item.subtotal),
-        })) ?? [],
-    });
+  const text = composeReceipt({
+    businessName: payment.business.name,
+    amount: Number(payment.amount),
+    reference: payment.reference,
+    orderReference: payment.order?.referenceNumber ?? null,
+    ...(standalone ? { invoiceReference: standalone.reference } : {}),
+    method: payment.method,
+    paidAt: payment.attestedAt ?? payment.createdAt,
+    balance: standalone ? Number((await invoiceAmounts(prisma, standalone)).due) : payment.order
+      ? Math.max(Number(payment.order.totalAmount) - Number(payment.order.amountPaid), 0)
+      : null,
+    items:
+      payment.order?.items.map((item) => ({
+        name: item.description,
+        quantity: Number(item.quantity),
+        total: Number(item.subtotal),
+      })) ?? [],
+  });
 
-    const logoImage = await resolveLogoAttachment(payment.businessId);
+  const logoImage = await resolveLogoAttachment(payment.businessId);
 
-    await deliverText(context, text, {
-      // A receipt answers a payment the customer just made, so it is theirs to
-      // receive whether or not the owner happens to be typing — the takeover
-      // gate exists to stop the assistant talking over a conversation, and this
-      // is a record, not a conversation.
-      humanInitiated: true,
-      idempotencyKey: `receipt-${paymentId}`,
-      ...(logoImage ? { logoMediaId: logoImage } : {}),
-    });
-  } catch (error: unknown) {
-    logger.error({ error, paymentId }, 'Failed to send a payment receipt');
-  }
+  const decision = await deliverText(context, text, {
+    // A receipt answers a payment the customer just made, so it is theirs to
+    // receive whether or not the owner happens to be typing — the takeover
+    // gate exists to stop the assistant talking over a conversation, and this
+    // is a record, not a conversation.
+    humanInitiated: true,
+    idempotencyKey: `receipt-${paymentId}`,
+    requireQueueHandoff: true,
+    ...(logoImage ? { logoMediaId: logoImage } : {}),
+  });
+  return decision.allowed ? 'HANDED_OFF' : 'SUPPRESSED';
 }
 
 /**

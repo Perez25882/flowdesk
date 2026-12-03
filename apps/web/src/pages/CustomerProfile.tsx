@@ -35,6 +35,8 @@ export default function CustomerProfilePage(): React.JSX.Element {
   const updateCustomer = useUpdateCustomer();
 
   const [editing, setEditing] = useState(false);
+  // Edit details is replaced by the form, so focus moves to Name and back to Edit details when it closes.
+  const [returnFocus, setReturnFocus] = useState(false);
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
   const [tagsInput, setTagsInput] = useState('');
@@ -102,7 +104,12 @@ export default function CustomerProfilePage(): React.JSX.Element {
             : [],
         },
       },
-      { onSuccess: () => setEditing(false) },
+      {
+        onSuccess: () => {
+          setEditing(false);
+          setReturnFocus(true);
+        },
+      },
     );
   }
 
@@ -142,7 +149,13 @@ export default function CustomerProfilePage(): React.JSX.Element {
         </div>
 
         {!editing && (
-          <Button size="sm" variant="secondary" onClick={beginEdit} className="shrink-0">
+          <Button
+            size="sm"
+            variant="secondary"
+            autoFocus={returnFocus}
+            onClick={beginEdit}
+            className="shrink-0"
+          >
             Edit details
           </Button>
         )}
@@ -218,6 +231,7 @@ export default function CustomerProfilePage(): React.JSX.Element {
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-text-primary">Name</span>
               <input
+                autoFocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="What do you call them?"
@@ -259,7 +273,13 @@ export default function CustomerProfilePage(): React.JSX.Element {
               <Button onClick={handleSave} isLoading={updateCustomer.isPending}>
                 Save changes
               </Button>
-              <Button variant="ghost" onClick={() => setEditing(false)}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setEditing(false);
+                  setReturnFocus(true);
+                }}
+              >
                 Cancel
               </Button>
             </div>

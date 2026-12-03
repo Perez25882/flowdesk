@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { Prisma } from '@prisma/client';
-import { requireCapability } from '../../middleware/role.middleware.js';
+import { requireCapability, requireOwner } from '../../middleware/role.middleware.js';
 import { success } from '../../utils/response.js';
 import { prisma } from '../../config/database.js';
 import { getUsage } from '../../services/plan/plan.service.js';
@@ -15,7 +15,8 @@ import {
 import { z } from 'zod';
 import { UpdateBusinessSchema } from './settings.schema.js';
 import { getLogo, readLogoFile, setLogo } from '../../services/notifications/receipts.js';
-import { getOnboardingState } from './onboarding.service.js';
+import { getOnboardingState, saveSetupProfile } from './onboarding.service.js';
+import { profiles } from '../workflows/workflow.contract.js';
 import { MAX_IMAGE_BYTES } from '../../services/media/image-file.js';
 
 /** Same reasoning as the product-photo route: raised here and nowhere else. */
@@ -35,7 +36,7 @@ const AcceptAutonomySchema = z.object({ accepted: z.boolean() });
 export const AUTONOMY_ACCEPTANCE_TEXT = [
   'I am turning on autonomous replies.',
   'Flowdesk will answer my customers, take orders and send payment links from my WhatsApp number without showing me first.',
-  'It will answer questions even when it cannot check the answer against my catalogue or my saved details, which means it can state a price, a delivery charge or an opening time that I never set.',
+  'Flowdesk checks material replies and actions against current business records and sends requests it cannot verify to my team.',
   'Anything sent this way is sent in my name and is mine to honour with my customer.',
   'I can turn this off at any time in Settings.',
 ].join(' ');
@@ -69,6 +70,8 @@ const BUSINESS_SELECT = {
   businessProfile: true,
   businessPolicyNotes: true,
   profileUpdatedAt: true,
+  workflowSettings: { select: { profile: true } },
+  serviceSettings: { select: { enabled: true } },
   aiAssistMode: true,
   autonomyAcceptedAt: true,
   catalogueMode: true,
@@ -260,6 +263,12 @@ export default async function settingsRoutes(app: FastifyInstance): Promise<void
    * "connect your number" in front of the owner again, not sit under a tick.
    */
   app.get('/onboarding', canRead, async (request: FastifyRequest, reply: FastifyReply) => {
+    return success(reply, await getOnboardingState(request.business!.id));
+  });
+
+  app.put('/onboarding/profile', { preHandler: requireOwner }, async (request, reply) => {
+    const { profile, revision } = z.object({ profile: z.enum(profiles), revision: z.number().int().min(0) }).strict().parse(request.body);
+    await saveSetupProfile(request.business!.id, profile, revision);
     return success(reply, await getOnboardingState(request.business!.id));
   });
 
