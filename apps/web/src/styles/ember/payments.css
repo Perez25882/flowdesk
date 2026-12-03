@@ -67,4 +67,7 @@
   .em-pay .big { font-size: 36px; }
   .em-pay .hide-sm { display: none; }
   .em-pay td, .em-pay th { padding-left: 8px; padding-right: 8px; }
+  .em-pay .who .av { display: none; }
+  .em-pay td:first-child { white-space: normal; }
+  .em-pay .kp .hd { flex-wrap: wrap; }
 }
