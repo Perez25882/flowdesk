@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flowdesk · Set up your shop</title>
+<meta name="viewport" content="width=1440">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0D;--ink2:#18181A;--ink3:#232326;--paper:#F3F2EF;--paper2:#EAE8E3;
+--line:rgba(12,12,13,.07);--line2:rgba(12,12,13,.12);--mute:#6E6D69;--mute2:#9C9B96;
+--sig:#FF5A1F;--sigdeep:#C2410C;--sigtint:#FFEDE5;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;letter-spacing:-.006em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:0}
+.num{font-variant-numeric:tabular-nums}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 6px 0 24px;border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;transition:transform .5s var(--spring)}
+.btn.full{width:100%;justify-content:space-between}
+.btn.noi{padding:0 24px}
+.btn-i{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btn.sm{height:40px;font-size:14px;padding:0 5px 0 18px;gap:10px}.btn.sm.noi{padding:0 18px}.btn.sm .btn-i{width:30px;height:30px}
+.btn-sig{background:var(--sig);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -10px rgba(255,90,31,.75)}
+.btn-sig .btn-i{background:rgba(255,255,255,.2)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -12px rgba(12,12,13,.6)}
+.btn-ink .btn-i{background:rgba(255,255,255,.13)}
+.btn-white{background:#fff;color:var(--ink)}.btn-white .btn-i{background:var(--paper)}
+.btn-ghost{color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.btn-line{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
+.chip i{width:6px;height:6px;border-radius:99px;background:currentColor;flex:none}
+.c-pend{background:#FDF1DF;color:#9A5208}.c-proc{background:rgba(12,12,13,.06);color:var(--ink)}
+.c-done{background:#E5F3EA;color:#16703A}.c-canc{background:rgba(12,12,13,.04);color:#8C8B86}
+.c-sig{background:var(--sigtint);color:var(--sigdeep)}.c-dark{background:rgba(255,255,255,.1);color:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:600;color:var(--ink);flex:none;letter-spacing:-.02em}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.eyebrow b{width:7px;height:7px;border-radius:99px;background:var(--sig);box-shadow:0 0 0 4px rgba(255,90,31,.2)}
+.label{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.shell{padding:6px;border-radius:28px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+.core{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(12,12,13,.04),0 12px 32px -18px rgba(12,12,13,.18)}
+body{width:1440px}
+body{height:900px}
+.bar{display:flex;align-items:center;height:76px;padding:0 40px}
+.bar .prog{display:flex;align-items:center;gap:14px;margin:0 auto;font-size:13px;color:var(--mute)}
+.bar .prog .tr{width:280px;height:6px;border-radius:9px;background:var(--paper2);overflow:hidden}.bar .prog .tr i{display:block;width:17%;height:100%;background:var(--sig)}
+.lay{display:grid;grid-template-columns:330px 1fr;gap:56px;padding:40px 96px 0 72px}
+.rail .st{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;margin-bottom:4px}
+.rail .st .dot{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--mute);font-size:11.5px;flex:none}
+.rail .st b{display:block;font-weight:500;font-size:14.5px}.rail .st small{color:var(--mute);font-size:12.5px}
+.rail .st.now{background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.05),0 16px 30px -22px rgba(12,12,13,.35)}
+.rail .st.now .dot{background:var(--sig);color:#fff;box-shadow:0 0 0 5px rgba(255,90,31,.15)}
+.rail .st .chip{margin-left:auto}
+h1{font-size:52px;font-weight:500;letter-spacing:-.055em;line-height:1}
+.lede{color:var(--mute);font-size:16px;margin:14px 0 34px;max-width:520px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.op{position:relative;padding:24px;border-radius:24px;background:#fff;box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(12,12,13,.04)}
+.op .ico{width:46px;height:46px;border-radius:14px;background:var(--paper);display:flex;align-items:center;justify-content:center}
+.op h4{font-size:18px;font-weight:600;letter-spacing:-.03em;margin:18px 0 6px}
+.op p{color:var(--mute);font-size:14px}
+.op .gets{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line2);font-size:12.5px;color:var(--mute)}.op .gets b{color:var(--ink);font-weight:500}
+.op .tick{position:absolute;right:20px;top:20px;width:26px;height:26px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--line2)}
+.op.on{box-shadow:inset 0 0 0 2px var(--ink),0 24px 40px -28px rgba(12,12,13,.5)}
+.op.on .ico{background:var(--ink);color:#fff}
+.op.on .tick{background:var(--sig);box-shadow:0 0 0 5px rgba(255,90,31,.15);color:#fff;display:flex;align-items:center;justify-content:center}
+.acts{display:flex;align-items:center;justify-content:space-between;margin-top:30px}
+.acts small{color:var(--mute);font-size:13.5px}
+</style></head>
+<body><div class="bar"><span class="logo" style="font-size:19px"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex:none"><rect width="28" height="28" rx="8.5" fill="#FF5A1F"/><rect x="7" y="7.6" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="12.3" width="9.5" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="17" width="5" height="3.4" rx="1.7" fill="#fff"/></svg><span>flowdesk</span></span><div class="prog"><span class="mono">STEP 1 OF 6</span><span class="tr"><i></i></span></div><span style="font-size:14px;color:var(--mute)">Save and finish later</span></div>
+<div class="lay">
+ <div class="rail"><div class="st now"><span class="dot mono">1</span><div><b>Choose how you work</b><small>Show the workspaces your business uses.</small></div></div><div class="st"><span class="dot mono">2</span><div><b>Confirm business details</b><small>Your business name and contact details.</small></div></div><div class="st"><span class="dot mono">3</span><div><b>Add products and prices</b><small>Give your team current prices and stock.</small></div></div><div class="st"><span class="dot mono">4</span><div><b>Set hours and customer terms</b><small>Delivery zones, returns and opening hours.</small></div></div><div class="st"><span class="dot mono">5</span><div><b>Customer messaging</b><small>Connect the WhatsApp number customers use.</small></div><span class="chip c-proc">Optional</span></div><div class="st"><span class="dot mono">6</span><div><b>Online payments</b><small>Paystack, for Mobile Money and cards.</small></div><span class="chip c-proc">Optional</span></div></div>
+ <div>
+  <h1>How does your<br>business work?</h1>
+  <p class="lede">Pick the closest. It decides which workspaces you see and what the assistant asks your customers. You can add more later.</p>
+  <div class="opts"><div class="op on"><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg></span><h4>Retail and online sales</h4><p>Sell items from a catalogue and fulfil orders.</p><div class="gets">You get <b>Orders, products, delivery zones</b></div></div><div class="op"><span class="tick"></span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></svg></span><h4>Custom orders</h4><p>Quote made-to-order work before confirming orders.</p><div class="gets">You get <b>Quotes, orders, deposits</b></div></div><div class="op"><span class="tick"></span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><h4>Appointments and repairs</h4><p>Schedule visits, assign staff and take deposits.</p><div class="gets">You get <b>Bookings, staff, deposits</b></div></div><div class="op"><span class="tick"></span><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.2A6.5 6.5 0 0 1 21.5 20"/></svg></span><h4>Consultations and professional services</h4><p>Qualify inquiries and reserve appointments.</p><div class="gets">You get <b>Enquiries, bookings</b></div></div></div>
+  <div class="acts"><small>You can change this in Settings.</small><span class="btn btn-ink"><span>Continue</span><span class="btn-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></span></div>
+ </div>
+</div></body></html>

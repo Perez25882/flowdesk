@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flowdesk · Reports</title>
+<meta name="viewport" content="width=1440">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0D;--ink2:#18181A;--ink3:#232326;--paper:#F3F2EF;--paper2:#EAE8E3;
+--line:rgba(12,12,13,.07);--line2:rgba(12,12,13,.12);--mute:#6E6D69;--mute2:#9C9B96;
+--sig:#FF5A1F;--sigdeep:#C2410C;--sigtint:#FFEDE5;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;letter-spacing:-.006em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:0}
+.num{font-variant-numeric:tabular-nums}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 6px 0 24px;border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;transition:transform .5s var(--spring)}
+.btn.full{width:100%;justify-content:space-between}
+.btn.noi{padding:0 24px}
+.btn-i{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btn.sm{height:40px;font-size:14px;padding:0 5px 0 18px;gap:10px}.btn.sm.noi{padding:0 18px}.btn.sm .btn-i{width:30px;height:30px}
+.btn-sig{background:var(--sig);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -10px rgba(255,90,31,.75)}
+.btn-sig .btn-i{background:rgba(255,255,255,.2)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -12px rgba(12,12,13,.6)}
+.btn-ink .btn-i{background:rgba(255,255,255,.13)}
+.btn-white{background:#fff;color:var(--ink)}.btn-white .btn-i{background:var(--paper)}
+.btn-ghost{color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.btn-line{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
+.chip i{width:6px;height:6px;border-radius:99px;background:currentColor;flex:none}
+.c-pend{background:#FDF1DF;color:#9A5208}.c-proc{background:rgba(12,12,13,.06);color:var(--ink)}
+.c-done{background:#E5F3EA;color:#16703A}.c-canc{background:rgba(12,12,13,.04);color:#8C8B86}
+.c-sig{background:var(--sigtint);color:var(--sigdeep)}.c-dark{background:rgba(255,255,255,.1);color:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:600;color:var(--ink);flex:none;letter-spacing:-.02em}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.eyebrow b{width:7px;height:7px;border-radius:99px;background:var(--sig);box-shadow:0 0 0 4px rgba(255,90,31,.2)}
+.label{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.shell{padding:6px;border-radius:28px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+.core{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(12,12,13,.04),0 12px 32px -18px rgba(12,12,13,.18)}
+body{width:1440px}
+.app{display:grid;grid-template-columns:240px 1fr;height:1000px;overflow:hidden}
+.side{padding:22px 14px;display:flex;flex-direction:column;gap:5px}
+.shop{display:flex;align-items:center;gap:11px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.05),inset 0 0 0 1px var(--line);margin:18px 0}
+.shop .sq{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.shop b{display:block;font-size:14px;font-weight:600;letter-spacing:-.02em}.shop small{color:var(--mute);font-size:12px;white-space:nowrap}.shop svg{margin-left:auto;color:var(--mute)}
+.nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;color:#4A4945;font-weight:500}
+.nav.on{background:var(--ink);color:#fff;box-shadow:0 8px 20px -10px rgba(12,12,13,.7)}
+.nav em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:rgba(12,12,13,.07);display:flex;align-items:center;justify-content:center}
+.nav.on em{background:rgba(255,255,255,.16)}.nav em.hot{background:var(--sig);color:#fff}
+.sep{height:1px;background:var(--line);margin:8px 12px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px}.me b{font-size:13.5px;display:block}.me small{font-size:12px;color:var(--mute)}
+.main{padding:22px 28px 0 12px;position:relative;min-width:0}
+.top{display:flex;align-items:center;gap:12px;height:56px;margin-bottom:18px}
+.top h1{font-size:30px;font-weight:500;letter-spacing:-.045em}.top .cnt{color:var(--mute);font-size:13px;margin:8px 0 0 4px}
+.pillin{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:999px;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.seg{display:flex;padding:3px;border-radius:99px;background:rgba(12,12,13,.06)}
+.seg span{height:32px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:7px}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,12,13,.12)}
+.seg em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;background:rgba(12,12,13,.07)}.seg em.hot{background:var(--sig);color:#fff}
+
+.card{border-radius:24px;background:#fff;padding:22px 24px;box-shadow:0 1px 2px rgba(12,12,13,.04),0 20px 40px -30px rgba(12,12,13,.3)}
+.shellc{padding:8px;border-radius:30px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+table{width:100%;border-collapse:collapse}
+th{font-family:"Geist Mono";font-weight:400;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2);text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border:0}
+td b{font-weight:500}.r{text-align:right}.mu{color:var(--mute)}
+.who{display:flex;align-items:center;gap:11px}.who b{display:block;font-weight:500}.who small{display:block;color:var(--mute);font-size:12.5px}
+.h3{font-size:17px;font-weight:600;letter-spacing:-.03em}
+.hd{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13.5px;font-weight:500}.hd .chip,.hd .rt{margin-left:auto}
+.big{font-size:46px;font-weight:300;letter-spacing:-.055em;line-height:1;margin-top:14px}
+.big sup{font-size:14px;font-weight:500;color:var(--mute);vertical-align:top;position:relative;top:7px;margin-right:5px;letter-spacing:0}
+.meter{height:6px;border-radius:99px;background:var(--paper2);overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;background:var(--sig)}
+
+.rg{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.mi{grid-column:span 8;padding-bottom:0;overflow:hidden}
+.ax{display:flex;justify-content:space-between;color:var(--mute2);font-size:11px;margin:8px 0 16px}
+.ba{grid-column:span 4;display:flex;flex-direction:column;gap:12px}
+.st{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.04)}
+.st .i{width:40px;height:40px;border-radius:12px;background:var(--paper);display:flex;align-items:center;justify-content:center}
+.st b{display:block;font-size:26px;font-weight:300;letter-spacing:-.05em}.st small{color:var(--mute);font-size:13px}
+.st .chip{margin-left:auto}
+.ws{grid-column:span 7}.od{grid-column:span 5}
+.sold{display:grid;grid-template-columns:28px 1fr 60px 110px;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.sold .bar{height:6px;border-radius:9px;background:var(--paper2);overflow:hidden;margin-top:6px}.sold .bar i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.sold:first-of-type .bar i{background:var(--sig)}
+</style></head>
+<body><div class="app"><aside class="side">
+ <div style="padding:2px 8px"><span class="logo" style="font-size:18px"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex:none"><rect width="28" height="28" rx="8.5" fill="#FF5A1F"/><rect x="7" y="7.6" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="12.3" width="9.5" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="17" width="5" height="3.4" rx="1.7" fill="#fff"/></svg><span>flowdesk</span></span></div>
+ <div class="shop"><span class="sq">AC</span><div><b>Ama's Closet</b><small>Accra · Business</small></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></div>
+ <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h4"/></svg><span>Orders</span><em class="">6</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg><span>Messages</span><em class="hot">3</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Customers</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Bookings</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg><span>Products</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg><span>Payments</span></div><div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20.5V11M9.3 20.5V4M14.7 20.5v-6M20 20.5V8"/></svg><span>Reports</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Team</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></svg><span>Settings</span></div>
+ <div class="me"><span class="av" style="width:34px;height:34px;font-size:12px;background:#F2D7C4">AS</span><div><b>Ama Serwaa</b><small>Owner</small></div></div></aside><main class="main"><div class="top"><h1>Reports</h1><span class="cnt mono">NOVEMBER 2026</span><span style="margin-left:auto"></span><div class="seg"><span>7 days</span><span class="on">30 days</span><span>90 days</span></div><span class="btn btn-line sm noi"><span>Export</span></span></div>
+<div class="rg">
+ <section class="card mi"><div class="hd">Money in <span class="rt mono" style="font-size:11px">GATEWAY-VERIFIED RECEIPTS</span></div>
+  <div style="display:flex;align-items:flex-end;gap:16px"><div class="big num"><sup>GHS</sup>138,420<span style="color:var(--mute2)">.00</span></div><span class="chip c-done">+18% on October</span></div>
+  <div style="margin:26px -24px 0"><svg width="846" height="170" viewBox="0 0 846 170" style="display:block;overflow:visible"><defs><linearGradient id="mi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A1F" stop-opacity=".22"/><stop offset="1" stop-color="#FF5A1F" stop-opacity="0"/></linearGradient></defs><path d="M0 164 C14.6 164 14.6 148.5 29.2 148.5 C43.8 148.5 43.8 157.8 58.3 157.8 C72.9 157.8 72.9 133 87.5 133 C102.1 133 102.1 139.2 116.7 139.2 C131.3 139.2 131.3 117.5 145.9 117.5 C160.4 117.5 160.4 126.8 175 126.8 C189.6 126.8 189.6 108.2 204.2 108.2 C218.8 108.2 218.8 120.6 233.4 120.6 C248.0 120.6 248.0 98.9 262.6 98.9 C277.1 98.9 277.1 111.3 291.7 111.3 C306.3 111.3 306.3 89.6 320.9 89.6 C335.5 89.6 335.5 95.8 350.1 95.8 C364.6 95.8 364.6 79.7 379.2 79.7 C393.8 79.7 393.8 108.2 408.4 108.2 C423.0 108.2 423.0 102 437.6 102 C452.2 102 452.2 83.4 466.8 83.4 C481.4 83.4 481.4 67.9 495.9 67.9 C510.5 67.9 510.5 86.5 525.1 86.5 C539.7 86.5 539.7 61.7 554.3 61.7 C568.8 61.7 568.8 71 583.4 71 C598.0 71 598.0 49.3 612.6 49.3 C627.2 49.3 627.2 64.8 641.8 64.8 C656.4 64.8 656.4 40 671 40 C685.5 40 685.5 55.5 700.1 55.5 C714.7 55.5 714.7 30.7 729.3 30.7 C743.9 30.7 743.9 43.1 758.5 43.1 C773.1 43.1 773.1 18.3 787.7 18.3 C802.3 18.3 802.3 33.8 816.8 33.8 C831.4 33.8 831.4 9 846 9 L846 170 L0 170Z" fill="url(#mi)"/><path d="M0 164 C14.6 164 14.6 148.5 29.2 148.5 C43.8 148.5 43.8 157.8 58.3 157.8 C72.9 157.8 72.9 133 87.5 133 C102.1 133 102.1 139.2 116.7 139.2 C131.3 139.2 131.3 117.5 145.9 117.5 C160.4 117.5 160.4 126.8 175 126.8 C189.6 126.8 189.6 108.2 204.2 108.2 C218.8 108.2 218.8 120.6 233.4 120.6 C248.0 120.6 248.0 98.9 262.6 98.9 C277.1 98.9 277.1 111.3 291.7 111.3 C306.3 111.3 306.3 89.6 320.9 89.6 C335.5 89.6 335.5 95.8 350.1 95.8 C364.6 95.8 364.6 79.7 379.2 79.7 C393.8 79.7 393.8 108.2 408.4 108.2 C423.0 108.2 423.0 102 437.6 102 C452.2 102 452.2 83.4 466.8 83.4 C481.4 83.4 481.4 67.9 495.9 67.9 C510.5 67.9 510.5 86.5 525.1 86.5 C539.7 86.5 539.7 61.7 554.3 61.7 C568.8 61.7 568.8 71 583.4 71 C598.0 71 598.0 49.3 612.6 49.3 C627.2 49.3 627.2 64.8 641.8 64.8 C656.4 64.8 656.4 40 671 40 C685.5 40 685.5 55.5 700.1 55.5 C714.7 55.5 714.7 30.7 729.3 30.7 C743.9 30.7 743.9 43.1 758.5 43.1 C773.1 43.1 773.1 18.3 787.7 18.3 C802.3 18.3 802.3 33.8 816.8 33.8 C831.4 33.8 831.4 9 846 9" fill="none" stroke="#FF5A1F" stroke-width="2" stroke-linecap="round"/><circle cx="846" cy="9" r="4.5" fill="#fff" stroke="#FF5A1F" stroke-width="2"/></svg></div>
+  <div class="ax mono" style="margin:-24px 0 18px"><span>1 NOV</span><span>8 NOV</span><span>15 NOV</span><span>22 NOV</span><span>30 NOV</span></div></section>
+ <div class="ba">
+  <div class="st"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h4"/></svg></span><div><b class="num">612</b><small>Orders received</small></div><span class="chip c-done">+9%</span></div>
+  <div class="st"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b class="num">148</b><small>Completed services</small></div><span class="chip c-done">+4%</span></div>
+  <div class="st"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div><b class="num">6</b><small>Missed appointments</small></div><span class="chip c-sig">2 more</span></div>
+  <div class="st" style="background:var(--ink);color:#fff"><span class="i" style="background:var(--sig);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3.5c.6 4.4 3.6 7.4 8 8-4.4.6-7.4 3.6-8 8-.6-4.4-3.6-7.4-8-8 4.4-.6 7.4-3.6 8-8z"/></svg></span><div><b class="num">71%</b><small style="color:rgba(255,255,255,.6)">of orders taken by the assistant</small></div></div>
+ </div>
+ <section class="card ws"><div class="hd" style="color:var(--ink);font-size:17px;font-weight:600;letter-spacing:-.03em">What sold <span class="rt mono" style="font-size:11px;color:var(--mute)">BY TAKINGS</span></div>
+  <div style="margin-top:12px"><div class="sold"><span class="mono mu">01</span><div><b style="font-weight:500">Black sneakers</b><div class="bar"><i style="width:100%"></i></div></div><span class="mu num r">42 sold</span><b class="num r" style="font-weight:500">GHS 15,960</b></div><div class="sold"><span class="mono mu">02</span><div><b style="font-weight:500">Leather sandals</b><div class="bar"><i style="width:73%"></i></div></div><span class="mu num r">61 sold</span><b class="num r" style="font-weight:500">GHS 11,590</b></div><div class="sold"><span class="mono mu">03</span><div><b style="font-weight:500">Ankara dress</b><div class="bar"><i style="width:58%"></i></div></div><span class="mu num r">29 sold</span><b class="num r" style="font-weight:500">GHS 9,280</b></div><div class="sold"><span class="mono mu">04</span><div><b style="font-weight:500">Kente tote</b><div class="bar"><i style="width:43%"></i></div></div><span class="mu num r">33 sold</span><b class="num r" style="font-weight:500">GHS 6,930</b></div><div class="sold"><span class="mono mu">05</span><div><b style="font-weight:500">Wax print shirt</b><div class="bar"><i style="width:35%"></i></div></div><span class="mu num r">30 sold</span><b class="num r" style="font-weight:500">GHS 5,550</b></div></div></section>
+ <section class="card od"><div class="hd">Orders per day <span class="rt mono" style="font-size:11px">AVG 20</span></div>
+  <div style="margin-top:22px"><svg width="470" height="190" viewBox="0 0 470 190" style="display:block"><rect x="0.0" y="104.2" width="23.9" height="85.8" rx="6" fill="rgba(12,12,13,.09)"/><rect x="31.9" y="79.7" width="23.9" height="110.3" rx="6" fill="rgba(12,12,13,.09)"/><rect x="63.7" y="116.5" width="23.9" height="73.5" rx="6" fill="rgba(12,12,13,.09)"/><rect x="95.6" y="55.2" width="23.9" height="134.8" rx="6" fill="rgba(12,12,13,.09)"/><rect x="127.5" y="73.5" width="23.9" height="116.5" rx="6" fill="rgba(12,12,13,.09)"/><rect x="159.3" y="30.6" width="23.9" height="159.4" rx="6" fill="rgba(12,12,13,.09)"/><rect x="191.2" y="85.8" width="23.9" height="104.2" rx="6" fill="rgba(12,12,13,.09)"/><rect x="223.1" y="61.3" width="23.9" height="128.7" rx="6" fill="rgba(12,12,13,.09)"/><rect x="254.9" y="42.9" width="23.9" height="147.1" rx="6" fill="rgba(12,12,13,.09)"/><rect x="286.8" y="91.9" width="23.9" height="98.1" rx="6" fill="rgba(12,12,13,.09)"/><rect x="318.7" y="49.0" width="23.9" height="141.0" rx="6" fill="rgba(12,12,13,.09)"/><rect x="350.5" y="18.4" width="23.9" height="171.6" rx="6" fill="rgba(12,12,13,.09)"/><rect x="382.4" y="67.4" width="23.9" height="122.6" rx="6" fill="rgba(12,12,13,.09)"/><rect x="414.3" y="36.8" width="23.9" height="153.2" rx="6" fill="rgba(12,12,13,.09)"/><rect x="446.1" y="0.0" width="23.9" height="190.0" rx="6" fill="#FF5A1F"/></svg></div>
+  <div class="ax mono"><span>16 NOV</span><span>23 NOV</span><span>30 NOV</span></div></section>
+</div></main></div></body></html>

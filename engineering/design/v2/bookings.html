@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flowdesk · Bookings</title>
+<meta name="viewport" content="width=1440">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0D;--ink2:#18181A;--ink3:#232326;--paper:#F3F2EF;--paper2:#EAE8E3;
+--line:rgba(12,12,13,.07);--line2:rgba(12,12,13,.12);--mute:#6E6D69;--mute2:#9C9B96;
+--sig:#FF5A1F;--sigdeep:#C2410C;--sigtint:#FFEDE5;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;letter-spacing:-.006em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:0}
+.num{font-variant-numeric:tabular-nums}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 6px 0 24px;border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;transition:transform .5s var(--spring)}
+.btn.full{width:100%;justify-content:space-between}
+.btn.noi{padding:0 24px}
+.btn-i{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btn.sm{height:40px;font-size:14px;padding:0 5px 0 18px;gap:10px}.btn.sm.noi{padding:0 18px}.btn.sm .btn-i{width:30px;height:30px}
+.btn-sig{background:var(--sig);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -10px rgba(255,90,31,.75)}
+.btn-sig .btn-i{background:rgba(255,255,255,.2)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -12px rgba(12,12,13,.6)}
+.btn-ink .btn-i{background:rgba(255,255,255,.13)}
+.btn-white{background:#fff;color:var(--ink)}.btn-white .btn-i{background:var(--paper)}
+.btn-ghost{color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.btn-line{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
+.chip i{width:6px;height:6px;border-radius:99px;background:currentColor;flex:none}
+.c-pend{background:#FDF1DF;color:#9A5208}.c-proc{background:rgba(12,12,13,.06);color:var(--ink)}
+.c-done{background:#E5F3EA;color:#16703A}.c-canc{background:rgba(12,12,13,.04);color:#8C8B86}
+.c-sig{background:var(--sigtint);color:var(--sigdeep)}.c-dark{background:rgba(255,255,255,.1);color:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:600;color:var(--ink);flex:none;letter-spacing:-.02em}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.eyebrow b{width:7px;height:7px;border-radius:99px;background:var(--sig);box-shadow:0 0 0 4px rgba(255,90,31,.2)}
+.label{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.shell{padding:6px;border-radius:28px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+.core{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(12,12,13,.04),0 12px 32px -18px rgba(12,12,13,.18)}
+body{width:1440px}
+.app{display:grid;grid-template-columns:240px 1fr;height:1000px;overflow:hidden}
+.side{padding:22px 14px;display:flex;flex-direction:column;gap:5px}
+.shop{display:flex;align-items:center;gap:11px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.05),inset 0 0 0 1px var(--line);margin:18px 0}
+.shop .sq{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.shop b{display:block;font-size:14px;font-weight:600;letter-spacing:-.02em}.shop small{color:var(--mute);font-size:12px;white-space:nowrap}.shop svg{margin-left:auto;color:var(--mute)}
+.nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;color:#4A4945;font-weight:500}
+.nav.on{background:var(--ink);color:#fff;box-shadow:0 8px 20px -10px rgba(12,12,13,.7)}
+.nav em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:rgba(12,12,13,.07);display:flex;align-items:center;justify-content:center}
+.nav.on em{background:rgba(255,255,255,.16)}.nav em.hot{background:var(--sig);color:#fff}
+.sep{height:1px;background:var(--line);margin:8px 12px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px}.me b{font-size:13.5px;display:block}.me small{font-size:12px;color:var(--mute)}
+.main{padding:22px 28px 0 12px;position:relative;min-width:0}
+.top{display:flex;align-items:center;gap:12px;height:56px;margin-bottom:18px}
+.top h1{font-size:30px;font-weight:500;letter-spacing:-.045em}.top .cnt{color:var(--mute);font-size:13px;margin:8px 0 0 4px}
+.pillin{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:999px;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.seg{display:flex;padding:3px;border-radius:99px;background:rgba(12,12,13,.06)}
+.seg span{height:32px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:7px}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,12,13,.12)}
+.seg em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;background:rgba(12,12,13,.07)}.seg em.hot{background:var(--sig);color:#fff}
+
+.card{border-radius:24px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.04),0 20px 40px -30px rgba(12,12,13,.3)}
+.shellc{padding:8px;border-radius:30px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+table{width:100%;border-collapse:collapse}
+th{font-family:"Geist Mono";font-weight:400;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border:0}
+td b{font-weight:500}.r{text-align:right}.mu{color:var(--mute)}.t{color:var(--mute2);font-size:12px}
+.who{display:flex;align-items:center;gap:11px}.who b{display:block;font-weight:500}.who small{display:block;color:var(--mute);font-size:12.5px}
+.h3{font-size:17px;font-weight:600;letter-spacing:-.03em}
+.big{font-size:44px;font-weight:300;letter-spacing:-.055em;line-height:1}
+.big sup{font-size:14px;font-weight:500;color:var(--mute);vertical-align:top;position:relative;top:6px;margin-right:5px;letter-spacing:0}
+
+.cal{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.grid{padding:8px}.grid .card{padding:0 0 10px;overflow:hidden}
+.days{display:flex;align-items:center;gap:6px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.day{width:58px;padding:8px 0;border-radius:14px;text-align:center;font-size:12px;color:var(--mute)}
+.day b{display:block;font-size:19px;font-weight:500;color:var(--ink);letter-spacing:-.03em}
+.day.on{background:var(--ink);color:rgba(255,255,255,.6)}.day.on b{color:#fff}
+.days .nav2{margin-left:auto;display:flex;gap:6px}.days .nav2 span{width:36px;height:36px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center}
+.body{display:grid;grid-template-columns:64px repeat(3,1fr);position:relative}
+.hrs{padding-top:56px}.hrs div{height:78px;font-size:11px;color:var(--mute2);text-align:right;padding-right:12px;transform:translateY(-7px)}
+.sc{border-left:1px solid var(--line)}
+.sh{display:flex;align-items:center;gap:9px;height:56px;padding:0 14px;border-bottom:1px solid var(--line)}.sh b{display:block;font-size:13.5px;font-weight:500}.sh small{color:var(--mute);font-size:11.5px}
+.lane{position:relative;height:702px;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 78px)}
+.bk{position:absolute;left:8px;right:8px;padding:9px 11px;border-radius:14px;background:var(--paper);border-left:3px solid var(--ink);font-size:12.5px;overflow:hidden}
+.bk .mono{font-size:10.5px;color:var(--mute)}.bk b{display:block;font-weight:500;font-size:13.5px;margin-top:2px}.bk small{color:var(--mute);font-size:12px}
+.bk.sig{background:var(--sigtint);border-color:var(--sig)}.bk.dep{background:#FDF1DF;border-color:#F4B455}
+.bk.free{background:transparent;border:1.5px dashed var(--line2);color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500}
+.now{position:absolute;left:64px;right:0;height:2px;background:var(--sig);z-index:2}.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:99px;background:var(--sig)}
+.rail2{display:flex;flex-direction:column;gap:16px}
+.rail2 .card{padding:22px}
+.slots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.slots span{height:40px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px}
+.slots span.on{background:var(--ink);color:#fff;box-shadow:none}
+.svc{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.svc b{display:block;font-weight:500;font-size:14px}.svc small{color:var(--mute);font-size:12.5px}.svc .p{margin-left:auto;text-align:right;font-weight:500}
+.svc .p small{display:block;font-weight:400}
+</style></head>
+<body><div class="app"><aside class="side">
+ <div style="padding:2px 8px"><span class="logo" style="font-size:18px"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex:none"><rect width="28" height="28" rx="8.5" fill="#FF5A1F"/><rect x="7" y="7.6" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="12.3" width="9.5" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="17" width="5" height="3.4" rx="1.7" fill="#fff"/></svg><span>flowdesk</span></span></div>
+ <div class="shop"><span class="sq">AC</span><div><b>Ama's Closet</b><small>Accra · Business</small></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></div>
+ <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h4"/></svg><span>Orders</span><em class="">6</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg><span>Messages</span><em class="hot">3</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Customers</span></div><div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Bookings</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg><span>Products</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg><span>Payments</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20.5V11M9.3 20.5V4M14.7 20.5v-6M20 20.5V8"/></svg><span>Reports</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Team</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></svg><span>Settings</span></div>
+ <div class="me"><span class="av" style="width:34px;height:34px;font-size:12px;background:#F2D7C4">AS</span><div><b>Ama Serwaa</b><small>Owner</small></div></div></aside><main class="main"><div class="top"><h1>Bookings</h1><span class="cnt mono">7 TODAY</span><span style="margin-left:auto"></span><div class="seg"><span class="on">Day</span><span>Week</span><span>List</span></div><span class="btn btn-ink sm"><span>New booking</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></span></span></div>
+<div class="cal"><div class="shellc grid"><div class="card">
+ <div class="days"><div class="day">MON<b>30</b></div><div class="day">TUE<b>1</b></div><div class="day">WED<b>2</b></div><div class="day on">THU<b>3</b></div><div class="day">FRI<b>4</b></div><div class="day">SAT<b>5</b></div>
+  <span class="mono" style="margin-left:18px;font-size:12px;color:var(--mute)">DECEMBER 2026</span><div class="nav2"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m14.5 6-6 6 6 6"/></svg></span><span style="transform:scaleX(-1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m14.5 6-6 6 6 6"/></svg></span></div></div>
+ <div class="body"><div class="hrs"><div class="mono">09:00</div><div class="mono">10:00</div><div class="mono">11:00</div><div class="mono">12:00</div><div class="mono">13:00</div><div class="mono">14:00</div><div class="mono">15:00</div><div class="mono">16:00</div><div class="mono">17:00</div></div>
+  <div class="sc"><div class="sh"><span class="av" style="width:30px;height:30px;font-size:11px;background:#EED3CF">EQ</span><div><b>Esi Quaye</b><small>Braids, styling</small></div></div><div class="lane"><div class="bk sig" style="top:78px;height:228px"><span class="mono">10:00</span><b>Knotless braids</b><small>Adwoa Mensah · deposit paid</small></div><div class="bk " style="top:390px;height:111px"><span class="mono">14:00</span><b>Silk press</b><small>Akua Mensah</small></div><div class="bk free" style="top:546px;height:72px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>16:00 free</div></div></div>
+  <div class="sc"><div class="sh"><span class="av" style="width:30px;height:30px;font-size:11px;background:#D5E2D0">KA</span><div><b>Kofi Asare</b><small>Tailoring</small></div></div><div class="lane"><div class="bk " style="top:39px;height:52.5px"><span class="mono">09:30</span><b>Dress fitting</b><small>Esi Quaye</small></div><div class="bk dep" style="top:156px;height:72px"><span class="mono">11:00</span><b>Measurements</b><small>Nana Adjei · awaiting deposit</small></div><div class="bk " style="top:351px;height:52.5px"><span class="mono">13:30</span><b>Dress fitting</b><small>Esi Quaye</small></div><div class="bk " style="top:468px;height:111px"><span class="mono">15:00</span><b>Alterations</b><small>Kojo Amponsah</small></div></div></div>
+  <div class="sc"><div class="sh"><span class="av" style="width:30px;height:30px;font-size:11px;background:#F2D7C4">AS</span><div><b>Ama Serwaa</b><small>Pick-ups</small></div></div><div class="lane"><div class="bk " style="top:234px;height:33px"><span class="mono">12:00</span><b>Pick-up, order #1039</b><small>Kofi Asare · in shop</small></div><div class="bk " style="top:546px;height:33px"><span class="mono">16:00</span><b>Pick-up, order #1047</b><small>Abena Owusu</small></div></div></div>
+  <div class="now" style="top:149.60000000000002px"></div>
+ </div></div></div>
+ <div class="rail2">
+  <section class="card"><div class="h3">Next free times</div><div class="mu" style="font-size:13px;margin-top:4px">Knotless braids · 3 h · Esi</div>
+   <div class="slots"><span class="mono on">Fri 09:00</span><span class="mono">Fri 13:00</span><span class="mono">Sat 09:00</span><span class="mono">Sat 12:30</span><span class="mono">Mon 10:00</span><span class="mono">Mon 14:00</span></div>
+   <div style="margin-top:14px"><span class="btn btn-line sm full"><span>Send times in chat</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg></span></span></div></section>
+  <section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="h3">What you offer</span><span class="btn btn-line sm"><span>Add</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></span></span></div>
+   <div style="margin-top:12px">
+   <div class="svc"><div><b>Knotless braids</b><small>180 min · 1 at once</small></div><div class="p num">GHS 450<small class="mu">GHS 100 deposit</small></div></div><div class="svc"><div><b>Silk press</b><small>90 min · 2 at once</small></div><div class="p num">GHS 220<small class="mu"></small></div></div><div class="svc"><div><b>Dress fitting</b><small>45 min · 1 at once</small></div><div class="p num">Free<small class="mu"></small></div></div><div class="svc"><div><b>Measurements</b><small>60 min · 1 at once</small></div><div class="p num">GHS 80<small class="mu">GHS 50 deposit</small></div></div></div></section>
+ </div></div></main></div></body></html>

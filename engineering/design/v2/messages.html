@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flowdesk · Messages</title>
+<meta name="viewport" content="width=1440">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0D;--ink2:#18181A;--ink3:#232326;--paper:#F3F2EF;--paper2:#EAE8E3;
+--line:rgba(12,12,13,.07);--line2:rgba(12,12,13,.12);--mute:#6E6D69;--mute2:#9C9B96;
+--sig:#FF5A1F;--sigdeep:#C2410C;--sigtint:#FFEDE5;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;letter-spacing:-.006em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:0}
+.num{font-variant-numeric:tabular-nums}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 6px 0 24px;border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;transition:transform .5s var(--spring)}
+.btn.full{width:100%;justify-content:space-between}
+.btn.noi{padding:0 24px}
+.btn-i{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btn.sm{height:40px;font-size:14px;padding:0 5px 0 18px;gap:10px}.btn.sm.noi{padding:0 18px}.btn.sm .btn-i{width:30px;height:30px}
+.btn-sig{background:var(--sig);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -10px rgba(255,90,31,.75)}
+.btn-sig .btn-i{background:rgba(255,255,255,.2)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -12px rgba(12,12,13,.6)}
+.btn-ink .btn-i{background:rgba(255,255,255,.13)}
+.btn-white{background:#fff;color:var(--ink)}.btn-white .btn-i{background:var(--paper)}
+.btn-ghost{color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.btn-line{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
+.chip i{width:6px;height:6px;border-radius:99px;background:currentColor;flex:none}
+.c-pend{background:#FDF1DF;color:#9A5208}.c-proc{background:rgba(12,12,13,.06);color:var(--ink)}
+.c-done{background:#E5F3EA;color:#16703A}.c-canc{background:rgba(12,12,13,.04);color:#8C8B86}
+.c-sig{background:var(--sigtint);color:var(--sigdeep)}.c-dark{background:rgba(255,255,255,.1);color:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:600;color:var(--ink);flex:none;letter-spacing:-.02em}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.eyebrow b{width:7px;height:7px;border-radius:99px;background:var(--sig);box-shadow:0 0 0 4px rgba(255,90,31,.2)}
+.label{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.shell{padding:6px;border-radius:28px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+.core{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(12,12,13,.04),0 12px 32px -18px rgba(12,12,13,.18)}
+body{width:1440px}
+.app{display:grid;grid-template-columns:240px 1fr;height:1000px;overflow:hidden}
+.side{padding:22px 14px;display:flex;flex-direction:column;gap:5px}
+.shop{display:flex;align-items:center;gap:11px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.05),inset 0 0 0 1px var(--line);margin:18px 0}
+.shop .sq{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.shop b{display:block;font-size:14px;font-weight:600;letter-spacing:-.02em}.shop small{color:var(--mute);font-size:12px;white-space:nowrap}.shop svg{margin-left:auto;color:var(--mute)}
+.nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;color:#4A4945;font-weight:500}
+.nav.on{background:var(--ink);color:#fff;box-shadow:0 8px 20px -10px rgba(12,12,13,.7)}
+.nav em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:rgba(12,12,13,.07);display:flex;align-items:center;justify-content:center}
+.nav.on em{background:rgba(255,255,255,.16)}.nav em.hot{background:var(--sig);color:#fff}
+.sep{height:1px;background:var(--line);margin:8px 12px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px}.me b{font-size:13.5px;display:block}.me small{font-size:12px;color:var(--mute)}
+.main{padding:22px 28px 0 12px;position:relative;min-width:0}
+.top{display:flex;align-items:center;gap:12px;height:56px;margin-bottom:18px}
+.top h1{font-size:30px;font-weight:500;letter-spacing:-.045em}.top .cnt{color:var(--mute);font-size:13px;margin:8px 0 0 4px}
+.pillin{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:999px;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.seg{display:flex;padding:3px;border-radius:99px;background:rgba(12,12,13,.06)}
+.seg span{height:32px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:7px}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,12,13,.12)}
+.seg em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;background:rgba(12,12,13,.07)}.seg em.hot{background:var(--sig);color:#fff}
+
+.main{padding:16px 16px 16px 8px}
+.mw{display:grid;grid-template-columns:330px 1fr 280px;height:968px;gap:0;border-radius:28px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(12,12,13,.04),0 30px 60px -40px rgba(12,12,13,.3)}
+.ib{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.ib-h{padding:22px 20px 14px}.ib-h h1{font-size:26px;font-weight:500;letter-spacing:-.045em;margin-bottom:14px}
+.ib-h .pillin{background:var(--paper);box-shadow:none;margin-top:12px}
+.cv{display:flex;gap:12px;padding:14px 20px;border-top:1px solid var(--line)}
+.cv.on{background:var(--sigtint);box-shadow:inset 3px 0 0 var(--sig)}
+.cx{flex:1;min-width:0}.cr{display:flex;justify-content:space-between}.cr b{font-weight:500;font-size:14px}.cr span{font-size:11px;color:var(--mute2)}
+.cx small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp{padding:14px 20px 8px;border-top:1px solid var(--line)}
+.th{display:flex;flex-direction:column;background:#F7F6F3;min-width:0}
+.th-h{display:flex;align-items:center;gap:12px;padding:16px 22px;background:#fff;border-bottom:1px solid var(--line)}
+.th-h b{display:block;white-space:nowrap;font-size:15px;font-weight:600;letter-spacing:-.02em}.th-h small{color:var(--mute);font-size:12.5px}
+.th-h .acts{margin-left:auto;display:flex;gap:8px}
+.hand{display:flex;align-items:center;gap:12px;margin:16px 22px 0;padding:12px 14px;border-radius:18px;background:var(--ink);color:#fff}
+.hand .i{width:34px;height:34px;border-radius:11px;background:var(--sig);display:flex;align-items:center;justify-content:center;flex:none}
+.hand b{display:block;font-weight:500;font-size:14px}.hand small{color:rgba(255,255,255,.6);font-size:12.5px}.hand .btn{margin-left:auto}
+.feed{flex:1;padding:20px 22px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.45}
+.day{align-self:center;font-size:11px;color:var(--mute2);margin:4px 0}
+.b{max-width:400px;padding:10px 14px;border-radius:18px 18px 18px 6px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.06)}
+.b.me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:18px 18px 6px 18px}
+.b .who{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.55);margin-bottom:3px}
+.b time{display:block;font-family:"Geist Mono";font-size:10px;opacity:.5;margin-top:4px;text-align:right}
+.sys{align-self:center;display:flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:99px;background:var(--sigtint);color:var(--sigdeep);font-size:12px;font-weight:500}
+.comp{margin:0 22px 20px;padding:8px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px var(--line2),0 0 0 5px rgba(255,90,31,.1)}
+.comp .txt{padding:8px 10px 14px;font-size:14.5px}.comp .txt span{display:inline-block;width:1.5px;height:18px;background:var(--sig);vertical-align:-3px}
+.comp .row{display:flex;align-items:center;gap:6px}
+.sug{height:30px;padding:0 12px;border-radius:99px;background:var(--paper);font-size:12.5px;display:flex;align-items:center;gap:6px;color:#4A4945}
+.cx2{border-left:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;gap:18px}
+.pf{text-align:center}.pf b{display:block;font-size:17px;font-weight:600;letter-spacing:-.03em;margin-top:10px}.pf small{color:var(--mute);font-size:12.5px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv div{padding:12px;border-radius:14px;background:var(--paper)}
+.kv b{display:block;font-size:20px;font-weight:400;letter-spacing:-.04em;margin-top:2px}
+.lo{padding:14px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px}
+.lo .r{display:flex;justify-content:space-between;margin-top:6px;color:var(--mute)}
+.note{padding:12px 14px;border-radius:14px;background:#FDF1DF;color:#6F3B05;font-size:13px}
+</style></head>
+<body><div class="app"><aside class="side">
+ <div style="padding:2px 8px"><span class="logo" style="font-size:18px"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex:none"><rect width="28" height="28" rx="8.5" fill="#FF5A1F"/><rect x="7" y="7.6" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="12.3" width="9.5" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="17" width="5" height="3.4" rx="1.7" fill="#fff"/></svg><span>flowdesk</span></span></div>
+ <div class="shop"><span class="sq">AC</span><div><b>Ama's Closet</b><small>Accra · Business</small></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></div>
+ <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h4"/></svg><span>Orders</span><em class="">6</em></div><div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg><span>Messages</span><em class="hot">3</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Customers</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Bookings</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg><span>Products</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg><span>Payments</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20.5V11M9.3 20.5V4M14.7 20.5v-6M20 20.5V8"/></svg><span>Reports</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Team</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></svg><span>Settings</span></div>
+ <div class="me"><span class="av" style="width:34px;height:34px;font-size:12px;background:#F2D7C4">AS</span><div><b>Ama Serwaa</b><small>Owner</small></div></div></aside><main class="main"><div class="mw">
+ <section class="ib"><div class="ib-h"><h1>Messages</h1>
+  <div class="seg"><span>All <em>48</em></span><span class="on">Needs you <em class="hot">3</em></span><span>Assistant</span></div>
+  <div class="pillin"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Search customers</span></div></div>
+  <div class="cv on"><span class="av" style="width:40px;height:40px;font-size:14px;background:#EED3CF">EA</span><div class="cx"><div class="cr"><b>Efua Asante</b><span class="mono">2m</span></div><small>Can you do GHS 300 for the two pairs?</small><span class="chip c-sig" style="margin-top:7px;height:22px;font-size:11.5px"><i></i>Below your floor price</span></div></div><div class="cv"><span class="av" style="width:40px;height:40px;font-size:14px;background:#D3DEE6">YB</span><div class="cx"><div class="cr"><b>Yaw Boateng</b><span class="mono">14m</span></div><small>Three days and my parcel hasn’t come</small><span class="chip c-sig" style="margin-top:7px;height:22px;font-size:11.5px"><i></i>Delivery complaint</span></div></div><div class="cv"><span class="av" style="width:40px;height:40px;font-size:14px;background:#E6DDC6">NA</span><div class="cx"><div class="cr"><b>Nana Adjei</b><span class="mono">31m</span></div><small>Do you sell wholesale to shops in Kumasi?</small><span class="chip c-sig" style="margin-top:7px;height:22px;font-size:11.5px"><i></i>Not in your answers</span></div></div>
+  <div class="grp label">Handled by the assistant</div>
+  <div class="cv"><span class="av" style="width:40px;height:40px;font-size:14px;background:#F2D7C4">KM</span><div class="cx"><div class="cr"><b>Kwame Mensah</b><span class="mono">40m</span></div><small>Assistant: Your order is on its way 🚚</small></div></div><div class="cv"><span class="av" style="width:40px;height:40px;font-size:14px;background:#D5E2D0">AO</span><div class="cx"><div class="cr"><b>Abena Owusu</b><span class="mono">1h</span></div><small>Thank you! Received it this morning</small></div></div><div class="cv"><span class="av" style="width:40px;height:40px;font-size:14px;background:#E6DDC6">KA</span><div class="cx"><div class="cr"><b>Kojo Asante</b><span class="mono">2h</span></div><small>Assistant: Here is your payment link</small></div></div><div class="cv"><span class="av" style="width:40px;height:40px;font-size:14px;background:#DCE3D9">AM</span><div class="cx"><div class="cr"><b>Akua Mensah</b><span class="mono">3h</span></div><small>Is the head wrap available in green?</small></div></div>
+ </section>
+ <section class="th">
+  <div class="th-h"><span class="av" style="width:40px;height:40px;font-size:14px;background:#EED3CF">EA</span><div><b>Efua Asante</b><small>WhatsApp · <span class="mono">020 117 4458</span></small></div>
+   <div class="acts"><span class="btn btn-line sm"><span>Order</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="btn btn-ink sm"><span>Hand back</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3.5c.6 4.4 3.6 7.4 8 8-4.4.6-7.4 3.6-8 8-.6-4.4-3.6-7.4-8-8 4.4-.6 7.4-3.6 8-8z"/></svg></span></span></div></div>
+  <div class="hand"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><div><b>The assistant paused and passed this chat to you</b><small>Efua asked for GHS 300 for two pairs. Your floor price is GHS 340.</small></div></div>
+  <div class="feed">
+   <span class="day mono">TODAY</span>
+   <div class="b">Hello, I saw the leather sandals on your status. Do you have size 39 and 40?<time>10:02</time></div>
+   <div class="b me"><div class="who"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3.5c.6 4.4 3.6 7.4 8 8-4.4.6-7.4 3.6-8 8-.6-4.4-3.6-7.4-8-8 4.4-.6 7.4-3.6 8-8z"/></svg>Assistant</div>Yes, both sizes are in stock. They're GHS 190 a pair. Delivery to Airport Residential is GHS 25.<time>10:02</time></div>
+   <div class="b">I want two pairs. Can you do GHS 300 for the two?<time>10:05</time></div>
+   <div class="sys"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3.5c.6 4.4 3.6 7.4 8 8-4.4.6-7.4 3.6-8 8-.6-4.4-3.6-7.4-8-8 4.4-.6 7.4-3.6 8-8z"/></svg>Assistant paused · below your floor price</div>
+  </div>
+  <div class="comp"><div class="txt">I can do GHS 350 for both, with free delivery<span></span></div>
+   <div class="row"><span class="sug"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg>Send payment link</span><span class="sug"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg>Share product</span><span style="margin-left:auto"><span class="btn btn-sig sm"><span>Send</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 12 20 4l-4.5 16-3.5-6.5z"/><path d="m12 13.5 3.5-4"/></svg></span></span></span></div></div>
+ </section>
+ <aside class="cx2">
+  <div class="pf"><span class="av" style="width:64px;height:64px;font-size:23px;background:#EED3CF">EA</span><b>Efua Asante</b><small>Airport Residential · customer since March</small></div>
+  <div class="kv"><div><span class="label">Orders</span><b class="num">6</b></div><div><span class="label">Spent</span><b class="num">GHS 1,880</b></div></div>
+  <div><div class="label" style="margin-bottom:8px">Last order</div>
+   <div class="lo"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font-size:12px;color:var(--mute)">#1045</span><span class="chip c-done"><i></i>Fulfilled</span></div>
+   <div class="r"><span>Leather sandals × 2, Head wrap</span></div><div class="r" style="color:var(--ink);font-weight:500"><span>Paid · Card</span><span class="num">GHS 540.00</span></div></div></div>
+  <div><div class="label" style="margin-bottom:8px">Note from your team</div><div class="note">Repeat customer. Ama is fine with a small discount on 2+ items.</div></div>
+ </aside>
+</div></main></div></body></html>
