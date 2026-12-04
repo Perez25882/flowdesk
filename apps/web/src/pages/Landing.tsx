@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PLANS, TRIAL_DAYS, type Plan } from '@/config/plans';
+import { PLANS, TRIAL_DAYS, WHATSAPP_FEES_NOTE, type Plan } from '@/config/plans';
 import { Avatar, Bars, BtnLink, Chip, EmLogo, Icon, type ChipTone, type IconName } from '@/components/ember/kit';
 import '@/styles/ember/landing.css';
 
@@ -337,6 +337,7 @@ export default function LandingPage(): React.JSX.Element {
             <PlanCard plan={PLANS.BUSINESS} featured />
             <PlanCard plan={PLANS.GROWTH} />
           </div>
+          <p className="fees">{WHATSAPP_FEES_NOTE}</p>
         </div></section>
 
         <section><div className="wrap">

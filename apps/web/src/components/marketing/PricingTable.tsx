@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import {
   BILLABLE_PLAN_CODES,
   CONVERSATION_UNIT_NOTE,
+  WHATSAPP_FEES_NOTE,
   PLANS,
   PLAN_COMPARISON,
   type Plan,
@@ -245,6 +246,7 @@ export default function PricingTable({
       </details>
 
       <p className="mt-6 max-w-prose text-sm text-text-muted">{CONVERSATION_UNIT_NOTE}</p>
+      <p className="mt-2 max-w-prose text-sm text-text-muted">{WHATSAPP_FEES_NOTE}</p>
     </>
   );
 }

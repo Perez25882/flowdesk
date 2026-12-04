@@ -13,6 +13,7 @@ import { customerLabel } from '@/lib/utils';
 import { itemsLine, paymentChip } from '@/lib/order-display';
 import { Avatar, Bars, BtnLink, Chip, Icon, LineChart, OrderChip } from '@/components/ember/kit';
 import PhoneHome from '@/components/dashboard/PhoneHome';
+import WhatsAppFreeMeter from '@/components/dashboard/WhatsAppFreeMeter';
 import { useIsDesktop } from '@/hooks/useMediaQuery';
 import '@/styles/ember/dashboard.css';
 
@@ -281,6 +282,7 @@ export default function DashboardPage(): React.JSX.Element {
             ))}
           </nav>
         )}
+        {owner && <WhatsAppFreeMeter />}
       </PhoneHome>
     );
   }
@@ -317,6 +319,7 @@ export default function DashboardPage(): React.JSX.Element {
       {view === 'overview' && (
         <>
           <OverviewGrid inbox={inbox} />
+          {owner && <WhatsAppFreeMeter />}
         </>
       )}
     </div>

@@ -345,9 +345,17 @@ export async function getUsage(businessId: string): Promise<UsageSnapshot | null
   };
 }
 
+/**
+ * Meta's free service messages per business number per month (Meta pricing,
+ * since 1 Oct 2026). Past it Meta bills the shop's own WhatsApp account, and
+ * stops delivering replies if that account has no payment method.
+ */
+export const META_FREE_SERVICE_MESSAGES = 1_000;
+const META_FEE_WARNING_AT = 800;
+
 /** One thing the dashboard should tell the owner about their usage. */
 export interface UsageWarning {
-  resource: 'conversations' | 'orders' | 'staff' | 'products';
+  resource: 'conversations' | 'orders' | 'staff' | 'products' | 'whatsapp';
   /** `near` at 90% of the limit, `over` at 100%. */
   level: 'near' | 'over';
   used: number;
@@ -423,6 +431,23 @@ export function usageWarnings(usage: UsageSnapshot): UsageWarning[] {
     `Your catalogue is full at ${usage.products.limit} products. Move up a plan to add more — nothing already listed is affected.`,
     `You have ${usage.products.used} of ${usage.products.limit} products listed.`,
   );
+
+  // shortcut: counts every message Flowdesk sent, templates included, so it
+  // warns a little early; count service messages alone if that ever matters.
+  const sent = usage.conversations.used;
+  if (sent >= META_FEE_WARNING_AT) {
+    const over = sent >= META_FREE_SERVICE_MESSAGES;
+    warnings.push({
+      resource: 'whatsapp',
+      level: over ? 'over' : 'near',
+      used: sent,
+      limit: META_FREE_SERVICE_MESSAGES,
+      blocking: false,
+      message: over
+        ? `Flowdesk has sent ${sent.toLocaleString('en-GH')} WhatsApp messages for you this month, past the 1,000 free WhatsApp gives your number. Meta now charges a small fee per message to the card on your WhatsApp account. Without a card there, Meta stops delivering your replies until next month.`
+        : `Flowdesk has sent ${sent.toLocaleString('en-GH')} WhatsApp messages for you this month. WhatsApp gives your number 1,000 free a month; after that Meta charges the card on your WhatsApp account per message.`,
+    });
+  }
 
   return warnings;
 }

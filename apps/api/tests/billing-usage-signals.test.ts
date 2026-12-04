@@ -131,6 +131,20 @@ describe('usageWarnings', () => {
     expect(warning?.message).toMatch(/pause/i);
   });
 
+  it('warns at 800 messages that Meta charges past its 1,000 free, and says so plainly past it', async () => {
+    const plan = { plan: 'BUSINESS' };
+    expect((await warningsFor({ ...plan, monthlyConvoCount: 799 })).find((w) => w.resource === 'whatsapp')).toBeUndefined();
+
+    const near = (await warningsFor({ ...plan, monthlyConvoCount: 800 })).find((w) => w.resource === 'whatsapp');
+    expect(near).toMatchObject({ level: 'near', used: 800, limit: 1000, blocking: false });
+    expect(near?.message).toMatch(/1,000 free/);
+
+    const over = (await warningsFor({ ...plan, monthlyConvoCount: 1000 })).find((w) => w.resource === 'whatsapp');
+    expect(over).toMatchObject({ level: 'over', blocking: false });
+    expect(over?.message).toMatch(/Meta.*charg/i);
+    expect(over?.message).toMatch(/card/i);
+  });
+
   it('tells an owner past their order allowance that nothing is blocked', async () => {
     const warnings = await warningsFor({ monthlyOrderCount: 320 });
     const orders = warnings.find((w) => w.resource === 'orders');

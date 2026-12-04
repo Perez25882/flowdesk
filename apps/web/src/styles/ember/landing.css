@@ -155,6 +155,7 @@
   & .au:first-child .au-s { border-color: rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.7); }
   & .au-s i { width: 7px; height: 7px; border-radius: 9px; background: var(--sig); flex: none; margin-top: 5px; }
   & .price { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: center; }
+  & .fees { max-width: 720px; margin: 28px auto 0; text-align: center; font-size: 13.5px; line-height: 1.55; color: var(--mute); }
   & .pc { padding: 8px; border-radius: 32px; background: rgba(12, 12, 13, 0.035); box-shadow: inset 0 0 0 1px rgba(12, 12, 13, 0.05); }
   & .pc .core { padding: 30px; border-radius: 25px; }
   & .pc.feat { background: rgba(255, 90, 31, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 90, 31, 0.25); }

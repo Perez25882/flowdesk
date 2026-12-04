@@ -1,5 +1,5 @@
 import { useBillingState, useCheckout, type BillablePlan, type BillingLimit } from '@/hooks/useBilling';
-import { BILLABLE_PLAN_CODES, CONVERSATION_UNIT_NOTE, PLANS, getPlan, limit } from '@/config/plans';
+import { BILLABLE_PLAN_CODES, CONVERSATION_UNIT_NOTE, PLANS, WHATSAPP_FEES_NOTE, getPlan, limit } from '@/config/plans';
 import type { Business } from '@/hooks/useBusiness';
 import { Chip } from '@/components/ember/kit';
 
@@ -84,6 +84,7 @@ export default function PlanBilling({ business, returned, cancelled }: {
           })}
           {checkout.isError && <p role="alert" className="err">{checkout.error.message}</p>}
           <p className="note">{CONVERSATION_UNIT_NOTE}</p>
+          <p className="note">{WHATSAPP_FEES_NOTE}</p>
         </section>
       </div>
     </div>
