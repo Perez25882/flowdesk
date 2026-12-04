@@ -74,18 +74,21 @@ services:
       - key: META_API_VERSION
         value: v25.0
       - key: AI_PROVIDER
-        value: nvidia
-      - key: NVIDIA_API_KEY
         sync: false
-      - key: NVIDIA_MODEL
-        value: meta/llama-3.1-8b-instruct
-      - key: AWS_ACCESS_KEY_ID
+      - key: GROQ_API_KEY
         sync: false
-      - key: AWS_SECRET_ACCESS_KEY
+      - key: ANTHROPIC_API_KEY
         sync: false
-      - key: AWS_S3_BUCKET
+      # Supabase Storage, through its S3 address.
+      - key: STORAGE_ENDPOINT
         sync: false
-      - key: AWS_REGION
+      - key: STORAGE_REGION
+        sync: false
+      - key: STORAGE_BUCKET
+        sync: false
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
         sync: false
       - key: PAYSTACK_SECRET_KEY
         sync: false

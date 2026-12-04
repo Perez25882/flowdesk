@@ -6,7 +6,6 @@ const ready = {
   FRONTEND_URL: 'https://flowdesk-web-staging.onrender.com',
   PAYSTACK_SECRET_KEY: 'sk_test_synthetic',
   PAYSTACK_PUBLIC_KEY: 'pk_test_synthetic',
-  S3_ENDPOINT: 'https://example-ref.supabase.co/storage/v1/s3',
   AI_PROVIDER: 'anthropic',
   ANTHROPIC_API_KEY: 'synthetic',
 };
@@ -25,9 +24,9 @@ describe('staging preflight', () => {
   });
 
   it('reports each missing staging setting by name', () => {
-    const problems = stagingProblems({ AI_PROVIDER: 'nvidia', ANTHROPIC_API_KEY: 'set-but-unused' });
+    const problems = stagingProblems({ AI_PROVIDER: 'groq', ANTHROPIC_API_KEY: 'set-but-unused' });
     const text = problems.join(' ');
-    for (const name of ['NODE_ENV', 'FRONTEND_URL', 'PAYSTACK_SECRET_KEY', 'PAYSTACK_PUBLIC_KEY', 'S3_ENDPOINT', 'NVIDIA_API_KEY']) {
+    for (const name of ['NODE_ENV', 'FRONTEND_URL', 'PAYSTACK_SECRET_KEY', 'PAYSTACK_PUBLIC_KEY', 'GROQ_API_KEY']) {
       expect(text).toContain(name);
     }
   });

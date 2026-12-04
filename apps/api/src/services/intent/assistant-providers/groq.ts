@@ -24,12 +24,12 @@ import type {
  * drafts, not more permission.
  */
 
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+export const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 /**
  * Overridable with ASSISTANT_MODEL, and it will need overriding.
  *
- * The lesson from the NVIDIA provider next door is worth inheriting rather than
+ * The lesson from the retired NVIDIA provider is worth inheriting rather than
  * relearning: `meta/llama-3.1-8b-instruct` was retired mid-flight, every request
  * returned 410 Gone, and the assistant quietly served canned templates for six
  * days because nothing failed loudly enough for anyone to notice. Hosted
@@ -47,7 +47,7 @@ const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
  * previous 8B model got wrong. Qwen wins on latency and on voice: its Pidgin
  * reads like a shop rather than a form.
  */
-const DEFAULT_MODEL = 'qwen/qwen3.8-27b';
+export const GROQ_DEFAULT_MODEL = 'qwen/qwen3.8-27b';
 
 /**
  * How long schema-constrained decoding stays off after a rejection.
@@ -113,7 +113,7 @@ export class GroqAssistantProvider implements AssistantProvider {
   private readonly model: string;
 
   constructor() {
-    this.model = env.ASSISTANT_MODEL ?? DEFAULT_MODEL;
+    this.model = env.ASSISTANT_MODEL ?? GROQ_DEFAULT_MODEL;
   }
 
   async generate(input: GenerateInput): Promise<ProviderResult> {
@@ -146,7 +146,7 @@ export class GroqAssistantProvider implements AssistantProvider {
     const body: Record<string, unknown> = {
       model: this.model,
       max_tokens: env.ASSISTANT_MAX_TOKENS,
-      // Not zero, for the reason the NVIDIA provider gives at length: this call
+      // Not zero: this call
       // both extracts a decision and writes the sentence a customer reads, and
       // greedy decoding optimises for the first at the expense of the second.
       // The facts are protected by the grounding validator, not by determinism.

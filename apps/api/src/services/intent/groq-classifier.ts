@@ -5,12 +5,13 @@ import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
 import { redis } from '../../config/redis.js';
 import type { AiClassifier } from './ai-classifier.js';
+import { GROQ_API_URL, GROQ_DEFAULT_MODEL } from './assistant-providers/groq.js';
 
-const MAX_TOKENS = 64;
+// Room for a reasoning model's preamble before the JSON; the reply itself is ~20 tokens.
+const MAX_TOKENS = 256;
 const TIMEOUT_MS = 5_000;
 const MAX_INPUT_LENGTH = 500;
 const CACHE_TTL_SECONDS = 86_400;
-const NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
 const SYSTEM_PROMPT = `You classify WhatsApp messages sent to a Ghanaian business into one of:
 ORDER, PAYMENT, INQUIRY, STATUS_CHECK, COMPLAINT, GREETING, OTHER.
@@ -32,7 +33,7 @@ const VALID_AI_INTENTS: readonly string[] = [
 function computeCacheKey(text: string, businessId: string): string {
   const normalized = text.trim().toLowerCase();
   const hash = crypto.createHash('sha256').update(normalized).digest('hex');
-  return `intent:nvidia:${businessId}:${hash.slice(0, 16)}`;
+  return `intent:groq:${businessId}:${hash.slice(0, 16)}`;
 }
 
 function truncateInput(text: string): string {
@@ -61,7 +62,7 @@ function parseAiResponse(raw: string): IntentClassification | null {
   try {
     parsed = JSON.parse(trimmed);
   } catch {
-    logger.warn({ raw }, 'NVIDIA NIM returned malformed JSON');
+    logger.warn({ raw }, 'Groq returned malformed JSON');
     return null;
   }
 
@@ -77,7 +78,7 @@ function parseAiResponse(raw: string): IntentClassification | null {
   }
 
   if (!VALID_AI_INTENTS.includes(intentValue)) {
-    logger.warn({ intent: intentValue }, 'NVIDIA NIM returned invalid intent value');
+    logger.warn({ intent: intentValue }, 'Groq returned invalid intent value');
     return null;
   }
 
@@ -103,16 +104,17 @@ function createUnclassified(): IntentClassification {
   };
 }
 
-export class NvidiaClassifier implements AiClassifier {
-  readonly name = 'NvidiaNim';
+/** The label-only classifier when AI_PROVIDER=groq; same model as the assistant. */
+export class GroqClassifier implements AiClassifier {
+  readonly name = 'Groq';
 
   private readonly model: string;
 
   constructor() {
-    if (!env.NVIDIA_API_KEY) {
-      throw new Error('NVIDIA_API_KEY is required when AI_PROVIDER=nvidia');
+    if (!env.GROQ_API_KEY) {
+      throw new Error('GROQ_API_KEY is required when AI_PROVIDER=groq');
     }
-    this.model = env.NVIDIA_MODEL;
+    this.model = env.ASSISTANT_MODEL ?? GROQ_DEFAULT_MODEL;
   }
 
   async classify(text: string, businessId: string): Promise<IntentClassification> {
@@ -123,12 +125,12 @@ export class NvidiaClassifier implements AiClassifier {
       if (cached) {
         const parsed = JSON.parse(cached) as IntentClassification;
         if (parsed && typeof parsed.intent === 'string' && typeof parsed.confidence === 'number') {
-          logger.debug({ cacheKey }, 'NVIDIA intent classification cache hit');
+          logger.debug({ cacheKey }, 'Groq intent classification cache hit');
           return parsed;
         }
       }
     } catch {
-      logger.warn({ cacheKey }, 'Failed to parse cached NVIDIA intent classification');
+      logger.warn({ cacheKey }, 'Failed to parse cached Groq intent classification');
     }
 
     const truncated = truncateInput(text);
@@ -136,11 +138,11 @@ export class NvidiaClassifier implements AiClassifier {
     const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
     try {
-      const response = await fetch(NVIDIA_API_URL, {
+      const response = await fetch(GROQ_API_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
+          Authorization: `Bearer ${env.GROQ_API_KEY}`,
         },
         body: JSON.stringify({
           model: this.model,
@@ -151,6 +153,7 @@ export class NvidiaClassifier implements AiClassifier {
             { role: 'user', content: truncated },
           ],
           stream: false,
+          response_format: { type: 'json_object' },
         }),
         signal: controller.signal,
       });
@@ -161,7 +164,7 @@ export class NvidiaClassifier implements AiClassifier {
         const errorBody = await response.text().catch(() => 'unknown');
         logger.error(
           { status: response.status, body: errorBody },
-          'NVIDIA NIM API returned non-OK status',
+          'Groq API returned non-OK status',
         );
         return createUnclassified();
       }
@@ -172,7 +175,7 @@ export class NvidiaClassifier implements AiClassifier {
       const rawText = data.choices?.[0]?.message?.content;
 
       if (typeof rawText !== 'string') {
-        logger.warn({ data }, 'NVIDIA NIM response missing content');
+        logger.warn({ data }, 'Groq response missing content');
         return createUnclassified();
       }
 
@@ -185,7 +188,7 @@ export class NvidiaClassifier implements AiClassifier {
       try {
         await redis.setex(cacheKey, CACHE_TTL_SECONDS, JSON.stringify(classification));
       } catch {
-        logger.warn({ cacheKey }, 'Failed to cache NVIDIA intent classification in Redis');
+        logger.warn({ cacheKey }, 'Failed to cache Groq intent classification in Redis');
       }
 
       return classification;
@@ -193,9 +196,9 @@ export class NvidiaClassifier implements AiClassifier {
       clearTimeout(timeoutId);
 
       if (error instanceof Error && error.name === 'AbortError') {
-        logger.warn('NVIDIA NIM classification timed out');
+        logger.warn('Groq classification timed out');
       } else {
-        logger.error({ error }, 'NVIDIA NIM classification failed');
+        logger.error({ error }, 'Groq classification failed');
       }
 
       return createUnclassified();

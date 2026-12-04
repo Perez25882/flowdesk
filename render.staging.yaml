@@ -1,12 +1,17 @@
 # Flowdesk STAGING on Render. Test accounts only; see engineering/pilot/STAGING.md.
 #
-# Same shape as render.yaml (production), with three differences:
+# Same shape as render.yaml (production), with these differences:
 #   1. Every name ends in -staging, so the two can live in one Render account.
 #   2. A static site serves the web app and forwards /api/* to the API, because
 #      the web app only ever calls the relative address /api/v1.
-#   3. Before each deploy, scripts/staging-preflight.mjs refuses live Paystack
-#      keys and any missing setting, then migrations run. A failed check stops
-#      the deploy and the old version keeps serving.
+#   3. FREE plans only. Free has no pre-deploy step, so the end of the build runs
+#      scripts/staging-preflight.mjs (refuses live Paystack keys and any missing
+#      setting) and then the migrations. A failed check fails the build and the
+#      old version keeps serving.
+#   4. What free costs: the API sleeps after 15 minutes idle and takes about a
+#      minute to wake, so the first WhatsApp message after a quiet spell is slow
+#      (Meta retries) and nightly jobs only run while it is awake. Free Redis
+#      (25 MB) is wiped on every restart, losing any queued jobs.
 #
 # Nothing deploys on push (autoDeploy: false). A deploy is started by hand.
 
@@ -15,13 +20,10 @@ services:
     name: flowdesk-api-staging
     runtime: node
     region: frankfurt
-    # Not free: a free instance sleeps and drops Meta's webhooks, which is the
-    # failure staging most needs to show.
-    plan: starter
+    plan: free
     # The branch being staged. Change it here when staging another branch.
     branch: ui/ember
-    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
-    preDeployCommand: node apps/api/scripts/staging-preflight.mjs && pnpm db:migrate
+    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build && node apps/api/scripts/staging-preflight.mjs && pnpm db:migrate
     startCommand: pnpm --filter @flowdesk/api start
     healthCheckPath: /health
     autoDeploy: false
@@ -65,25 +67,21 @@ services:
         sync: false
       - key: META_API_VERSION
         value: v25.0
-      # anthropic, nvidia or groq. Fill in the key for the one you choose.
       - key: AI_PROVIDER
-        sync: false
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: NVIDIA_API_KEY
-        sync: false
+        value: groq
       - key: GROQ_API_KEY
         sync: false
-      # Supabase Storage in the staging project, through its S3 address.
-      - key: AWS_ACCESS_KEY_ID
+      # Supabase Storage, through its S3 address:
+      # https://<project-ref>.storage.supabase.co/storage/v1/s3
+      - key: STORAGE_ENDPOINT
         sync: false
-      - key: AWS_SECRET_ACCESS_KEY
+      - key: STORAGE_REGION
         sync: false
-      - key: AWS_S3_BUCKET
+      - key: STORAGE_BUCKET
         value: flowdesk-staging
-      - key: AWS_REGION
-        value: eu-central-1
-      - key: S3_ENDPOINT
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
         sync: false
       # TEST keys only (sk_test_ / pk_test_). The preflight refuses live ones.
       - key: PAYSTACK_SECRET_KEY
@@ -93,8 +91,6 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: RESEND_FROM_EMAIL
-        sync: false
-      - key: SENTRY_DSN
         sync: false
 
   - type: web
@@ -117,7 +113,7 @@ services:
   - type: keyvalue
     name: flowdesk-redis-staging
     region: frankfurt
-    plan: starter
+    plan: free
     # Queued jobs live here; never evict them.
     maxmemoryPolicy: noeviction
     ipAllowList: []

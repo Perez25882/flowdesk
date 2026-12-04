@@ -17,8 +17,9 @@ const fixtureOnly = dbUrl || redisUrl || upgradeUrl ? describe : describe.skip;
 const maxId = '18446744073709551615';
 const metaSecret = 'batch-retail-synthetic-meta-signing-secret';
 const assistant = vi.hoisted(() => ({ generate: vi.fn() }));
-vi.mock('../src/services/intent/assistant-providers/nvidia.js', () => ({
-  NvidiaAssistantProvider: class { name = 'synthetic'; generate = assistant.generate; },
+vi.mock('../src/services/intent/assistant-providers/groq.js', () => ({
+  GROQ_API_URL: 'https://groq.invalid', GROQ_DEFAULT_MODEL: 'synthetic',
+  GroqAssistantProvider: class { name = 'synthetic'; generate = assistant.generate; },
 }));
 
 fixtureOnly('G1-03 durable Paystack settlement with PostgreSQL', () => {
@@ -55,8 +56,8 @@ fixtureOnly('G1-03 durable Paystack settlement with PostgreSQL', () => {
     process.env.PAYSTACK_SECRET_KEY = secret;
     process.env.PAYSTACK_PUBLIC_KEY = 'pk_test_flowdesk_g103_synthetic';
     process.env.META_WEBHOOK_SECRET = metaSecret;
-    process.env.AI_PROVIDER = 'nvidia';
-    process.env.NVIDIA_API_KEY = 'synthetic-local-fixture';
+    process.env.AI_PROVIDER = 'groq';
+    process.env.GROQ_API_KEY = 'synthetic-local-fixture';
     process.env.HAIKU_FALLBACK_ENABLED = 'false';
     ({ prisma } = await import('../src/config/database.js'));
     await prisma.$connect();

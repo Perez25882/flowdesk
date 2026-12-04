@@ -3,7 +3,7 @@
  * preDeployCommand) and exits non-zero to stop the deploy.
  *
  *   1. Staging-only rules: production mode, Paystack TEST keys, an https
- *      frontend, an S3 endpoint (Supabase Storage), a key for the chosen AI.
+ *      frontend, a key for the chosen AI.
  *   2. The API's own settings check (dist/config/env.js), the same one the
  *      server runs at boot, so a deploy fails here and not on start.
  *
@@ -29,13 +29,10 @@ export function stagingProblems(env) {
       problems.push(`${name} must be a Paystack TEST key (${prefix}…); live keys are refused on staging`);
     }
   }
-  if (!set(env.S3_ENDPOINT)) {
-    problems.push('S3_ENDPOINT must point at the staging Supabase Storage S3 address');
-  }
   const provider = set(env.AI_PROVIDER) ? env.AI_PROVIDER : 'anthropic';
-  const aiKey = { anthropic: 'ANTHROPIC_API_KEY', nvidia: 'NVIDIA_API_KEY', groq: 'GROQ_API_KEY' }[provider];
+  const aiKey = { anthropic: 'ANTHROPIC_API_KEY', groq: 'GROQ_API_KEY' }[provider];
   if (!aiKey) {
-    problems.push('AI_PROVIDER must be anthropic, nvidia or groq');
+    problems.push('AI_PROVIDER must be anthropic or groq');
   } else if (!set(env[aiKey])) {
     problems.push(`${aiKey} must be set for AI_PROVIDER=${provider}, or the assistant stays off`);
   }
