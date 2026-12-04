@@ -9,11 +9,15 @@ import '@/styles/ember/landing.css';
  * (engineering/design/v2/landing.mjs, imported to Figma as "Landing").
  * The product pictures in the hero and the bento are illustrations with sample
  * names, as in the mock; prices and plan limits come from config/plans.
+ * The hero copy and the "What runs on its own" section go beyond the mock, so the
+ * page presents the whole system and not only the chat. Each automation card
+ * describes a workflow that exists in apps/api.
  */
 
 const SECTIONS = [
-  { label: 'Product', href: '#product' },
+  { label: 'Automations', href: '#auto' },
   { label: 'How it works', href: '#how' },
+  { label: 'Product', href: '#product' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'Help', href: 'mailto:hello@flowdesk.gh' },
 ];
@@ -145,10 +149,10 @@ function Hero(): React.JSX.Element {
       <NavBar />
       <div className="wrap h-copy">
         <span className="eyebrow" style={{ background: 'rgba(255,255,255,.07)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)' }}>
-          <b />For shops in Ghana that sell on WhatsApp</span>
-        <h1>The order desk for shops<br /><span>that sell in the chat.</span></h1>
+          <b />For shops and service businesses in Ghana</span>
+        <h1>Your shop runs itself.<br /><span>You run the shop.</span></h1>
         <div className="h-row">
-          <p>Every chat becomes an order. Every order gets a Paystack link for <b>Mobile Money or card</b>. The assistant answers while you work, and hands a customer to you when it should.</p>
+          <p>Flowdesk answers the chat, writes the order, collects <b>Mobile Money or card</b> through Paystack, books the appointment, chases the invoice and sums up your day. It stops and asks you when the decision is yours.</p>
           <div className="h-cta">
             <div className="two">
               <BtnLink to="#how" kind="ghost" icon={null}>See how it works</BtnLink>
@@ -189,6 +193,32 @@ function Steps(): React.JSX.Element {
           <div><b style={{ fontWeight: 500, fontSize: 14 }}>GHS 405.00 received</b><div style={{ color: 'var(--mute)', fontSize: 12 }}>MTN Mobile Money · 09:44</div></div>
           <span style={{ marginLeft: 'auto' }}><Chip tone="done">Paid</Chip></span>
         </div></div>
+    </div>
+  );
+}
+
+const AUTOMATIONS: Array<[icon: IconName, when: string, title: string, then: string, guard: string]> = [
+  ['chat', 'A customer messages', 'Answered from your catalogue', 'Prices, sizes, stock and delivery fees come from your products and zones.', 'Asks you about a price below your floor, or a question it cannot answer'],
+  ['receipt', 'They say yes', 'The order is written', 'Items, delivery zone and total land on your board, once, even across several messages.', 'Asks the customer, at most twice, when something is missing'],
+  ['card', 'An order is confirmed', 'A Paystack link goes out', 'Mobile Money or card. The order turns paid only after Paystack confirms the amount.', 'Holds a payment that is too little, too much or late for you'],
+  ['eye', 'A MoMo screenshot arrives', 'Held for your check', 'Saved against the order and never counted as money until you confirm it.', 'Only you can confirm a screenshot'],
+  ['truck', 'An order is paid', 'Prepared, sent, delivered', 'The customer is told at each step, and you are told when stock runs low.', 'Goes quiet the moment you reply in the chat yourself'],
+  ['calendar', 'Someone books', 'Only free times are offered', 'A deposit can hold the slot, and the customer is reminded before the visit.', 'Asks you about a payment that arrives after the hold closed'],
+  ['send', 'An invoice is due', 'A polite reminder', 'On your schedule, from 1 to 30 days apart, until it is paid.', 'Stops when the invoice is paid or the customer types STOP'],
+  ['chart', 'Every morning', 'Yesterday, in a few lines', 'What sold, what is owed and what needs you. Every figure is checked before you see it.', 'Names anything owed or waiting for you to act on'],
+];
+
+function Automations(): React.JSX.Element {
+  return (
+    <div className="auto">
+      {AUTOMATIONS.map(([icon, when, title, then, guard]) => (
+        <div key={title} className="au">
+          <div className="au-t"><span className="i"><Icon name={icon} size={18} /></span><span className="mono">{when}</span></div>
+          <h3>{title}</h3>
+          <p>{then}</p>
+          <div className="au-s"><i />{guard}</div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -284,6 +314,13 @@ export default function LandingPage(): React.JSX.Element {
           <Steps />
         </div></section>
 
+        <section className="s" id="auto" style={{ paddingTop: 20 }}><div className="wrap">
+          <span className="label">What runs on its own</span>
+          <div className="split"><h2>Set it up once.<br /><span>It keeps working.</span></h2>
+            <p className="lead">Each of these runs in the background, day and night, and each one knows when to stop and hand the decision to you.</p></div>
+          <Automations />
+        </div></section>
+
         <section className="s" id="product" style={{ paddingTop: 20 }}><div className="wrap">
           <span className="label">Behind the counter</span>
           <div className="split"><h2>One desk for orders,<br /><span>chats, bookings and cash.</span></h2>
@@ -294,7 +331,7 @@ export default function LandingPage(): React.JSX.Element {
         <section className="s" id="pricing" style={{ paddingTop: 20 }}><div className="wrap">
           <span className="label">Pricing</span>
           <div className="split"><h2>Fourteen days free.<br /><span>Then one price a month.</span></h2>
-            <p className="lead">Every plan has the assistant, payment links and the full inbox. Pick by how many people help you and how busy the chat gets.</p></div>
+            <p className="lead">Every plan has every automation, payment links and the full inbox. Pick by how many people help you and how busy the chat gets.</p></div>
           <div className="price">
             <PlanCard plan={PLANS.STARTER} />
             <PlanCard plan={PLANS.BUSINESS} featured />
@@ -304,7 +341,7 @@ export default function LandingPage(): React.JSX.Element {
 
         <section><div className="wrap">
           <div className="cta"><div className="glow2" />
-            <h2>Your next order is already in the chat. <span>Let Flowdesk take it.</span></h2>
+            <h2>Hand Flowdesk the busywork. <span>Keep the decisions.</span></h2>
             <div className="row">
               <BtnLink to="/register" kind="sig">Start your {TRIAL_DAYS}-day trial</BtnLink>
               <BtnLink to="/login" kind="ghost" icon={null}>Sign in</BtnLink>
