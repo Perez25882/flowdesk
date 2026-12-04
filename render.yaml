@@ -26,7 +26,8 @@ services:
     # this product cannot have.
     plan: starter
     branch: main
-    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
+    # --prod=false: NODE_ENV=production would make pnpm skip prisma and typescript.
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
     startCommand: pnpm --filter @flowdesk/api start
     healthCheckPath: /health
     autoDeploy: false
@@ -121,5 +122,5 @@ services:
 #    runtime: node
 #    region: frankfurt
 #    plan: starter
-#    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
+#    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
 #    startCommand: pnpm --filter @flowdesk/api exec node dist/workers/index.js

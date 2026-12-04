@@ -23,7 +23,8 @@ services:
     plan: free
     # The branch being staged. Change it here when staging another branch.
     branch: ui/ember
-    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build && node apps/api/scripts/staging-preflight.mjs && pnpm db:migrate
+    # --prod=false: NODE_ENV=production would make pnpm skip prisma and typescript.
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build && node apps/api/scripts/staging-preflight.mjs && pnpm db:migrate
     startCommand: pnpm --filter @flowdesk/api start
     healthCheckPath: /health
     autoDeploy: false
