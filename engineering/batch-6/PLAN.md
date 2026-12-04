@@ -1,0 +1,177 @@
+# Batch 6 — Flowdesk for almost every business
+
+Status: planned 2026-12-04. Owner request: "make Flowdesk usable by almost everyone; don't
+break what already works."
+
+First customer we design against: a mobile beauty artist. Makeup, manicure and pedicure by
+appointment (often at the client's home), wig sales, and wig wash/revamp jobs that customers
+drop off and collect later. She has no shop; everything arrives on WhatsApp.
+
+## The idea in one paragraph
+
+Today a business picks ONE setup profile (shop *or* appointments). Real small businesses are
+mixes. We describe every business as a set of **building blocks** it can combine:
+
+| Block          | What it is                                   | Examples                                   |
+|----------------|----------------------------------------------|--------------------------------------------|
+| `SELL`         | Products, in stock or made to order          | wigs, clothes, provisions                  |
+| `APPOINTMENTS` | Time slots, at your place or the client's     | makeup, nails, barber, consultant          |
+| `DROP_OFF`     | Items left with you, ready by a date          | wig revamp, alterations, repairs, laundry  |
+| `QUOTES`       | Custom work priced per request               | cakes, decor, printing, furniture          |
+
+Navigation, dashboard sections, onboarding steps, owner alerts and what the assistant offers
+all follow from the blocks. Onboarding lets the owner *describe* the business; the AI drafts
+the blocks and a starter catalogue; the owner confirms. Nothing is AI-generated at render time:
+the AI only chooses among sections we built and test.
+
+## Safety rules for every phase (how we avoid breaking things)
+
+1. **Additive schema only.** New columns default to "no change"; new tables are new. No column
+   is dropped or retyped. Migrations are hand-written SQL in `prisma/migrations`, wrapped in
+   `BEGIN/COMMIT`, following the existing naming.
+2. **Existing businesses see exactly what they see today** until their owner opts in. Blocks
+   are *derived* from today's state (profile, `bookingsEnabled`, `serviceSettings.enabled`)
+   when not set explicitly, and the derivation is unit-tested against today's rules.
+3. **The managed workflow engine is not touched in phase 1.** `WorkflowSettings.profile`
+   drives workflow version pinning (v3 commerce, v4 service), and every write bumps
+   `revision`, which sends in-flight work to review. Blocks are a separate column, so
+   choosing blocks never writes `WorkflowSettings`.
+4. **Every phase ships alone**, with its own tests, behind its own owner-facing switch, and is
+   verified in the browser before commit. Full api + web test suites and typecheck must pass.
+5. **References stay `FD-` compatible** where customers type them, because four regexes
+   (`rule-engine.ts:201`, `grounding.ts:93`, `workflow.support.ts:10`,
+   `commerce.workflow.ts:40`) look for `FD-`.
+6. **No new paid services.** Email uses the Resend account already wired; phone alerts use
+   free Web Push; calendars use a subscription feed (no Google/Apple API keys, no OAuth).
+
+## Phase 1 — Building blocks (foundation)
+
+**Goal:** one business can be a shop *and* take bookings *and* (later) drop-offs.
+
+Data
+- `businesses.offerings TEXT[] NOT NULL DEFAULT '{}'` with a CHECK that every element is one
+  of `SELL, APPOINTMENTS, DROP_OFF, QUOTES`. Empty = "not chosen yet, derive".
+
+Shared logic (`packages/shared/src/offerings.ts`, pure, unit-tested)
+- `OFFERINGS`, `type Offering`.
+- `resolveOfferings({ offerings, profile, bookingsEnabled, serviceEnabled })`:
+  - explicit non-empty set → it, in canonical order;
+  - else derive: service profile → `APPOINTMENTS`; anything else → `SELL`;
+    plus `APPOINTMENTS` when `bookingsEnabled || serviceEnabled`.
+  - Derivation reproduces today's `workspaceFeatures()` exactly (tested case by case).
+
+API
+- `GET /businesses/me` adds the stored `offerings` (empty = not chosen); the web resolves them
+  with the shared `resolveOfferings`, so there is one derivation, not two.
+- `PUT /onboarding/offerings` (owner only, zod: non-empty unique subset) stores the set and
+  keeps `bookingsEnabled` in step (`APPOINTMENTS` in set ⇔ true). It does **not** write
+  `WorkflowSettings`. Once blocks are chosen, saving a service profile no longer forces
+  `bookingsEnabled` on, and the Settings bookings switch adds or removes `APPOINTMENTS`.
+- `GET /onboarding` steps follow blocks: catalogue step counts products (SELL) and/or
+  services (APPOINTMENTS); hours step required when APPOINTMENTS. Profile-based behaviour is
+  kept as the fallback when blocks are not explicit.
+- Assistant context: moved to phase 2, where it carries the job types and prices; on its own
+  the line would repeat what the product and service lists already say.
+
+Web
+- `workspaceFeatures()` reads resolved blocks: Products when SELL, Bookings when
+  APPOINTMENTS. A mixed business sees both. Unit tests for every old case.
+- Setup: "What do you offer? Pick all that apply" — four large tappable cards with everyday
+  examples, before the old profile cards. The old profile choice stays where it is (it still
+  picks the automation engine) and is pre-filled from the blocks.
+- Settings → Business: the same picker, so an owner can add a block later.
+
+Tests
+- shared: derivation table; validation.
+- api: offerings PUT (owner 200, staff 403, invalid 400, bookingsEnabled sync), onboarding
+  steps for mixed business, `/businesses/me` shape.
+- web: `workspaceFeatures` old-vs-new cases.
+
+## Phase 2 — Drop-off jobs and price options
+
+**Goal:** the wig revamp flow end to end.
+
+Data (new tables, all `businessId`-scoped with composite FKs like existing ones)
+- `job_types` — name, description, `options` JSON `[{label, priceMinor}]`, `turnarounds`
+  JSON `[{label, days, feeMinor}]`, `depositPercent?`, `active`.
+- `jobs` — `reference` (`FD-J0001`, per-business counter row, unique), `customerId`,
+  `jobTypeId?`, `description`, `optionLabel`, `turnaroundLabel`, `priceMinor`,
+  `promisedAt`, `status` (`RECEIVED, IN_PROGRESS, READY, COLLECTED, CANCELLED`),
+  `notes`, photos (reuse media storage), timestamps per status.
+- `job_events` — append-only history (who, what, when).
+- `job_counters` — `(businessId, next)` for short references without Redis.
+
+API: `/jobs` CRUD + `PATCH /jobs/:id/status` (role-checked like orders), `/job-types` CRUD.
+Customer notice on READY via the existing customer-notification gates (consent, 24h window,
+template outside it: new template key `job_ready`, free-form text and template kept
+identical — `wk-customer-templates.test.ts`).
+
+Assistant
+- Context gets the business's job types with options, turnarounds and prices, so "I want my
+  wig revamped" is answered with *her* price list.
+- Context gets the customer's open jobs, so "is my wig ready?" is answered by phone number,
+  no code needed. Reference regexes accept `FD-J…` already (`FD-[A-Z0-9]{3,}`); the
+  rule-engine `FD-\d{3,}` gets a job branch.
+- The assistant may *draft* a job from a chat (owner confirms), never mark it ready.
+
+Web: Jobs page (board by status + due date, overdue in red), job drawer, "New job" form,
+job types editor with options and turnarounds, dashboard section "Due today / overdue".
+
+Home service (small, same phase): `ServiceBusinessSettings` already carries `location` and
+`deliveryArea`; add an optional travel fee per delivery zone using the existing
+`findDeliveryZone` helper, shown in the booking and invoice.
+
+## Phase 3 — Owner alerts on the phone and by email
+
+**Goal:** owners hear about what needs them without opening Flowdesk.
+
+- `notifications` table (per business, per recipient user/staff, kind, title, body, link,
+  `readAt`) → a real notification centre behind the bell.
+- One `notifyOwner(event)` fan-out: in-app row → Web Push (if subscribed) → email (if opted
+  in) → existing WhatsApp owner alert (unchanged, still opt-in because Meta charges).
+- Kinds: new order, new booking, booking in 1 hour, chat needs you, payment received, job
+  due tomorrow / overdue, low stock, daily summary.
+- Web Push: service worker + VAPID keys (env, `features.push`), "Turn on phone alerts"
+  button. Works on Android Chrome and on iPhone once Flowdesk is added to the home screen.
+  Manifest link added to `index.html`.
+- Email: Resend (already wired). Immediate for urgent kinds, a morning digest for the rest.
+- Preferences per person and per kind (replaces the three business-level booleans, which
+  stay as the defaults).
+- Uses the existing row-and-recovery pattern (`dueAt`/`checkedAt`, like
+  `ServiceVisitNotice`) so alerts survive restarts.
+
+## Phase 4 — Bookings in the phone's own calendar
+
+**Smart choice:** instead of asking for Google/Apple calendar access (OAuth, app review,
+tokens to protect), each owner/staff gets a **private calendar subscription link**
+(`webcal://…/calendar/<token>.ics`). One tap adds it to Google Calendar or iPhone
+Calendar; bookings and job due dates appear with the phone's own reminders (VALARM), and
+stay up to date. Token is hashed at rest (`hashToken` pattern), revocable, rate-limited.
+Optional later: Google Calendar two-way sync if owners ask.
+
+## Phase 5 — Describe your business, AI sets it up
+
+- Setup step 1: "Tell us what you do" — text (voice note later via the same transcription
+  path as customer voice notes, if enabled).
+- `requestAssistantText({ schema })` (already exists) returns a draft: blocks, business type,
+  services (name, duration), products categories, job types (options, turnarounds), and
+  questions it could not answer. Prices left blank unless the owner said them.
+- The owner sees "Here's your Flowdesk" as a checklist, edits, confirms. Only confirmed items
+  are saved, through the same endpoints as manual setup. If the AI fails, the block cards
+  still work.
+
+## Phase 6 — Polish that makes it feel effortless
+
+- Dashboard "Today" for mixed businesses: appointments, jobs due, orders to deliver, money in.
+- Empty states that teach (e.g. "Add your first wig service").
+- Landing page: show the beauty artist, a tailor and a repairer as examples.
+
+## Order and checkpoints
+
+1. Phase 1 → push → owner checks on staging.
+2. Phase 2 → the beauty artist can start using Flowdesk.
+3. Phase 3 and 4 → alerts and calendar.
+4. Phase 5 and 6.
+
+Each phase: tests first for the risky logic, full suites green, browser check, commit,
+push to `ui/ember`. Nothing is deployed to production; staging deploys are manual.

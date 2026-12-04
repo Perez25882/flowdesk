@@ -108,6 +108,10 @@ model Business {
   /// Off by default. A shop selling bags has no use for a diary, and showing
   /// one to them is a nav item they will never open.
   bookingsEnabled    Boolean            @default(false)
+  /// The building blocks this business combines: SELL, APPOINTMENTS, DROP_OFF,
+  /// QUOTES (checked in SQL). Empty until the owner chooses; until then the app
+  /// derives them from the setup profile (packages/shared/src/offerings.ts).
+  offerings          String[]           @default([])
   insightsEnabled    Boolean            @default(true)
   /// Where the summary is sent. Null means the dashboard only.
   insightsToWhatsApp Boolean            @default(false)

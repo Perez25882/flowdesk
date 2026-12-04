@@ -48,7 +48,7 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     const customer = await prisma.customer.create({ data: { businessId, waNumber: '233209010001', name: 'Fixture customer', lastInboundAt: new Date() } });
     const staff = (role: StaffRole, suffix: number) => prisma.staff.create({ data: { businessId, role, name: `Fixture ${role}`,
       phone: `23320901100${suffix}`, inviteAcceptedAt: new Date() } });
-    const api = (method: 'GET' | 'POST' | 'PUT', path: string, payload?: Record<string, unknown>, actor?: { id: string; role: StaffRole }) =>
+    const api = (method: 'GET' | 'POST' | 'PUT' | 'PATCH', path: string, payload?: Record<string, unknown>, actor?: { id: string; role: StaffRole }) =>
       app.inject({ method, url: '/api/v1' + path, ...(payload ? { payload } : {}), headers: { authorization: 'Bearer ' +
         sign({ businessId, plan: 'BUSINESS', ...(actor ? { staffId: actor.id, role: actor.role } : {}) }, '15m') } });
     return { businessId, customer, staff, api };
@@ -70,6 +70,25 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     expect((await f.api('PUT', '/onboarding/profile', { ...request, profile: 'ONLINE_RETAIL' })).statusCode).toBe(409);
     expect(data(await f.api('GET', '/onboarding')).steps).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'hours', blocking: true, done: false })]));
     expect(await prisma.workflowSettings.findUnique({ where: { businessId: f.businessId } })).toMatchObject({ enabled: false, supportMode: 'OWNER_REVIEW' });
+  });
+
+  it('stores building blocks for a mixed business and keeps the bookings switch in step', async () => {
+    const f = await tenant();
+    const manager = await f.staff('MANAGER', 1);
+    const stored = () => prisma.business.findUnique({ where: { id: f.businessId }, select: { offerings: true, bookingsEnabled: true } });
+    const mixed = { offerings: ['DROP_OFF', 'SELL', 'APPOINTMENTS'] };
+    expect((await f.api('PUT', '/onboarding/offerings', mixed, manager)).statusCode).toBe(403);
+    expect((await f.api('PUT', '/onboarding/offerings', { offerings: [] })).statusCode).toBe(400);
+    expect((await f.api('PUT', '/onboarding/offerings', { offerings: ['SELL', 'NOPE'] })).statusCode).toBe(400);
+    const state = data(await f.api('PUT', '/onboarding/offerings', mixed));
+    expect(state.steps.find((s: { id: string }) => s.id === 'catalogue')).toMatchObject({ title: 'Add products and services', done: false, href: '/products' });
+    expect(state.steps.map((s: { id: string }) => s.id)).toEqual(expect.arrayContaining(['hours', 'facts']));
+    expect(await stored()).toEqual({ offerings: ['SELL', 'APPOINTMENTS', 'DROP_OFF'], bookingsEnabled: true });
+
+    data(await f.api('PUT', '/onboarding/offerings', { offerings: ['SELL'] }));
+    data(await f.api('PUT', '/onboarding/profile', { profile: 'APPOINTMENT', revision: 0 }));
+    expect(await stored()).toEqual({ offerings: ['SELL'], bookingsEnabled: false });
+    expect(data(await f.api('PATCH', '/businesses/me', { bookingsEnabled: true }))).toMatchObject({ bookingsEnabled: true, offerings: ['SELL', 'APPOINTMENTS'] });
   });
 
   it('scopes operational counts and context to the tenant, role and delivery assignment', async () => {

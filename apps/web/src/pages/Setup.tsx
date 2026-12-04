@@ -6,6 +6,8 @@ import { useOnboarding, providerLabels, type OnboardingState, type SetupProfile 
 import { Btn, Chip, EmLogo, Icon, type IconName } from '@/components/ember/kit';
 import { startSetupTour } from '@/components/shared/SetupGuide';
 import { nextStepAfter } from '@/lib/setup-steps';
+import { useBusiness } from '@/hooks/useBusiness';
+import { OFFERINGS, OFFERING_LABELS, profileForOfferings, resolveOfferings, type Offering } from '@flowdesk/shared';
 import '@/styles/ember/setup.css';
 
 const PROFILES: { value: SetupProfile; icon: IconName; label: string; description: string; gets: string }[] = [
@@ -14,6 +16,8 @@ const PROFILES: { value: SetupProfile; icon: IconName; label: string; descriptio
   { value: 'APPOINTMENT', icon: 'calendar', label: 'Appointments and repairs', description: 'Schedule visits, assign staff and take deposits.', gets: 'Bookings, staff, deposits' },
   { value: 'PROFESSIONAL_SERVICES', icon: 'users', label: 'Consultations and professional services', description: 'Qualify inquiries and reserve appointments.', gets: 'Enquiries, bookings' },
 ];
+
+const OFFERING_ICONS: Record<Offering, IconName> = { SELL: 'box', APPOINTMENTS: 'calendar', DROP_OFF: 'receipt', QUOTES: 'sliders' };
 
 /** Where Continue goes: the first step still to do. The setup guide then follows the owner there. */
 function nextHref(state: OnboardingState): string {
@@ -28,6 +32,7 @@ function nextHref(state: OnboardingState): string {
  */
 export default function SetupPage(): React.JSX.Element {
   const setup = useOnboarding();
+  const business = useBusiness();
   const state = setup.data;
   // This page is the profile step; the bar shows how much of the whole setup is done.
   const current = state ? state.steps.findIndex((step) => step.id === 'profile') + 1 || 1 : 0;
@@ -75,21 +80,35 @@ export default function SetupPage(): React.JSX.Element {
               })}
             </ol>
           </nav>
-          <ProfileForm key={state.profileRevision} state={state} />
+          {(business.data || business.isError) && <ProfileForm key={state.profileRevision} state={state} stored={business.data?.offerings ?? []}
+            current={resolveOfferings({ offerings: business.data?.offerings, profile: state.profile, bookingsEnabled: business.data?.bookingsEnabled, serviceEnabled: business.data?.serviceSettings?.enabled })} />}
         </div>
       )}
     </div>
   );
 }
 
-function ProfileForm({ state }: { state: OnboardingState }): React.JSX.Element {
+function ProfileForm({ state, stored, current }: { state: OnboardingState; stored: string[]; current: Offering[] }): React.JSX.Element {
+  // A business that already chose a profile starts from what it has; a new one starts blank.
+  const [blocks, setBlocks] = useState<Offering[]>(state.profile || stored.length > 0 ? current : []);
   const [profile, select] = useState<SetupProfile | null>(state.profile);
   const client = useQueryClient();
   const navigate = useNavigate();
+  const blocksChanged = blocks.join() !== stored.join();
+  const toggle = (block: Offering) => {
+    const next = OFFERINGS.filter((o) => (o === block ? !blocks.includes(o) : blocks.includes(o)));
+    setBlocks(next);
+    if (next.length > 0) select(profileForOfferings(next));
+  };
   const save = useMutation({
-    mutationFn: (chosen: SetupProfile) => apiFetch<OnboardingState>('/onboarding/profile', {
-      method: 'PUT', body: { profile: chosen, revision: state.profileRevision },
-    }),
+    mutationFn: async (chosen: SetupProfile) => {
+      let next = state;
+      if (blocksChanged) next = await apiFetch<OnboardingState>('/onboarding/offerings', { method: 'PUT', body: { offerings: blocks } });
+      if (chosen !== state.profile) next = await apiFetch<OnboardingState>('/onboarding/profile', {
+        method: 'PUT', body: { profile: chosen, revision: state.profileRevision },
+      });
+      return next;
+    },
     onSuccess: (next) => {
       client.setQueryData(['onboarding'], next);
       void client.invalidateQueries({ queryKey: ['business'] });
@@ -101,13 +120,32 @@ function ProfileForm({ state }: { state: OnboardingState }): React.JSX.Element {
   return (
     <form onSubmit={(event) => {
       event.preventDefault();
-      if (!profile || save.isPending) return;
+      if (!profile || blocks.length === 0 || save.isPending) return;
       // Nothing changed: carry on without writing a new revision.
-      if (profile === state.profile) navigate(nextHref(state));
+      if (profile === state.profile && !blocksChanged) navigate(nextHref(state));
       else save.mutate(profile);
     }}>
-      <h1>How does your<br />business work?</h1>
-      <p className="lede">Pick the closest. It decides which workspaces you see and what the assistant asks your customers. You can add more later.</p>
+      <h1>What does your<br />business do?</h1>
+      <p className="lede">Pick everything you offer. A makeup artist who also sells wigs picks both. It decides which workspaces you see, and you can add more later.</p>
+      <fieldset>
+        <legend className="sr-only">What do you offer? Pick all that apply</legend>
+        <div className="opts">
+          {OFFERINGS.map((block) => {
+            const on = blocks.includes(block);
+            return (
+              <label key={block} className={`op${on ? ' on' : ''}`}>
+                <input type="checkbox" name="offerings" value={block} checked={on} onChange={() => toggle(block)} />
+                <span className="tick" aria-hidden="true">{on && <Icon name="check" size={14} sw={2.2} />}</span>
+                <span className="ico"><Icon name={OFFERING_ICONS[block]} size={22} /></span>
+                <b className="h4">{OFFERING_LABELS[block].label}</b>
+                <span className="desc">{OFFERING_LABELS[block].examples}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <h2 className="sub">How should new chats be handled?</h2>
+      <p className="lede">We picked the closest from your answers above. It sets what the assistant asks a new customer first.</p>
       <fieldset>
         <legend className="sr-only">How does your business work?</legend>
         <div className="opts">
@@ -125,7 +163,7 @@ function ProfileForm({ state }: { state: OnboardingState }): React.JSX.Element {
       </fieldset>
       <div className="acts">
         <small>You can change this in Settings.</small>
-        <Btn type="submit" kind="ink" icon="right" disabled={!profile || save.isPending}>{save.isPending ? 'Saving…' : 'Continue'}</Btn>
+        <Btn type="submit" kind="ink" icon="right" disabled={!profile || blocks.length === 0 || save.isPending}>{save.isPending ? 'Saving…' : 'Continue'}</Btn>
       </div>
       {save.isError && <p role="alert" className="st bad">{save.error.message}</p>}
     </form>

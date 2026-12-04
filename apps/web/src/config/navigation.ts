@@ -27,8 +27,15 @@ export interface NavFeatures {
   service?: boolean;
 }
 
-export function workspaceFeatures(business?: { bookingsEnabled?: boolean; workflowSettings?: { profile: string } | null;
+export function workspaceFeatures(business?: { bookingsEnabled?: boolean; offerings?: string[]; workflowSettings?: { profile: string } | null;
   serviceSettings?: { enabled: boolean } | null }): NavFeatures {
+  // Blocks the owner chose decide the workspace; a business that has not chosen keeps what it had.
+  const blocks = business?.offerings ?? [];
+  if (blocks.length > 0) {
+    const books = blocks.includes('APPOINTMENTS');
+    const sells = !books || blocks.includes('SELL') || blocks.includes('QUOTES');
+    return { bookings: Boolean(books || business?.serviceSettings?.enabled), catalogue: sells, service: books && !sells };
+  }
   const profile = business?.workflowSettings?.profile;
   const service = profile === 'APPOINTMENT' || profile === 'PROFESSIONAL_SERVICES';
   return { bookings: Boolean(business?.bookingsEnabled || business?.serviceSettings?.enabled || service), catalogue: !service, service };

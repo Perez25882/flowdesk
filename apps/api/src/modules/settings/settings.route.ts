@@ -15,7 +15,8 @@ import {
 import { z } from 'zod';
 import { UpdateBusinessSchema } from './settings.schema.js';
 import { getLogo, readLogoFile, setLogo } from '../../services/notifications/receipts.js';
-import { getOnboardingState, saveSetupProfile } from './onboarding.service.js';
+import { getOnboardingState, saveOfferings, saveSetupProfile } from './onboarding.service.js';
+import { OFFERINGS, parseOfferings, withAppointments } from '@flowdesk/shared';
 import { profiles } from '../workflows/workflow.contract.js';
 import { MAX_IMAGE_BYTES } from '../../services/media/image-file.js';
 
@@ -63,6 +64,7 @@ const BUSINESS_SELECT = {
   insightsEnabled: true,
   bargainingEnabled: true,
   bookingsEnabled: true,
+  offerings: true,
   insightsToWhatsApp: true,
   replyTemplates: true,
   businessType: true,
@@ -184,6 +186,12 @@ export default async function settingsRoutes(app: FastifyInstance): Promise<void
         data.profileUpdatedAt = new Date();
       }
 
+      // The bookings switch and the chosen blocks must agree.
+      if (body.bookingsEnabled !== undefined) {
+        const stored = await prisma.business.findUnique({ where: { id: request.business!.id }, select: { offerings: true } });
+        data.offerings = withAppointments(stored?.offerings ?? [], body.bookingsEnabled);
+      }
+
       const business = await prisma.business.update({
         where: { id: request.business!.id },
         data,
@@ -269,6 +277,13 @@ export default async function settingsRoutes(app: FastifyInstance): Promise<void
   app.put('/onboarding/profile', { preHandler: requireOwner }, async (request, reply) => {
     const { profile, revision } = z.object({ profile: z.enum(profiles), revision: z.number().int().min(0) }).strict().parse(request.body);
     await saveSetupProfile(request.business!.id, profile, revision);
+    return success(reply, await getOnboardingState(request.business!.id));
+  });
+
+  /** The building blocks the business combines: what it sells, books, holds and quotes. */
+  app.put('/onboarding/offerings', { preHandler: requireOwner }, async (request, reply) => {
+    const { offerings } = z.object({ offerings: z.array(z.enum(OFFERINGS)).min(1).max(OFFERINGS.length) }).strict().parse(request.body);
+    await saveOfferings(request.business!.id, parseOfferings(offerings)!);
     return success(reply, await getOnboardingState(request.business!.id));
   });
 

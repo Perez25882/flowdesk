@@ -23,6 +23,8 @@ export interface Business {
   bargainingEnabled?: boolean;
   /** Whether this business takes appointments. Drives the Bookings nav item. */
   bookingsEnabled?: boolean;
+  /** Building blocks the owner chose (SELL, APPOINTMENTS, DROP_OFF, QUOTES). Empty until chosen. */
+  offerings?: string[];
   workflowSettings?: { profile: string } | null;
   serviceSettings?: { enabled: boolean } | null;
   replyTemplates: ReplyTemplatesConfig | null;

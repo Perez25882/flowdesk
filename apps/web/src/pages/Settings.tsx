@@ -14,6 +14,7 @@ import BusinessProfileForm from '@/components/settings/BusinessProfileForm';
 import BrandingSettings from '@/components/settings/BrandingSettings';
 import BargainingSettings from '@/components/settings/BargainingSettings';
 import BookingSettings from '@/components/settings/BookingSettings';
+import OfferingsSettings from '@/components/settings/OfferingsSettings';
 import PayoutSettings from '@/components/settings/PayoutSettings';
 import PlanBilling from '@/components/settings/PlanBilling';
 import { useBadges } from '@/hooks/useBadges';
@@ -305,6 +306,7 @@ export default function SettingsPage(): React.JSX.Element {
                   Review your messaging configuration above, or continue setting up your workspace.
                 </p>
               )}
+              {owner && <OfferingsSettings />}
               <Panel>
                 <PanelHead title="Business details" />
                 <div className="grid gap-4 p-4 sm:grid-cols-2">

@@ -91,3 +91,13 @@ export {
   type PaymentDirection,
   type AttestablePayment,
 } from './payment-integrity.js';
+
+export {
+  OFFERINGS,
+  OFFERING_LABELS,
+  resolveOfferings,
+  parseOfferings,
+  profileForOfferings,
+  withAppointments,
+  type Offering,
+} from './offerings.js';
