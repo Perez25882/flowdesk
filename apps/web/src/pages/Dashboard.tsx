@@ -13,6 +13,8 @@ import { customerLabel } from '@/lib/utils';
 import { itemsLine, paymentChip } from '@/lib/order-display';
 import { Avatar, Bars, BtnLink, Chip, Icon, LineChart, OrderChip } from '@/components/ember/kit';
 import SetupChecklist from '@/components/shared/SetupChecklist';
+import PhoneHome from '@/components/dashboard/PhoneHome';
+import { useIsDesktop } from '@/hooks/useMediaQuery';
 import '@/styles/ember/dashboard.css';
 
 const WorkCenter = lazy(() => import('@/components/shared/WorkCenter'));
@@ -257,6 +259,7 @@ export default function DashboardPage(): React.JSX.Element {
   const inbox = !messages || mayOpenNavigation(messages, getUserRole());
   const needs = useConversations('needs_you', '', 'all', inbox);
   const waiting = (needs.data?.pages[0]?.conversations.length ?? 0) > 0;
+  const desktop = useIsDesktop();
   useRealtimeOrders();
   useSearchShortcut(searchRef);
 
@@ -267,6 +270,22 @@ export default function DashboardPage(): React.JSX.Element {
   }
 
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
+
+  if (!desktop && view === 'overview') {
+    const first = needs.data?.pages[0];
+    return (
+      <PhoneHome needs={inbox ? { count: first?.conversations.length ?? 0, more: Boolean(first?.nextCursor) } : null}>
+        {owner && <SetupChecklist />}
+        {owner && (
+          <nav className="views" aria-label="Overview workspace">
+            {ownerViews.map((v) => (
+              <Link key={v} to={v === 'overview' ? '/dashboard' : `/dashboard?view=${v}`} aria-current={view === v ? 'page' : undefined}>{VIEW_LABELS[v]}</Link>
+            ))}
+          </nav>
+        )}
+      </PhoneHome>
+    );
+  }
 
   return (
     <div className="em-dash">
