@@ -6,6 +6,7 @@ import { downloadReportCsv, useReport, type ReportSummary, type ReportWindow } f
 import { SkeletonRows } from '@/components/ui/Skeleton';
 import { Bars, Btn, Chip, Icon, LineChart, type IconName } from '@/components/ember/kit';
 import { formatCurrency } from '@/lib/utils';
+import { StateCard } from '@/components/ember/State';
 import '@/styles/ember/reports.css';
 
 const WINDOWS: ReportWindow[] = [30, 60, 90];
@@ -71,7 +72,12 @@ export default function ReportsPage(): React.JSX.Element {
         </div>
       </div>
       {exportError && <p className="err" role="alert">Could not export the report. Try again.</p>}
-      {isError && <p className="err" role="alert">The report could not load. <button type="button" onClick={() => void refetch()}>Try again</button></p>}
+      {isError && (
+        <StateCard error art="chart" code="REPORTS" title="The report could not load"
+          actions={<Btn kind="sig" sm icon="right" onClick={() => void refetch()}>Try again</Btn>}>
+          Your data is safe. This usually clears up in a minute.
+        </StateCard>
+      )}
       {isLoading && <div className="card"><SkeletonRows count={4} /></div>}
       {report && <Report report={report} visits={work.data?.visits ?? null} />}
     </div>

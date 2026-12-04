@@ -47,7 +47,26 @@
 @media (max-width: 767px) {
   .em-orders {
     & .hide-sm { display: none; }
-    & .who small { max-width: 150px; }
+    /* On a phone each order is a card, as the approved mobile mock: number and
+       status, then who and how much, then whether it is paid. */
+    & .tbl { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+    & .tbl .core { padding: 0; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+    & .tbl table, & .tbl tbody { display: block; }
+    & .tbl thead { display: none; }
+    & .tbl tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'id st' 'who tot' 'pay pay';
+      align-items: center; gap: 10px 8px; padding: 14px; margin-bottom: 10px; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(12, 12, 13, 0.05); }
+    & .tbl tbody tr td { display: block; padding: 0; border: 0; background: none; }
+    & .tbl tbody tr:hover td { background: none; }
+    & .tbl tbody tr.sel { box-shadow: inset 0 0 0 2px var(--sig); }
+    & .tbl td:nth-child(1) { grid-area: id; }
+    & .tbl td:nth-child(2) { grid-area: who; min-width: 0; }
+    & .tbl td:nth-child(3), & .tbl td:nth-child(7) { display: none; }
+    & .tbl td.hide-sm:nth-child(4) { grid-area: pay; display: block; }
+    & .tbl td:nth-child(5) { grid-area: st; justify-self: end; }
+    & .tbl td:nth-child(6) { grid-area: tot; }
+    & .tbl td:nth-child(6) b { font-weight: 600; }
+    & .tbl .who small { max-width: none; white-space: nowrap; }
+    & .tbl .msg { background: #fff; border-radius: 20px; }
   }
 }
 

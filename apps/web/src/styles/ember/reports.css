@@ -36,8 +36,8 @@
   & .sold:first-child .bar i { background: var(--sig); }
   & .r { text-align: right; }
   & .msg { padding: 18px 0 4px; color: var(--mute); font-size: 14px; }
-  & .err { margin-bottom: 16px; color: var(--mute); font-size: 14px; }
-  & .err button { text-decoration: underline; color: var(--ink); }
+  & p.err { margin-bottom: 16px; color: var(--mute); font-size: 14px; }
+  & p.err button { text-decoration: underline; color: var(--ink); }
 }
 
 @media (max-width: 1279px) {

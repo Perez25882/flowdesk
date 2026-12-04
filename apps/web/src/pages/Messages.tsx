@@ -18,7 +18,8 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import CommercePanel from '@/components/shared/CommercePanel';
 import { isOwner } from '@/hooks/useAuth';
 import { ApiError } from '@/lib/api';
-import { Icon } from '@/components/ember/kit';
+import { Btn, Icon } from '@/components/ember/kit';
+import { StateCard } from '@/components/ember/State';
 import '@/styles/ember/messages.css';
 
 /**
@@ -104,7 +105,7 @@ function Conversations(): React.JSX.Element {
 
         <div className="list">
           <ListBody filter={filter} assignment={assignment} query={query} isLoading={list.isLoading} error={list.error}
-            onRetry={() => void list.refetch()} rows={rows} selectedId={selectedId} onSelect={select} />
+            onRetry={() => void list.refetch()} rows={rows} selectedId={selectedId} onSelect={select} onShowAll={() => setFilter('all')} />
           {list.hasNextPage && (
             <button type="button" className="more" onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage}>
               {list.isFetchingNextPage ? 'Loading…' : 'Show older conversations'}
@@ -124,7 +125,7 @@ function Conversations(): React.JSX.Element {
   );
 }
 
-function ListBody({ filter, assignment, query, isLoading, error, onRetry, rows, selectedId, onSelect }: {
+function ListBody({ filter, assignment, query, isLoading, error, onRetry, rows, selectedId, onSelect, onShowAll }: {
   filter: InboxFilter;
   assignment: AssignmentFilter;
   query: string;
@@ -134,6 +135,7 @@ function ListBody({ filter, assignment, query, isLoading, error, onRetry, rows, 
   rows: ConversationRow[];
   selectedId: string | null;
   onSelect: (customerId: string) => void;
+  onShowAll: () => void;
 }): React.JSX.Element {
   if (isLoading) return <SkeletonRows count={6} className="p-4" />;
   if (error) return <p className="msg" role="alert">Conversations didn&apos;t load.<button type="button" onClick={onRetry}>Try again</button></p>;
@@ -141,7 +143,9 @@ function ListBody({ filter, assignment, query, isLoading, error, onRetry, rows, 
   if (query.trim()) return <p className="msg">No one matches &ldquo;{query}&rdquo;.</p>;
   if (assignment !== 'all' || filter === 'unread') return <p className="msg">No conversations match these filters.</p>;
   return filter === 'needs_you'
-    ? <p className="msg"><b>Nothing is waiting on you</b>Your assistant is handling every conversation right now.</p>
+    ? <StateCard art="chat" title="Nothing needs you" actions={<Btn kind="line" sm icon="right" onClick={onShowAll}>See all messages</Btn>}>
+        The assistant is handling every chat. Anything it can&apos;t answer will show up here first.
+      </StateCard>
     : <p className="msg"><b>No conversations yet</b>They show up here as soon as a customer messages your WhatsApp number.</p>;
 }
 

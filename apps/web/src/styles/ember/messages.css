@@ -115,6 +115,8 @@
   .em-msgs .ib { border-right: 0; }
   .em-msgs .back { display: flex; }
   .em-msgs .th-h { padding: 12px 14px; }
+  .em-msgs .th-h { gap: 10px; }
+  .em-msgs .th-h small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .em-msgs .th-h .acts .btn span:first-child { display: none; }
   .em-msgs :is(.feed, .ctl) { padding-left: 14px; padding-right: 14px; }
   .em-msgs :is(.hand, .comp, .draft, .note-line) { margin-left: 14px; margin-right: 14px; }

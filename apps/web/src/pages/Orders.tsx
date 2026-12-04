@@ -16,9 +16,11 @@ import {
 } from '@/hooks/useOrders';
 import { useStaff } from '@/hooks/useStaff';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { can } from '@/hooks/useAuth';
+import { can, isOwner } from '@/hooks/useAuth';
+import { useBusiness } from '@/hooks/useBusiness';
 import CommercePanel from '@/components/shared/CommercePanel';
-import { Btn, Icon, orderStatusLabel } from '@/components/ember/kit';
+import { Btn, BtnLink, Icon, orderStatusLabel } from '@/components/ember/kit';
+import { StateCard } from '@/components/ember/State';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 import '@/styles/ember/orders.css';
 
@@ -57,6 +59,7 @@ function OrderList(): React.JSX.Element {
   const [params, setParams] = useSearchParams();
   const selectedOrderId = params.get('order');
   const mayCreate = can('orders.create');
+  const { data: business } = useBusiness();
   const mayFilterStaff = can('staff.read');
   const [staffId, setStaffId] = useState('');
   const [search, setSearch] = useState(() => params.get('search') ?? '');
@@ -156,7 +159,14 @@ function OrderList(): React.JSX.Element {
             ) : list.error ? (
               <p className="msg" role="alert">Orders didn&apos;t load.<button type="button" onClick={() => void list.refetch()}>Try again</button></p>
             ) : orders.length === 0 ? (
-              <p className="msg">{query.trim() ? <>No orders match &ldquo;{query}&rdquo;.</> : EMPTY_COPY[status]}</p>
+              !query.trim() && status === 'ALL' ? (
+                <StateCard art="rows" title="No orders yet" actions={(mayCreate || (isOwner() && business && !business.waWebhookVerified)) && <>
+                  {mayCreate && <Btn kind="ink" sm icon="plus" onClick={() => update({ new: crypto.randomUUID() })}>New order</Btn>}
+                  {isOwner() && business && !business.waWebhookVerified && <BtnLink to="/settings" kind="line" sm icon={null}>Connect WhatsApp</BtnLink>}
+                </>}>
+                  When a customer says yes in the chat, the order lands here.{mayCreate && ' You can also add one by hand.'}
+                </StateCard>
+              ) : <p className="msg">{query.trim() ? <>No orders match &ldquo;{query}&rdquo;.</> : EMPTY_COPY[status]}</p>
             ) : (
               <OrderTable orders={orders} selectedId={selectedOrderId} onSelect={(order) => update({ order: order.id })} />
             )}

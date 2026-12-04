@@ -1,0 +1,59 @@
+/* Empty and error states, ported from the approved mock (batchd.mjs states). */
+.em-state {
+  max-width: 420px; margin: 24px auto; padding: 8px; border-radius: 32px; text-align: left;
+  background: rgba(12, 12, 13, 0.035); box-shadow: inset 0 0 0 1px rgba(12, 12, 13, 0.05);
+  & .art { height: 220px; border-radius: 25px; background: #fff; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  & h3, & .txt, & .acts { padding-left: 26px; padding-right: 26px; }
+  & h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.04em; margin-top: 24px; color: var(--ink); }
+  & .txt { color: var(--mute); font-size: 14.5px; margin-top: 8px; }
+  & .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 22px; }
+  & .gh { width: min(290px, 80%); display: flex; flex-direction: column; gap: 10px; }
+  & .gr { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--paper); }
+  & .gr i { display: block; height: 8px; border-radius: 9px; background: rgba(12, 12, 13, 0.1); margin: 4px 0; }
+  & .gr .c { width: 34px; height: 34px; border-radius: 99px; margin: 0; flex: none; }
+  & .gr .p { width: 46px; height: 20px; border-radius: 99px; margin-left: auto; background: rgba(255, 90, 31, 0.18); flex: none; }
+  & .ring { width: 120px; height: 120px; border-radius: 99px; display: flex; align-items: center; justify-content: center; background: var(--sigtint); color: var(--sig);
+    box-shadow: 0 0 0 18px rgba(255, 90, 31, 0.06), 0 0 0 40px rgba(255, 90, 31, 0.03); }
+  &.is-err .art { background: var(--ink); }
+  &.is-err .ring { background: rgba(255, 255, 255, 0.06); color: #fff; box-shadow: 0 0 0 18px rgba(255, 255, 255, 0.03); }
+  & .code { position: absolute; left: 20px; bottom: 18px; font-size: 11px; color: rgba(255, 255, 255, 0.4); }
+}
+
+@media (max-width: 767px) {
+  .em-state { margin: 12px auto; }
+  .em-state .art { height: 180px; }
+}
+
+/* 404, ported from the approved mock (batchd.mjs notfound). */
+.em-404 {
+  position: relative; min-height: 100dvh; overflow: hidden; background: var(--ink); color: #fff; display: flex; flex-direction: column;
+  & .gridbg { position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 62px 62px; }
+  & .glow { position: absolute; left: 50%; bottom: -520px; width: 1600px; height: 900px; margin-left: -800px; pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(255, 90, 31, 0.8) 0%, rgba(255, 90, 31, 0.3) 38%, rgba(255, 90, 31, 0) 70%); }
+  & .bar { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 36px 56px; }
+  & .bar a { color: #fff; border-radius: 8px; }
+  & .bar .mono { font-size: 12px; color: rgba(255, 255, 255, 0.45); }
+  & .c { position: relative; text-align: center; margin-top: 90px; padding: 0 20px 60px; }
+  & .n { font-size: 260px; font-weight: 300; letter-spacing: -0.08em; line-height: 0.85; color: rgba(255, 255, 255, 0.9); }
+  & h1 { font-size: 48px; font-weight: 500; letter-spacing: -0.05em; margin-top: 26px; }
+  & p { color: rgba(255, 255, 255, 0.6); font-size: 17px; margin: 12px auto 34px; max-width: 460px; }
+  & .acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  & .tk { position: absolute; right: 170px; top: 330px; transform: rotate(6deg); width: 250px; padding: 16px; border-radius: 20px; background: #fff; color: var(--ink);
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7); }
+  & .tk .mono { font-size: 10.5px; color: var(--mute); }
+  & .tk b { display: block; font-weight: 500; margin: 6px 0 10px; }
+  & :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+
+@media (max-width: 1279px) {
+  .em-404 .tk { display: none; }
+}
+@media (max-width: 767px) {
+  .em-404 .bar { padding: 24px 20px; }
+  .em-404 .c { margin-top: 40px; }
+  .em-404 .n { font-size: 150px; }
+  .em-404 h1 { font-size: 34px; }
+  .em-404 p { font-size: 15.5px; }
+}
