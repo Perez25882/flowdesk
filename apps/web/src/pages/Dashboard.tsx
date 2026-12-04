@@ -12,7 +12,6 @@ import { getNavItem, mayOpenNavigation, workspaceFeatures } from '@/config/navig
 import { customerLabel } from '@/lib/utils';
 import { itemsLine, paymentChip } from '@/lib/order-display';
 import { Avatar, Bars, BtnLink, Chip, Icon, LineChart, OrderChip } from '@/components/ember/kit';
-import SetupChecklist from '@/components/shared/SetupChecklist';
 import PhoneHome from '@/components/dashboard/PhoneHome';
 import { useIsDesktop } from '@/hooks/useMediaQuery';
 import '@/styles/ember/dashboard.css';
@@ -275,7 +274,6 @@ export default function DashboardPage(): React.JSX.Element {
     const first = needs.data?.pages[0];
     return (
       <PhoneHome needs={inbox ? { count: first?.conversations.length ?? 0, more: Boolean(first?.nextCursor) } : null}>
-        {owner && <SetupChecklist />}
         {owner && (
           <nav className="views" aria-label="Overview workspace">
             {ownerViews.map((v) => (
@@ -318,7 +316,6 @@ export default function DashboardPage(): React.JSX.Element {
       {view === 'insights' && owner && <Suspense fallback={<p role="status">Loading daily insights…</p>}><DailyInsight /></Suspense>}
       {view === 'overview' && (
         <>
-          {owner && <SetupChecklist />}
           <OverviewGrid inbox={inbox} />
         </>
       )}

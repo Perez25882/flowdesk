@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { getNavItem, mayOpenNavigation } from '@/config/navigation';
 import { getUserRole, isOwner } from '@/hooks/useAuth';
 import WhatsAppHealthBanner from './WhatsAppHealthBanner';
+import SetupGuide from './SetupGuide';
 import { useSSE } from '@/hooks/useSSE';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
@@ -38,6 +39,7 @@ export default function Layout(): React.JSX.Element {
             product working, so it must not be buried in Settings. */}
         <div className="stack">
           {isOwner() && <WhatsAppHealthBanner />}
+          {isOwner() && <SetupGuide />}
           {authorized ? <Outlet /> : <section className="core" style={{ padding: 24 }}>
             <h1 style={{ fontSize: 22, fontWeight: 600 }}>Access restricted</h1>
             <p style={{ margin: '10px 0', color: 'var(--mute)' }}>Your current role cannot open this workspace.</p>

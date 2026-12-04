@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch } from '@/lib/api';
 import { useOnboarding, providerLabels, type OnboardingState, type SetupProfile } from '@/hooks/useOnboarding';
 import { Btn, Chip, EmLogo, Icon, type IconName } from '@/components/ember/kit';
+import { startSetupTour } from '@/components/shared/SetupGuide';
+import { nextStepAfter } from '@/lib/setup-steps';
 import '@/styles/ember/setup.css';
 
 const PROFILES: { value: SetupProfile; icon: IconName; label: string; description: string; gets: string }[] = [
@@ -13,9 +15,10 @@ const PROFILES: { value: SetupProfile; icon: IconName; label: string; descriptio
   { value: 'PROFESSIONAL_SERVICES', icon: 'users', label: 'Consultations and professional services', description: 'Qualify inquiries and reserve appointments.', gets: 'Enquiries, bookings' },
 ];
 
-/** Where Continue goes: the first step still to do, after this one. */
+/** Where Continue goes: the first step still to do. The setup guide then follows the owner there. */
 function nextHref(state: OnboardingState): string {
-  return state.steps.find((step) => step.id !== 'profile' && !step.done)?.href ?? '/dashboard';
+  startSetupTour();
+  return nextStepAfter(state.steps, -1)?.href ?? '/dashboard';
 }
 
 /**
@@ -59,7 +62,7 @@ export default function SetupPage(): React.JSX.Element {
                 const cls = step.id === 'profile' ? 'now' : step.done ? 'done' : '';
                 return (
                   <li key={step.id}>
-                    <Link to={step.id === 'profile' ? '/setup' : step.href} className={cls} aria-current={step.id === 'profile' ? 'step' : undefined}>
+                    <Link to={step.id === 'profile' ? '/setup' : step.href} onClick={step.id === 'profile' ? undefined : startSetupTour} className={cls} aria-current={step.id === 'profile' ? 'step' : undefined}>
                       <span className="dot mono">{step.done && step.id !== 'profile' ? <Icon name="check" size={14} sw={2.2} /> : index + 1}</span>
                       <span>
                         <b>{step.title}</b>
