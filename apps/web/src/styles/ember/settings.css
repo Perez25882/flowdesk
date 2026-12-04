@@ -1,0 +1,61 @@
+/* Settings frame and Plan and billing, ported from the approved mock (batchd.mjs settings). */
+.em-set {
+  & :is(a, button):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  & .sw { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }
+  & .sn { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; position: sticky; top: 16px; }
+  & .sn button { height: 40px; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; font-weight: 500; color: #4a4945; text-align: left; transition: background-color 0.15s ease; }
+  & .sn button:hover { background: rgba(255, 255, 255, 0.6); }
+  & .sn button[aria-current='page'] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(12, 12, 13, 0.06), inset 3px 0 0 var(--sig); }
+  & .pane { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+}
+
+.em-plan {
+  display: flex; flex-direction: column; gap: 16px;
+  & .card { border-radius: 24px; background: #fff; padding: 22px 24px; box-shadow: 0 1px 2px rgba(12, 12, 13, 0.04), 0 20px 40px -30px rgba(12, 12, 13, 0.3); min-width: 0; }
+  & .mu { color: var(--mute); }
+  & .h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
+  & .hd { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; }
+  & .hd .chip { margin-left: auto; }
+  & .banner { padding: 14px 18px; border-radius: 18px; background: #fff; font-size: 14px; box-shadow: inset 0 0 0 1px var(--line2); }
+  & .banner.ok { background: #e7f4ec; color: #1f7a45; box-shadow: none; }
+  & .pl { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  & .cur { background: var(--ink); color: #fff; position: relative; overflow: hidden; }
+  & .cur .g { position: absolute; right: -200px; top: -260px; width: 620px; height: 520px; pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(255, 90, 31, 0.6), rgba(255, 90, 31, 0) 70%); }
+  & .cur .rel { position: relative; }
+  & .cur .hd { color: rgba(255, 255, 255, 0.6); }
+  & .cur h2 { font-size: 38px; font-weight: 500; letter-spacing: -0.05em; margin-top: 10px; }
+  & .cur .p { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 22px; color: rgba(255, 255, 255, 0.6); }
+  & .cur .p b { font-size: 22px; font-weight: 400; color: #fff; letter-spacing: -0.03em; }
+  & .u { margin-top: 14px; }
+  & .ur { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 7px; }
+  & .ur b { font-weight: 500; }
+  & .ur b span { color: rgba(255, 255, 255, 0.5); }
+  & .meter { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  & .meter i { display: block; height: 100%; border-radius: 99px; background: var(--sig); }
+  & .meter i.open { background: rgba(255, 255, 255, 0.35); }
+  & .lead { font-size: 13.5px; margin-top: 4px; }
+  & .opt { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line2); margin-top: 10px; text-align: left; transition: box-shadow 0.15s ease, background-color 0.15s ease; }
+  & .opt:not(:disabled):hover { background: var(--paper); }
+  & .opt[aria-current='true'] { box-shadow: inset 0 0 0 2px var(--ink); }
+  & .opt:disabled { cursor: default; }
+  & .opt b { display: block; font-weight: 600; font-size: 15px; }
+  & .opt small { color: var(--mute); font-size: 12.5px; }
+  & .opt .pr { margin-left: auto; white-space: nowrap; text-align: right; font-weight: 500; flex: none; }
+  & .note { margin-top: 12px; font-size: 12.5px; color: var(--mute); line-height: 1.5; }
+  & .err { margin-top: 10px; font-size: 13.5px; color: #a3361b; }
+}
+
+@media (max-width: 1279px) {
+  .em-plan .pl { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1023px) {
+  .em-set .sw { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .em-set .sn { position: static; flex-direction: row; overflow-x: auto; padding: 0; gap: 4px; }
+  .em-set .sn button { flex: none; white-space: nowrap; }
+  .em-set .sn button[aria-current='page'] { box-shadow: 0 1px 2px rgba(12, 12, 13, 0.06), inset 0 -3px 0 var(--sig); }
+}
+@media (max-width: 767px) {
+  .em-plan .card { padding: 18px; }
+  .em-plan .cur h2 { font-size: 32px; }
+}
