@@ -17,7 +17,7 @@ export interface NavItem {
    * a shop selling bags has no diary, and showing it one is a nav item nobody
    * will ever open sitting between two they use every day.
    */
-  feature?: 'bookings' | 'catalogue';
+  feature?: 'bookings' | 'catalogue' | 'jobs';
 }
 
 /** Which optional features this business has switched on. */
@@ -25,6 +25,8 @@ export interface NavFeatures {
   bookings?: boolean;
   catalogue?: boolean;
   service?: boolean;
+  /** Items customers leave with the business. Only when the owner chose the block. */
+  jobs?: boolean;
 }
 
 export function workspaceFeatures(business?: { bookingsEnabled?: boolean; offerings?: string[]; workflowSettings?: { profile: string } | null;
@@ -34,7 +36,7 @@ export function workspaceFeatures(business?: { bookingsEnabled?: boolean; offeri
   if (blocks.length > 0) {
     const books = blocks.includes('APPOINTMENTS');
     const sells = !books || blocks.includes('SELL') || blocks.includes('QUOTES');
-    return { bookings: Boolean(books || business?.serviceSettings?.enabled), catalogue: sells, service: books && !sells };
+    return { bookings: Boolean(books || business?.serviceSettings?.enabled), catalogue: sells, service: books && !sells, jobs: blocks.includes('DROP_OFF') };
   }
   const profile = business?.workflowSettings?.profile;
   const service = profile === 'APPOINTMENT' || profile === 'PROFESSIONAL_SERVICES';
@@ -100,6 +102,15 @@ export const navItems: NavItem[] = [
     // On the mobile bar when it is on at all: a clinic's diary is the first
     // thing they open in the morning, which is what the bar is for.
     mobile: true,
+    roles: ['owner', 'MANAGER', 'OPERATIONS'],
+  },
+  {
+    label: 'Drop-offs',
+    path: '/jobs',
+    icon: 'Clock',
+    group: 'today',
+    description: 'Items customers left with you, and when each is due.',
+    feature: 'jobs',
     roles: ['owner', 'MANAGER', 'OPERATIONS'],
   },
   {

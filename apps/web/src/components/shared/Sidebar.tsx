@@ -25,6 +25,7 @@ const ICONS: Record<string, IconName> = {
   MessageSquare: 'chat',
   Users: 'users',
   CalendarDays: 'calendar',
+  Clock: 'clock',
   Package: 'box',
   Wallet: 'card',
   BarChart3: 'chart',

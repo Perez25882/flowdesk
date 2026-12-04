@@ -8,6 +8,7 @@ import { buildLadder } from '../pricing/ladder.js';
 import { findSlots, listServices } from '../../modules/bookings/bookings.service.js';
 import { describeImageForReply } from './describe-image.js';
 import { resolveRepliedTo } from './status-context.js';
+import { loadJobContext, type JobContext } from '../../modules/jobs/jobs.context.js';
 import { BusinessProfileSchema } from '../../modules/settings/settings.schema.js';
 import {
   buildEvidenceSet,
@@ -131,6 +132,8 @@ export interface AssistantBusiness {
   catalogueMode: CatalogueMode;
   waDisplayNumber: string | null;
   bookingsEnabled?: boolean;
+  /** The blocks the owner chose; DROP_OFF loads the job price list. */
+  offerings?: string[];
   /**
    * The shop's master switch for negotiation.
    *
@@ -166,6 +169,8 @@ export interface AssembleContextInput {
    * treat the message as standing on its own.
    */
   replyingTo?: RepliedToMessage | null;
+  /** Drop-off price list and this customer's open jobs. Absent for a business that takes none. */
+  jobs?: JobContext | null;
   message: string;
 }
 
@@ -300,6 +305,7 @@ export function assembleContext(input: AssembleContextInput): AssistantContext {
     openOrders: input.openOrders,
     mentionedQuantities: extractMentionedQuantities(input.message),
     businessPhones: [business.phone, business.waDisplayNumber],
+    ...(input.jobs ? { jobs: input.jobs } : {}),
   });
 
   const userPrompt = buildUserPrompt({
@@ -310,6 +316,7 @@ export function assembleContext(input: AssembleContextInput): AssistantContext {
     policyNotes: business.businessPolicyNotes,
     products,
     services,
+    jobs: input.jobs ?? null,
     catalogueComplete,
     replyingTo: input.replyingTo ?? null,
     catalogueMode: business.catalogueMode,
@@ -352,6 +359,7 @@ const BUSINESS_CONTEXT_SELECT = {
   waDisplayNumber: true,
   bargainingEnabled: true,
   bookingsEnabled: true,
+  offerings: true,
 } satisfies Prisma.BusinessSelect;
 
 /**
@@ -387,6 +395,7 @@ export async function loadAssistantBusiness(
     waDisplayNumber: business.waDisplayNumber,
     bargainingEnabled: business.bargainingEnabled,
     bookingsEnabled: business.bookingsEnabled,
+    offerings: business.offerings,
   };
 }
 
@@ -659,9 +668,10 @@ export async function loadAssistantContext(
   // Loaded after the business, not alongside it, because most shops have no
   // diary and running the slot arithmetic for them would be work done to
   // produce an empty array on every inbound message.
-  const services = business.bookingsEnabled
-    ? await loadBookableServices(input.businessId)
-    : [];
+  const [services, jobs] = await Promise.all([
+    business.bookingsEnabled ? loadBookableServices(input.businessId) : [],
+    business.offerings?.includes('DROP_OFF') ? loadJobContext(input.businessId, input.customerId) : null,
+  ]);
 
   const context = assembleContext({
     business,
@@ -672,6 +682,7 @@ export async function loadAssistantContext(
     awaitingClarification: input.awaitingClarification ?? null,
     voiceExamples,
     replyingTo,
+    jobs,
     message: input.message,
   });
 

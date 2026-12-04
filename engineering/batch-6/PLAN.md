@@ -121,6 +121,30 @@ Home service (small, same phase): `ServiceBusinessSettings` already carries `loc
 `deliveryArea`; add an optional travel fee per delivery zone using the existing
 `findDeliveryZone` helper, shown in the booking and invoice.
 
+### What phase 2 actually built (2026-12-04)
+Built, and simpler than planned where the plan was heavier than the job:
+- `job_types` and `jobs` (migration `20261204160000_drop_off_jobs`). Prices are cedis in a
+  `Decimal(12,2)` like orders, not minor units. References `FD-J0001` come from
+  `max + 1` under a per-business advisory lock, so there is no `job_counters` table. History is
+  written to `staff_activity` (`resourceType 'job'`), so there is no `job_events` table.
+- `/job-types` (products.read/write) and `/jobs` (orders.create/read, status changes need
+  orders.transition). `POST /jobs/:id/status` is guarded on the status the caller saw, so two
+  taps cannot both message the customer. Template key `job_ready` (`flowdesk_job_ready`).
+- READY reports honestly whether the customer is being messaged. A shop without a working
+  WhatsApp connection gets "not told: WhatsApp is not connected yet".
+- The assistant reads the price list and the customer's open items, only for shops with the
+  DROP_OFF block. Grounding accepts their prices and their own `FD-J` codes only.
+- Web: Drop-offs page (board: Received / Working on it / Ready to collect, with due dates),
+  price-list editor, "Take in an item" form that suggests price and ready date.
+
+Deferred (not built yet):
+- The assistant drafting a job from a chat, and a rule-engine branch for `FD-J` codes (the
+  assistant already answers "is my wig ready?" from the customer's open items).
+- Photos on jobs, deposits / payment link, the job drawer, dashboard "Due today / overdue".
+- Home-service travel fee.
+- Operator: create and get approval for the Meta template `flowdesk_job_ready`, or ready
+  messages after 24 hours of silence fail at Meta.
+
 ## Phase 3 — Owner alerts on the phone and by email
 
 **Goal:** owners hear about what needs them without opening Flowdesk.

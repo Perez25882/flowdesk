@@ -8,6 +8,7 @@ export type TemplateKey =
   | 'order_fulfilled'
   | 'order_cancelled'
   | 'payment_received'
+  | 'job_ready'
   | 'status_check_response'
   | 'greeting'
   | 'inquiry'
@@ -43,6 +44,9 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, string> = {
     'Your order {ref} has been cancelled. {reason} Please contact us if you have questions. — {business}',
   payment_received:
     'Payment of GHS {amount} received for order {ref}. Thank you! — {business}',
+  // An item left with the business (a wig to revamp, a dress to alter) is ready to collect.
+  job_ready:
+    'Hi {name}! Your item {ref} is ready to collect. — {business}',
   status_check_response:
     'Your order {ref} is currently: {status}. {details} — {business}',
   greeting:
@@ -236,6 +240,7 @@ export const TEMPLATE_KEYS: TemplateKey[] = [
   'order_fulfilled',
   'order_cancelled',
   'payment_received',
+  'job_ready',
   'status_check_response',
   'greeting',
   'inquiry',
@@ -252,6 +257,7 @@ export const TEMPLATE_LABELS: Record<TemplateKey, string> = {
   order_fulfilled: 'Order Fulfilled',
   order_cancelled: 'Order Cancelled',
   payment_received: 'Payment Received',
+  job_ready: 'Item Ready',
   status_check_response: 'Status Check Response',
   greeting: 'Greeting',
   inquiry: 'Inquiry',
@@ -268,6 +274,7 @@ export const TEMPLATE_DESCRIPTIONS: Record<TemplateKey, string> = {
   order_fulfilled: 'Sent when an order is fulfilled',
   order_cancelled: 'Sent when an order is cancelled',
   payment_received: 'Sent when a payment is verified',
+  job_ready: 'Sent when an item a customer left with you is marked ready',
   status_check_response: 'Sent when a customer asks about an existing order',
   greeting: 'Sent when a customer sends a greeting message',
   inquiry: 'Sent when a customer asks a general question',
@@ -284,6 +291,7 @@ export const TEMPLATE_VARIABLES: Record<TemplateKey, string[]> = {
   order_fulfilled: ['name', 'ref', 'business'],
   order_cancelled: ['name', 'ref', 'business', 'reason'],
   payment_received: ['name', 'ref', 'business', 'amount'],
+  job_ready: ['name', 'ref', 'business'],
   status_check_response: ['name', 'ref', 'business', 'status', 'details'],
   greeting: ['name', 'business'],
   inquiry: ['name', 'business'],

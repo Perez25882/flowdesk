@@ -454,6 +454,8 @@ export interface BuildPromptInput {
   products: EvidenceProduct[];
   /** Bookable services and their free times. Absent for a shop with no diary. */
   services?: EvidenceService[];
+  /** Drop-off price list and this customer's open jobs. Absent for a business that takes none. */
+  jobs?: { priceList: string; openJobs: string } | null;
   /**
    * Whether `products` is the shop's whole catalogue rather than a shortlist.
    *
@@ -513,6 +515,12 @@ export function buildUserPrompt(input: BuildPromptInput): string {
         ]),
     ...(input.services && input.services.length > 0
       ? ['', 'AVAILABLE TIMES (these are the only times that exist)', renderServices(input.services)]
+      : []),
+    ...(input.jobs?.priceList
+      ? ['', 'ITEMS CUSTOMERS LEAVE WITH US (quote only these prices and ready times)', input.jobs.priceList]
+      : []),
+    ...(input.jobs?.openJobs
+      ? ['', "THIS CUSTOMER'S ITEMS WITH US (say an item is ready only when its status says READY)", input.jobs.openJobs]
       : []),
     // Placed directly above the customer's own words, because it is the subject
     // of them. A Status reply is a pronoun with the noun in the previous post.

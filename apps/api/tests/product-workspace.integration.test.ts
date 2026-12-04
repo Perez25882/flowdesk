@@ -91,6 +91,46 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     expect(data(await f.api('PATCH', '/businesses/me', { bookingsEnabled: true }))).toMatchObject({ bookingsEnabled: true, offerings: ['SELL', 'APPOINTMENTS'] });
   });
 
+  it('takes in drop-off jobs from the price list, numbers them safely and tells the customer when ready', async () => {
+    const f = await tenant();
+    const other = await tenant();
+    const rider = await f.staff('DELIVERY', 1);
+    const type = data(await f.api('POST', '/job-types', { name: 'Wig revamp', aliases: ['wig wash'],
+      options: [{ label: 'Wash only', price: 80 }, { label: 'Full revamp', price: 250 }],
+      turnarounds: [{ label: 'Standard', days: 5 }, { label: 'Express', days: 2, fee: 50 }] }), 201);
+    expect((await f.api('POST', '/job-types', { name: 'Bad', options: [{ label: 'A', price: 1 }, { label: 'a', price: 2 }] })).statusCode).toBe(400);
+
+    const before = Date.now();
+    const [first, second] = await Promise.all([
+      f.api('POST', '/jobs', { customerPhone: '0209010099', customerName: 'Walk-in', jobTypeId: type.id,
+        description: 'Bone straight, 20 inch', optionLabel: 'Full revamp', turnaroundLabel: 'Express' }),
+      f.api('POST', '/jobs', { customerId: f.customer.id, description: 'Curly wig, wash' }),
+    ]);
+    const revamp = data(first, 201);
+    const wash = data(second, 201);
+    expect([revamp.reference, wash.reference].sort()).toEqual(['FD-J0001', 'FD-J0002']);
+    expect(revamp).toMatchObject({ price: '300', status: 'RECEIVED', optionLabel: 'Full revamp', customer: { waNumber: '233209010099', name: 'Walk-in' } });
+    expect(new Date(revamp.promisedAt).getTime() - before).toBeGreaterThanOrEqual(2 * 86_400_000 - 5_000);
+    expect(wash).toMatchObject({ price: null, promisedAt: null });
+    expect((await f.api('POST', '/jobs', { customerId: f.customer.id, jobTypeId: type.id, description: 'x', optionLabel: 'Dye' })).statusCode).toBe(400);
+
+    expect((await f.api('GET', '/jobs', undefined, rider)).statusCode).toBe(403);
+    expect(data(await f.api('GET', '/jobs')).map((job: { reference: string }) => job.reference)).toEqual([revamp.reference, wash.reference]);
+    expect((await other.api('POST', `/jobs/${wash.id}/status`, { status: 'READY' })).statusCode).toBe(404);
+
+    const ready = data(await f.api('POST', `/jobs/${wash.id}/status`, { status: 'READY' }));
+    expect(ready).toMatchObject({ job: { status: 'READY' }, notice: { sent: true } });
+    expect((await f.api('POST', `/jobs/${wash.id}/status`, { status: 'RECEIVED' })).statusCode).toBe(400);
+    data(await f.api('POST', `/jobs/${wash.id}/status`, { status: 'COLLECTED' }));
+    expect(data(await f.api('GET', '/jobs?scope=closed')).map((job: { id: string }) => job.id)).toEqual([wash.id]);
+
+    // A shop whose WhatsApp is broken must not be told the customer was messaged.
+    await prisma.business.update({ where: { id: f.businessId }, data: { waConnectionState: 'TOKEN_INVALID' } });
+    expect(data(await f.api('POST', `/jobs/${revamp.id}/status`, { status: 'READY' })))
+      .toMatchObject({ job: { status: 'READY' }, notice: { sent: false, reason: 'whatsapp_not_connected' } });
+    expect(await prisma.staffActivity.count({ where: { businessId: f.businessId, resourceType: 'job' } })).toBe(5);
+  });
+
   it('scopes operational counts and context to the tenant, role and delivery assignment', async () => {
     const f = await tenant();
     const other = await tenant();

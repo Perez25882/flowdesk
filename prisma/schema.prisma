@@ -217,6 +217,8 @@ model Business {
   dailyInsights      DailyInsight[]
   services           Service[]
   appointments       Appointment[]
+  jobTypes           JobType[]
+  jobs               Job[]
   paymentRequests    PaymentRequest[]
   payments           Payment[]
   pendingOrders      PendingOrder[]
@@ -337,6 +339,7 @@ model Customer {
   paymentRequests    PaymentRequest[]
   payments           Payment[]
   appointments       Appointment[]
+  jobs               Job[]
   workflows          Workflow[]
   commerceQuotes     CommerceQuote[]
   commerceCases      CommerceCase[]
@@ -1382,6 +1385,72 @@ model Appointment {
   @@index([customerId])
   @@index([serviceId, startsAt])
   @@map("appointments")
+}
+
+/// Where an item left with the business is. READY is when the customer is told.
+enum JobStatus {
+  RECEIVED
+  IN_PROGRESS
+  READY
+  COLLECTED
+  CANCELLED
+}
+
+/// A kind of drop-off work the business takes in, with its own price list:
+/// "Wig revamp" with options (wash only, full revamp) and turnarounds (standard, express).
+model JobType {
+  id          String   @id @default(cuid())
+  businessId  String
+  name        String
+  description String?
+  /// Other names customers use: "wig wash", "revamping".
+  aliases     String[] @default([])
+  /// Price choices, in cedis: [{ "label": "Wash only", "price": 80 }].
+  options     Json     @default("[]")
+  /// When it can be ready: [{ "label": "Express", "days": 2, "fee": 50 }]. Fee is added to the option price.
+  turnarounds Json     @default("[]")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  business    Business @relation(fields: [businessId], references: [id])
+  jobs        Job[]
+
+  @@unique([id, businessId])
+  @@index([businessId, active])
+  @@map("job_types")
+}
+
+/// An item a customer left with the business, ready by a promised date.
+model Job {
+  id              String    @id @default(cuid())
+  businessId      String
+  customerId      String
+  jobTypeId       String?
+  /// `FD-J0001`. Per-business; what the customer quotes back.
+  reference       String
+  /// What was left: "Brazilian wig, 20 inch, wash and curl".
+  description     String
+  optionLabel     String?
+  turnaroundLabel String?
+  /// Agreed price in cedis. Null when it is priced later.
+  price           Decimal?  @db.Decimal(12, 2)
+  promisedAt      DateTime?
+  status          JobStatus @default(RECEIVED)
+  notes           String?
+  readyAt         DateTime?
+  collectedAt     DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  business        Business  @relation(fields: [businessId], references: [id])
+  customer        Customer  @relation(fields: [customerId, businessId], references: [id, businessId])
+  jobType         JobType?  @relation(fields: [jobTypeId, businessId], references: [id, businessId])
+
+  @@unique([businessId, reference])
+  @@index([businessId, status, promisedAt])
+  @@index([customerId])
+  @@map("jobs")
 }
 
 enum AppointmentStatus {

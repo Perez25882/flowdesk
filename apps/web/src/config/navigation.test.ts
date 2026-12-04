@@ -12,15 +12,15 @@ describe('workspaceFeatures', () => {
 
   it('shows products and bookings together for a mixed business', () => {
     expect(workspaceFeatures({ offerings: ['SELL', 'APPOINTMENTS', 'DROP_OFF'], workflowSettings: { profile: 'APPOINTMENT' } }))
-      .toEqual({ bookings: true, catalogue: true, service: false });
+      .toEqual({ bookings: true, catalogue: true, service: false, jobs: true });
   });
 
   it('follows the chosen blocks over the profile and the old switch', () => {
     expect(workspaceFeatures({ offerings: ['APPOINTMENTS'], workflowSettings: { profile: 'ONLINE_RETAIL' } }))
-      .toEqual({ bookings: true, catalogue: false, service: true });
+      .toEqual({ bookings: true, catalogue: false, service: true, jobs: false });
     expect(workspaceFeatures({ offerings: ['SELL'], bookingsEnabled: true, workflowSettings: { profile: 'APPOINTMENT' } }))
-      .toEqual({ bookings: false, catalogue: true, service: false });
+      .toEqual({ bookings: false, catalogue: true, service: false, jobs: false });
     expect(workspaceFeatures({ offerings: ['SELL'], serviceSettings: { enabled: true } }))
-      .toEqual({ bookings: true, catalogue: true, service: false });
+      .toEqual({ bookings: true, catalogue: true, service: false, jobs: false });
   });
 });
