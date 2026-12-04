@@ -43,15 +43,16 @@ API from the internet. That is what steps 1 to 9 are for.
 2. You: from Project Settings → Database, copy two connection strings:
    - **Transaction pooler** (port 6543), with `?pgbouncer=true` added. This is `DATABASE_URL`.
    - **Direct connection** (port 5432). This is `DIRECT_URL`, used by migrations.
-3. Me: run `pnpm db:migrate` (`prisma migrate deploy`) against it and confirm all 40
-   migrations apply.
+3. Migrations run by themselves before every staging deploy (`preDeployCommand` in
+   `render.staging.yaml`), right after the preflight check passes.
 
 ## Step 3: API and Redis on Render (you create, I configure)
 
 1. You: create a Render account and connect it to the GitHub repo.
-2. Me: add `render.staging.yaml`, a copy of `render.yaml` with:
-   - the names `flowdesk-api-staging` and `flowdesk-redis-staging`,
-   - `branch:` set to the branch we stage (not `main`),
+2. Done: `render.staging.yaml` at the repo root. It is a copy of `render.yaml` with:
+   - the names `flowdesk-api-staging`, `flowdesk-redis-staging`, `flowdesk-web-staging`,
+   - `branch: ui/ember`. Render builds from GitHub, so this branch must be **pushed**
+     first. That needs your yes; it is not pushed today.
    - the plan kept at **starter**. A free API sleeps and Meta's webhooks get lost, so
      staging would hide the exact failure we most need to see.
 3. You: in Render → Blueprints, apply `render.staging.yaml`. Render asks for each
@@ -76,10 +77,15 @@ API from the internet. That is what steps 1 to 9 are for.
 The web app calls the API at the **relative** address `/api/v1` (`apps/web/src/lib/api.ts:10`).
 It has no setting for another host. So the web host must forward `/api/*` to the API:
 
-- Me: add a static site to `render.staging.yaml`:
+- Done: `flowdesk-web-staging` in `render.staging.yaml`:
   - build `pnpm install --frozen-lockfile && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/web build`
+    (this exact build passed on 4 Dec)
   - publish folder `apps/web/dist`
-  - one rewrite `/api/*` to `https://<api-staging-host>/api/*`, then `/*` to `/index.html` for page links
+  - one rewrite `/api/*` to `https://flowdesk-api-staging.onrender.com/api/*`, then `/*`
+    to `/index.html` for page links. If Render gives the API a different address, change
+    that line to match.
+- Not yet proven: that Render forwards `/api/*` to another host this way. The first
+  deploy shows it; if not, the fallback is the same as below.
 - Set `FRONTEND_URL` on the API to the web address, for example `https://staging.yourdomain.com`.
 - **To check on staging:** live updates use server-sent events (`/api/v1/sse/connect`). Some
   proxies hold these back. If the dashboard does not update live, the fix is to point
@@ -150,9 +156,17 @@ own number through Embedded Signup, on staging too. So:
 
 ## Step 10: First boot and checks (me, after your yes)
 
-1. Me: a preflight script that reads the staging settings and prints, by **name only**,
-   which are missing. It never prints values. It runs before any deploy.
-2. You say yes. Me: trigger the first deploy in Render (manual, `autoDeploy: false`).
+1. Done: `apps/api/scripts/staging-preflight.mjs`. Render runs it before every staging
+   deploy. It stops the deploy, and prints what to fix **by name only**, when:
+   - `NODE_ENV` is not `production`, or `FRONTEND_URL` is not an https address,
+   - either Paystack key is **not a test key** (a live key on staging is refused),
+   - `S3_ENDPOINT` or the key for the chosen `AI_PROVIDER` is missing,
+   - anything the API itself would refuse at boot is missing or malformed.
+   Tested on 4 Dec with made-up values: it fails on a live key without printing it,
+   and passes a complete set. You can run it yourself after a build:
+   `node apps/api/scripts/staging-preflight.mjs`.
+2. You say yes. Me: push the branch, then trigger the first deploy in Render (manual,
+   `autoDeploy: false`).
 3. Me: check, in order:
    - `https://<api-staging-host>/health` shows db and redis connected
    - Meta's webhook verification succeeds
@@ -184,9 +198,9 @@ Write down every failure. Each is fixed and re-run on staging before the pilot.
 
 | You (accounts only you can open) | Me (code, config and checks) |
 |---|---|
-| Domain, Supabase project, Render account, Resend account | `render.staging.yaml` with API, Redis and web |
-| Paystack test keys and test webhook URL | Preflight script (names only, never values) |
-| Meta app settings, testers, webhook URL, templates | Migrations |
+| Domain, Supabase project, Render account, Resend account | `render.staging.yaml` with API, Redis and web (done) |
+| Paystack test keys and test webhook URL | Preflight check, names only, never values (done) |
+| Meta app settings, testers, webhook URL, templates | Push the branch, after your yes |
 | AI key with a spending limit | Deploy after your yes, then every check above |
 | Pasting secrets into Render yourself | Fixing what the test script finds |
 

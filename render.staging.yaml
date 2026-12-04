@@ -1,0 +1,123 @@
+# Flowdesk STAGING on Render. Test accounts only; see engineering/pilot/STAGING.md.
+#
+# Same shape as render.yaml (production), with three differences:
+#   1. Every name ends in -staging, so the two can live in one Render account.
+#   2. A static site serves the web app and forwards /api/* to the API, because
+#      the web app only ever calls the relative address /api/v1.
+#   3. Before each deploy, scripts/staging-preflight.mjs refuses live Paystack
+#      keys and any missing setting, then migrations run. A failed check stops
+#      the deploy and the old version keeps serving.
+#
+# Nothing deploys on push (autoDeploy: false). A deploy is started by hand.
+
+services:
+  - type: web
+    name: flowdesk-api-staging
+    runtime: node
+    region: frankfurt
+    # Not free: a free instance sleeps and drops Meta's webhooks, which is the
+    # failure staging most needs to show.
+    plan: starter
+    # The branch being staged. Change it here when staging another branch.
+    branch: ui/ember
+    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
+    preDeployCommand: node apps/api/scripts/staging-preflight.mjs && pnpm db:migrate
+    startCommand: pnpm --filter @flowdesk/api start
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: TRUST_PROXY
+        value: '1'
+      - key: LOG_LEVEL
+        value: info
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: flowdesk-redis-staging
+          property: connectionString
+      # Set in the Render dashboard, never here. Use staging values only.
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      # The web address below, with https://, for example https://flowdesk-web-staging.onrender.com
+      - key: FRONTEND_URL
+        sync: false
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: META_CONFIG_ID
+        sync: false
+      - key: META_VERIFY_TOKEN
+        sync: false
+      - key: META_WEBHOOK_SECRET
+        sync: false
+      - key: META_API_VERSION
+        value: v25.0
+      # anthropic, nvidia or groq. Fill in the key for the one you choose.
+      - key: AI_PROVIDER
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # Supabase Storage in the staging project, through its S3 address.
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_BUCKET
+        value: flowdesk-staging
+      - key: AWS_REGION
+        value: eu-central-1
+      - key: S3_ENDPOINT
+        sync: false
+      # TEST keys only (sk_test_ / pk_test_). The preflight refuses live ones.
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_PUBLIC_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+
+  - type: web
+    name: flowdesk-web-staging
+    runtime: static
+    branch: ui/ember
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/web build
+    staticPublishPath: ./apps/web/dist
+    autoDeploy: false
+    routes:
+      # Render may add a suffix to the API's address if the name is taken.
+      # Copy the API's real address from its Render page into this line.
+      - type: rewrite
+        source: /api/*
+        destination: https://flowdesk-api-staging.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  - type: keyvalue
+    name: flowdesk-redis-staging
+    region: frankfurt
+    plan: starter
+    # Queued jobs live here; never evict them.
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
