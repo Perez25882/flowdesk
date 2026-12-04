@@ -164,6 +164,26 @@ Deferred (not built yet):
 - Uses the existing row-and-recovery pattern (`dueAt`/`checkedAt`, like
   `ServiceVisitNotice`) so alerts survive restarts.
 
+### What phase 3 actually built (2026-12-04)
+- Phone alerts (Web Push) and email for the owner, through one BullMQ queue `owner-alerts`.
+  The job id (`kind-refId`) stops an event alerting twice, and retries cover a record that
+  is not committed yet. No `notifications` table: the queue is the durable record.
+- Kinds: new order (not manual ones), customer booking (assistant or WhatsApp booking, not
+  ones the team typed in), chat needs you (every path that flags a message), payment in,
+  low stock, and a test alert. The WhatsApp owner alerts are unchanged.
+- Settings: "Alerts on your phone" (turn on per phone, test alert, iPhone Home Screen help)
+  and two new switches plus "Email me too" (off by default; at most one email per kind
+  every 10 minutes). The switches are per shop, used by every channel.
+- `public/sw.js` only shows alerts and opens the linked page (no caching). Manifest linked.
+- Env: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Without them the panel says
+  phone alerts are not set up; nothing else changes.
+
+Deferred:
+- Alerts for staff, and preferences per person (owner only for now).
+- In-app notification centre behind a bell.
+- "Booking in 1 hour" (phase 4's calendar reminders cover it), "drop-off due tomorrow /
+  overdue", and an email digest instead of the 10-minute email limit.
+
 ## Phase 4 — Bookings in the phone's own calendar
 
 **Smart choice:** instead of asking for Google/Apple calendar access (OAuth, app review,

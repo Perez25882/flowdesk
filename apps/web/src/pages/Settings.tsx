@@ -16,6 +16,7 @@ import BargainingSettings from '@/components/settings/BargainingSettings';
 import BookingSettings from '@/components/settings/BookingSettings';
 import OfferingsSettings from '@/components/settings/OfferingsSettings';
 import PayoutSettings from '@/components/settings/PayoutSettings';
+import PhoneAlerts from '@/components/settings/PhoneAlerts';
 import PlanBilling from '@/components/settings/PlanBilling';
 import { useBadges } from '@/hooks/useBadges';
 import WhatsAppConnection from '@/components/settings/WhatsAppConnection';
@@ -30,13 +31,11 @@ import { useUnsavedChangesWarning } from '@/hooks/useUnsavedChangesWarning';
 import { cn } from '@/lib/utils';
 import '@/styles/ember/settings.css';
 
-interface DraftState {
-  name: string;
-  ownerName: string;
-  notifyOnNewOrder: boolean;
-  notifyOnLowStock: boolean;
-  notifyOnPayment: boolean;
-}
+/** The owner's alert switches: which events reach them, and whether email does too. */
+const ALERT_KEYS = ['notifyOnNewOrder', 'notifyOnBooking', 'notifyOnNeedsYou', 'notifyOnPayment', 'notifyOnLowStock', 'alertByEmail'] as const;
+type AlertKey = (typeof ALERT_KEYS)[number];
+
+type DraftState = { name: string; ownerName: string } & Record<AlertKey, boolean>;
 
 /** What the assistant knows about the business, edited as one unit. */
 interface AssistantDraft {
@@ -169,9 +168,7 @@ export default function SettingsPage(): React.JSX.Element {
       setDraft({
         name: business.name,
         ownerName: business.ownerName,
-        notifyOnNewOrder: business.notifyOnNewOrder,
-        notifyOnLowStock: business.notifyOnLowStock,
-        notifyOnPayment: business.notifyOnPayment,
+        ...Object.fromEntries(ALERT_KEYS.map((key) => [key, business[key]])) as Record<AlertKey, boolean>,
       });
       setDraftAssistant(assistantDraftFrom(business));
     }
@@ -189,9 +186,7 @@ export default function SettingsPage(): React.JSX.Element {
     !!business &&
     (draft.name !== business.name ||
       draft.ownerName !== business.ownerName ||
-      draft.notifyOnNewOrder !== business.notifyOnNewOrder ||
-      draft.notifyOnLowStock !== business.notifyOnLowStock ||
-      draft.notifyOnPayment !== business.notifyOnPayment);
+      ALERT_KEYS.some((key) => draft[key] !== business[key]));
 
   const savedTemplates = templatesFromCatalogue(templateCatalogue);
   const dirtyTemplateCount = (templateCatalogue ?? []).filter(
@@ -228,9 +223,7 @@ export default function SettingsPage(): React.JSX.Element {
       if (profileDirty) {
         payload.name = draft.name;
         payload.ownerName = draft.ownerName;
-        payload.notifyOnNewOrder = draft.notifyOnNewOrder;
-        payload.notifyOnLowStock = draft.notifyOnLowStock;
-        payload.notifyOnPayment = draft.notifyOnPayment;
+        for (const key of ALERT_KEYS) payload[key] = draft[key];
       }
       if (templatesDirty) {
         // Only genuinely customised templates are sent. Persisting a copy of
@@ -338,6 +331,8 @@ export default function SettingsPage(): React.JSX.Element {
                 </div>
               </Panel>
 
+              {owner && <PhoneAlerts />}
+
               <Panel>
                 <PanelHead title="What Flowdesk tells you about" />
                 <RowList>
@@ -348,6 +343,18 @@ export default function SettingsPage(): React.JSX.Element {
                     onChange={(v) =>
                       setDraft((prev) => (prev ? { ...prev, notifyOnNewOrder: v } : prev))
                     }
+                  />
+                  <ToggleRow
+                    label="A customer books"
+                    description="Someone books a time through WhatsApp. Bookings you add yourself stay quiet."
+                    checked={draft?.notifyOnBooking ?? business.notifyOnBooking}
+                    onChange={(v) => setDraft((prev) => (prev ? { ...prev, notifyOnBooking: v } : prev))}
+                  />
+                  <ToggleRow
+                    label="A chat needs you"
+                    description="The assistant hands a conversation to you instead of answering alone."
+                    checked={draft?.notifyOnNeedsYou ?? business.notifyOnNeedsYou}
+                    onChange={(v) => setDraft((prev) => (prev ? { ...prev, notifyOnNeedsYou: v } : prev))}
                   />
                   <ToggleRow
                     label="A product runs low"
@@ -364,6 +371,12 @@ export default function SettingsPage(): React.JSX.Element {
                     onChange={(v) =>
                       setDraft((prev) => (prev ? { ...prev, notifyOnPayment: v } : prev))
                     }
+                  />
+                  <ToggleRow
+                    label="Email me too"
+                    description="Sends these alerts to the email you sign in with as well. At most one email of each kind every 10 minutes."
+                    checked={draft?.alertByEmail ?? business.alertByEmail}
+                    onChange={(v) => setDraft((prev) => (prev ? { ...prev, alertByEmail: v } : prev))}
                   />
                 </RowList>
               </Panel>

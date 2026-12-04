@@ -192,6 +192,12 @@ model Business {
   notifyOnNewOrder   Boolean            @default(true)
   notifyOnLowStock   Boolean            @default(true)
   notifyOnPayment    Boolean            @default(true)
+  /// Phone and email alerts when a chat needs the owner.
+  notifyOnNeedsYou   Boolean            @default(true)
+  /// Phone and email alerts when a customer books.
+  notifyOnBooking    Boolean            @default(true)
+  /// Also send the alerts above to the owner's email. Off until they ask for it.
+  alertByEmail       Boolean            @default(false)
   active             Boolean            @default(true)
   /// Set when the OWNER pauses the shop, and cleared when they sign back in.
   ///
@@ -219,6 +225,7 @@ model Business {
   appointments       Appointment[]
   jobTypes           JobType[]
   jobs               Job[]
+  pushSubscriptions  PushSubscription[]
   paymentRequests    PaymentRequest[]
   payments           Payment[]
   pendingOrders      PendingOrder[]
@@ -1398,6 +1405,22 @@ enum JobStatus {
 
 /// A kind of drop-off work the business takes in, with its own price list:
 /// "Wig revamp" with options (wash only, full revamp) and turnarounds (standard, express).
+/// A phone or browser the owner turned alerts on for. Removed when the push service says it is gone.
+model PushSubscription {
+  id         String   @id @default(cuid())
+  businessId String
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  business Business @relation(fields: [businessId], references: [id])
+
+  @@index([businessId])
+  @@map("push_subscriptions")
+}
+
 model JobType {
   id          String   @id @default(cuid())
   businessId  String

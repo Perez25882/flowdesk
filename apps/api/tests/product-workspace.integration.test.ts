@@ -29,7 +29,8 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
       .forEach((client) => client.disconnect());
     await redisConfig.connectRedis();
     const { outboundMessagesQueue } = await import('../src/queues/outbound.queue.js');
-    closeOutbound = () => outboundMessagesQueue.close();
+    const { ownerAlertsQueue } = await import('../src/modules/alerts/alerts.queue.js');
+    closeOutbound = async () => { await outboundMessagesQueue.close(); await ownerAlertsQueue.close(); };
     app = await (await import('../src/app.js')).createApp();
   }, 60_000);
 
@@ -129,6 +130,30 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     expect(data(await f.api('POST', `/jobs/${revamp.id}/status`, { status: 'READY' })))
       .toMatchObject({ job: { status: 'READY' }, notice: { sent: false, reason: 'whatsapp_not_connected' } });
     expect(await prisma.staffActivity.count({ where: { businessId: f.businessId, resourceType: 'job' } })).toBe(5);
+  });
+
+  it("lets only the owner turn on phone alerts, and renders alerts from this shop's own records", async () => {
+    const f = await tenant();
+    const other = await tenant();
+    const manager = await f.staff('MANAGER', 1);
+    expect((await f.api('GET', '/alerts', undefined, manager)).statusCode).toBe(403);
+    expect(data(await f.api('GET', '/alerts'))).toMatchObject({ push: { devices: 0 } });
+
+    const device = { endpoint: `https://push.example/${randomUUID()}`, keys: { p256dh: 'p256dh-key', auth: 'auth-key' } };
+    expect(data(await f.api('PUT', '/alerts/devices', device))).toEqual({ devices: 1 });
+    expect((await f.api('PUT', '/alerts/devices', { ...device, endpoint: 'http://push.example/plain' })).statusCode).toBe(400);
+    expect((await f.api('PUT', '/alerts/devices', device, manager)).statusCode).toBe(403);
+    // The same phone signed in to another shop takes its alerts with it.
+    expect(data(await other.api('PUT', '/alerts/devices', device))).toEqual({ devices: 1 });
+    expect(data(await f.api('GET', '/alerts'))).toMatchObject({ push: { devices: 0 } });
+    expect(data(await f.api('DELETE', '/alerts/devices', { endpoint: device.endpoint }))).toEqual({ devices: 0 });
+    expect(data(await other.api('DELETE', '/alerts/devices', { endpoint: device.endpoint }))).toEqual({ devices: 0 });
+
+    const { renderAlert, AlertSubjectMissing } = await import('../src/modules/alerts/alerts.render.js');
+    const order = await prisma.order.create({ data: { businessId: f.businessId, customerId: f.customer.id, referenceNumber: 'FD-ALERT1', rawMessage: 'Alert fixture' } });
+    expect(await renderAlert(f.businessId, 'new_order', order.id)).toMatchObject({ title: 'New order FD-ALERT1', link: `/orders?order=${order.id}` });
+    await expect(renderAlert(other.businessId, 'new_order', order.id)).rejects.toBeInstanceOf(AlertSubjectMissing);
+    expect(data(await f.api('POST', '/alerts/test'))).toEqual({ pushed: 0, emailed: false });
   });
 
   it('scopes operational counts and context to the tenant, role and delivery assignment', async () => {

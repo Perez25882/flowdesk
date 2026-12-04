@@ -17,6 +17,10 @@ export interface Business {
   notifyOnNewOrder: boolean;
   notifyOnLowStock: boolean;
   notifyOnPayment: boolean;
+  notifyOnNeedsYou: boolean;
+  notifyOnBooking: boolean;
+  /** Also send the owner's alerts by email. */
+  alertByEmail: boolean;
   /** Whether customers get a receipt when a payment confirms. */
   receiptsEnabled?: boolean;
   /** Whether the assistant may haggle down to the floor set on each product. */
@@ -56,6 +60,9 @@ export interface UpdateBusinessInput {
   notifyOnNewOrder?: boolean;
   notifyOnLowStock?: boolean;
   notifyOnPayment?: boolean;
+  notifyOnNeedsYou?: boolean;
+  notifyOnBooking?: boolean;
+  alertByEmail?: boolean;
   receiptsEnabled?: boolean;
   bargainingEnabled?: boolean;
   bookingsEnabled?: boolean;

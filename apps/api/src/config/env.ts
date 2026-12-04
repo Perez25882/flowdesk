@@ -179,6 +179,14 @@ const envSchema = z.object({
     .optional()
     .or(z.literal('').transform(() => undefined)),
 
+  // ── Phone alerts (Web Push) ─────────────────────────────────────────────
+  // Generate once with `npx web-push generate-vapid-keys`. Changing the pair
+  // signs every owner's phone out of alerts until they turn them on again.
+  VAPID_PUBLIC_KEY: optionalString,
+  VAPID_PRIVATE_KEY: optionalString,
+  /** `mailto:` or `https:` contact the push services can reach about abuse. */
+  VAPID_SUBJECT: optionalString,
+
   // ── Billing ─────────────────────────────────────────────────────────────
   PAYSTACK_SECRET_KEY: optionalString,
   /**
@@ -257,6 +265,8 @@ export interface Features {
   mediaStorage: boolean;
   /** Transactional email can be sent. */
   email: boolean;
+  /** Owners can turn on alerts on their phone (Web Push). */
+  push: boolean;
   /** Subscription billing is available. */
   billing: boolean;
   /** Errors are reported to Sentry. */
@@ -311,6 +321,7 @@ function computeFeatures(parsed: Env): Features {
         parsed.STORAGE_ACCESS_KEY_ID && parsed.STORAGE_SECRET_ACCESS_KEY,
     ),
     email: Boolean(parsed.RESEND_API_KEY && parsed.RESEND_FROM_EMAIL),
+    push: Boolean(parsed.VAPID_PUBLIC_KEY && parsed.VAPID_PRIVATE_KEY && parsed.VAPID_SUBJECT),
     billing: Boolean(parsed.PAYSTACK_SECRET_KEY && parsed.PAYSTACK_PUBLIC_KEY),
     errorReporting: Boolean(parsed.SENTRY_DSN),
   };
