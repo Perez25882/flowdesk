@@ -198,6 +198,8 @@ model Business {
   notifyOnBooking    Boolean            @default(true)
   /// Also send the alerts above to the owner's email. Off until they ask for it.
   alertByEmail       Boolean            @default(false)
+  /// SHA-256 of the private calendar link's token. Null when the owner has no link.
+  calendarTokenHash  String?            @unique
   active             Boolean            @default(true)
   /// Set when the OWNER pauses the shop, and cleared when they sign back in.
   ///

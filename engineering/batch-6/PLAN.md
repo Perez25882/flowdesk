@@ -193,6 +193,27 @@ Calendar; bookings and job due dates appear with the phone's own reminders (VALA
 stay up to date. Token is hashed at rest (`hashToken` pattern), revocable, rate-limited.
 Optional later: Google Calendar two-way sync if owners ask.
 
+### What phase 4 actually built (2026-12-05)
+- One private calendar link per shop, owner only: `GET/POST/DELETE /calendar-link`. The
+  token (32 random bytes) is shown once; only its SHA-256 is stored
+  (`businesses.calendarTokenHash`, unique). A new link replaces the old one at once.
+- Feed: `GET /api/v1/calendar/<token>.ics`, no sign-in, 60 requests a minute, 404 for an
+  unknown, stopped or deleted shop. Served on the web domain (the `/api/*` rewrite), so the
+  address works for Google, which fetches it from its own servers.
+- Contents: bookings (booked, confirmed, done) from 30 days back to 180 days ahead, with a
+  reminder an hour before; open drop-offs with a ready date as all-day events, reminder at
+  08:00. Cancelled bookings and collected jobs drop out on the next refresh.
+- Settings: "Bookings in your phone's calendar" with Add to iPhone calendar (webcal), Add to
+  Google Calendar, Copy link, Make a new link, Stop this link.
+- Limits to know: calendar apps refresh on their own clock (Google every few hours to a
+  day; iPhone can be set per subscription). Some apps ignore a subscribed calendar's
+  reminders and use their own defaults. A stopped link can still show a copy cached for up
+  to 5 minutes.
+
+Deferred:
+- A link per staff member showing only their bookings (needs per-staff assignment first).
+- Google Calendar two-way sync.
+
 ## Phase 5 — Describe your business, AI sets it up
 
 - Setup step 1: "Tell us what you do" — text (voice note later via the same transcription

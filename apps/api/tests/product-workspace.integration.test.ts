@@ -156,6 +156,41 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     expect(data(await f.api('POST', '/alerts/test'))).toEqual({ pushed: 0, emailed: false });
   });
 
+  it("serves the owner's private calendar link with bookings and due dates, and stops it on request", async () => {
+    const f = await tenant();
+    const other = await tenant();
+    const manager = await f.staff('MANAGER', 1);
+    expect((await f.api('POST', '/calendar-link', undefined, manager)).statusCode).toBe(403);
+    expect(data(await f.api('GET', '/calendar-link'))).toEqual({ active: false });
+
+    const service = await prisma.service.create({ data: { businessId: f.businessId, name: 'Bridal makeup', durationMinutes: 90 } });
+    const startsAt = new Date(Date.now() + 3 * 86_400_000);
+    const slot = (n: number) => ({ startsAt: new Date(+startsAt + n * 7_200_000), endsAt: new Date(+startsAt + n * 7_200_000 + 5_400_000),
+      blockedUntil: new Date(+startsAt + n * 7_200_000 + 5_400_000) });
+    await prisma.appointment.create({ data: { businessId: f.businessId, serviceId: service.id, customerId: f.customer.id, reference: 'FD-A-CAL01', ...slot(0) } });
+    await prisma.appointment.create({ data: { businessId: f.businessId, serviceId: service.id, customerId: f.customer.id, reference: 'FD-A-CAL02', status: 'CANCELLED', ...slot(1) } });
+    data(await f.api('POST', '/jobs', { customerId: f.customer.id, description: 'Curly wig, wash', promisedAt: startsAt.toISOString() }), 201);
+
+    const first = data(await f.api('POST', '/calendar-link'));
+    const path = (url: string) => new URL(url).pathname;
+    expect(path(first.url)).toMatch(/^\/api\/v1\/calendar\/[A-Za-z0-9_-]{43}\.ics$/);
+    const feed = await app.inject({ method: 'GET', url: path(first.url) });
+    expect(feed.statusCode).toBe(200);
+    expect(feed.headers['content-type']).toContain('text/calendar');
+    expect(feed.body).toContain('SUMMARY:Bridal makeup · Fixture customer');
+    expect(feed.body).toContain('FD-A-CAL01');
+    expect(feed.body).not.toContain('FD-A-CAL02');
+    expect(feed.body).toContain('SUMMARY:Due: Curly wig\\, wash · Fixture customer');
+
+    const second = data(await f.api('POST', '/calendar-link'));
+    expect((await app.inject({ method: 'GET', url: path(first.url) })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: path(second.url) })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/api/v1/calendar/not-a-token.ics' })).statusCode).toBe(404);
+    expect(data(await other.api('GET', '/calendar-link'))).toEqual({ active: false });
+    expect(data(await f.api('DELETE', '/calendar-link'))).toEqual({ active: false });
+    expect((await app.inject({ method: 'GET', url: path(second.url) })).statusCode).toBe(404);
+  });
+
   it('scopes operational counts and context to the tenant, role and delivery assignment', async () => {
     const f = await tenant();
     const other = await tenant();

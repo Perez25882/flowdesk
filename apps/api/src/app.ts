@@ -259,6 +259,9 @@ export async function createApp(): Promise<FastifyInstance> {
     // member obtains a token, so they cannot require one.
     await apiApp.register((await import('./modules/staff/staff.route.js')).staffPublicRoutes);
 
+    // The private calendar feed: phones fetch it with no session, so the token in the address is the key.
+    await apiApp.register((await import('./modules/calendar/calendar.route.js')).calendarPublicRoutes);
+
     // WhatsApp routes authenticate per-route; /whatsapp/config is public so the
     // settings page can read the Embedded Signup configuration.
     await apiApp.register((await import('./modules/whatsapp/whatsapp.route.js')).default);
@@ -275,6 +278,7 @@ export async function createApp(): Promise<FastifyInstance> {
       await protectedApp.register((await import('./modules/bookings/service.routes.js')).default);
       await protectedApp.register((await import('./modules/jobs/jobs.route.js')).default);
       await protectedApp.register((await import('./modules/alerts/alerts.route.js')).default);
+      await protectedApp.register((await import('./modules/calendar/calendar.route.js')).default);
       await protectedApp.register((await import('./modules/messages/messages.route.js')).default);
       await protectedApp.register((await import('./modules/settings/settings.route.js')).default);
       await protectedApp.register((await import('./modules/staff/staff.route.js')).default);

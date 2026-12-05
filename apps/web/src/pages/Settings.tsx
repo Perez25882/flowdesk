@@ -17,6 +17,7 @@ import BookingSettings from '@/components/settings/BookingSettings';
 import OfferingsSettings from '@/components/settings/OfferingsSettings';
 import PayoutSettings from '@/components/settings/PayoutSettings';
 import PhoneAlerts from '@/components/settings/PhoneAlerts';
+import CalendarLink from '@/components/settings/CalendarLink';
 import PlanBilling from '@/components/settings/PlanBilling';
 import { useBadges } from '@/hooks/useBadges';
 import WhatsAppConnection from '@/components/settings/WhatsAppConnection';
@@ -332,6 +333,7 @@ export default function SettingsPage(): React.JSX.Element {
               </Panel>
 
               {owner && <PhoneAlerts />}
+              {owner && <CalendarLink />}
 
               <Panel>
                 <PanelHead title="What Flowdesk tells you about" />
