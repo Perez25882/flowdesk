@@ -225,6 +225,29 @@ Deferred:
   are saved, through the same endpoints as manual setup. If the AI fails, the block cards
   still work.
 
+### What phase 5 actually built (2026-12-05)
+- Setup page: "Tell us in your own words" box above the block cards. "Set it up for me"
+  calls `POST /onboarding/draft` (owner only, 6 a minute, 10–2000 characters), which asks
+  the model through `requestAssistantText` and checks the reply (`checkDraft`).
+- The check: a price survives only when that amount appears in the owner's words; names are
+  trimmed and de-duplicated; durations kept to 5–1440 minutes; blocks implied by the items
+  are added (services → APPOINTMENTS, drop-offs → DROP_OFF). Nothing passes unchecked.
+- "Here's your Flowdesk": services and drop-off types with tick boxes and price fields, the
+  questions the model could not answer, and the block cards ticked for the owner. Continue
+  is held until every ticked drop-off price choice has a price (a customer is quoted from
+  it); services may go without a price.
+- Saving: one call, `POST /onboarding/draft/apply`, after the blocks and profile. It uses the
+  same validation as `POST /services` and `POST /job-types`, in one transaction with a
+  per-shop lock, and skips names the shop already has, so a double click adds nothing twice.
+  (One call instead of many: no half-saved setup when the network drops.)
+- Without an AI key, or when the model fails, the owner sees one plain sentence and picks
+  the block cards as before.
+
+Deferred:
+- Product categories and products (product setup needs stock and photos; the SELL block is
+  still ticked).
+- Voice notes as the description.
+
 ## Phase 6 — Polish that makes it feel effortless
 
 - Dashboard "Today" for mixed businesses: appointments, jobs due, orders to deliver, money in.

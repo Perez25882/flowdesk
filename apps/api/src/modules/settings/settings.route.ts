@@ -19,6 +19,7 @@ import { getOnboardingState, saveOfferings, saveSetupProfile } from './onboardin
 import { OFFERINGS, parseOfferings, withAppointments } from '@flowdesk/shared';
 import { profiles } from '../workflows/workflow.contract.js';
 import { MAX_IMAGE_BYTES } from '../../services/media/image-file.js';
+import { ApplyDraftSchema, applySetupDraft, draftSetup } from './setup-draft.js';
 
 /** Same reasoning as the product-photo route: raised here and nowhere else. */
 const LOGO_BODY_LIMIT = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 4096;
@@ -288,6 +289,18 @@ export default async function settingsRoutes(app: FastifyInstance): Promise<void
     const { offerings } = z.object({ offerings: z.array(z.enum(OFFERINGS)).min(1).max(OFFERINGS.length) }).strict().parse(request.body);
     await saveOfferings(request.business!.id, parseOfferings(offerings)!);
     return success(reply, await getOnboardingState(request.business!.id));
+  });
+
+  /** "Tell us what you do": a draft of blocks, services and drop-off price lists. Saves nothing. */
+  app.post('/onboarding/draft', { preHandler: requireOwner, config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (request, reply) => {
+    const { description } = z.object({ description: z.string().trim().min(10).max(2000) }).strict().parse(request.body);
+    return success(reply, await draftSetup(description));
+  });
+
+  /** Saves the services and drop-off types the owner ticked in the draft. */
+  app.post('/onboarding/draft/apply', { preHandler: requireOwner }, async (request, reply) => {
+    const added = await applySetupDraft(request.business!.id, ApplyDraftSchema.parse(request.body));
+    return success(reply, { added, onboarding: await getOnboardingState(request.business!.id) });
   });
 
   // ── Branding ──────────────────────────────────────────────────────────────

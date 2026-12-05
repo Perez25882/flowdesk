@@ -8,6 +8,8 @@ import { startSetupTour } from '@/components/shared/SetupGuide';
 import { nextStepAfter } from '@/lib/setup-steps';
 import { useBusiness } from '@/hooks/useBusiness';
 import { OFFERINGS, OFFERING_LABELS, profileForOfferings, resolveOfferings, type Offering } from '@flowdesk/shared';
+import DescribeBusiness from '@/components/setup/DescribeBusiness';
+import { applyBody, type DraftPicks } from '@/lib/setup-draft';
 import '@/styles/ember/setup.css';
 
 const PROFILES: { value: SetupProfile; icon: IconName; label: string; description: string; gets: string }[] = [
@@ -92,6 +94,10 @@ function ProfileForm({ state, stored, current }: { state: OnboardingState; store
   // A business that already chose a profile starts from what it has; a new one starts blank.
   const [blocks, setBlocks] = useState<Offering[]>(state.profile || stored.length > 0 ? current : []);
   const [profile, select] = useState<SetupProfile | null>(state.profile);
+  const [picks, setPicks] = useState<DraftPicks | null>(null);
+  const draft = picks ? applyBody(picks) : null;
+  const draftItems = draft ? draft.body.services.length + draft.body.jobTypes.length : 0;
+  const draftBlocked = (draft?.problems.length ?? 0) > 0;
   const client = useQueryClient();
   const navigate = useNavigate();
   const blocksChanged = blocks.join() !== stored.join();
@@ -107,10 +113,15 @@ function ProfileForm({ state, stored, current }: { state: OnboardingState; store
       if (chosen !== state.profile) next = await apiFetch<OnboardingState>('/onboarding/profile', {
         method: 'PUT', body: { profile: chosen, revision: state.profileRevision },
       });
+      if (draft && draftItems > 0) {
+        next = (await apiFetch<{ onboarding: OnboardingState }>('/onboarding/draft/apply', { method: 'POST', body: draft.body })).onboarding;
+      }
       return next;
     },
     onSuccess: (next) => {
       client.setQueryData(['onboarding'], next);
+      void client.invalidateQueries({ queryKey: ['services'] });
+      void client.invalidateQueries({ queryKey: ['job-types'] });
       void client.invalidateQueries({ queryKey: ['business'] });
       void client.invalidateQueries({ queryKey: ['workflow-settings'] });
       navigate(nextHref(next));
@@ -120,12 +131,19 @@ function ProfileForm({ state, stored, current }: { state: OnboardingState; store
   return (
     <form onSubmit={(event) => {
       event.preventDefault();
-      if (!profile || blocks.length === 0 || save.isPending) return;
+      if (!profile || blocks.length === 0 || draftBlocked || save.isPending) return;
       // Nothing changed: carry on without writing a new revision.
-      if (profile === state.profile && !blocksChanged) navigate(nextHref(state));
+      if (profile === state.profile && !blocksChanged && draftItems === 0) navigate(nextHref(state));
       else save.mutate(profile);
     }}>
       <h1>What does your<br />business do?</h1>
+      <p className="lede">Tell us in your own words and Flowdesk drafts your setup for you to check. Or pick what you offer below.</p>
+      <DescribeBusiness picks={picks} onPicks={setPicks} onDraft={(result) => {
+        if (result.offerings.length === 0) return;
+        setBlocks(result.offerings);
+        select(profileForOfferings(result.offerings));
+      }} />
+      <h2 className="sub">What do you offer?</h2>
       <p className="lede">Pick everything you offer. A makeup artist who also sells wigs picks both. It decides which workspaces you see, and you can add more later.</p>
       <fieldset>
         <legend className="sr-only">What do you offer? Pick all that apply</legend>
@@ -163,8 +181,9 @@ function ProfileForm({ state, stored, current }: { state: OnboardingState; store
       </fieldset>
       <div className="acts">
         <small>You can change this in Settings.</small>
-        <Btn type="submit" kind="ink" icon="right" disabled={!profile || blocks.length === 0 || save.isPending}>{save.isPending ? 'Saving…' : 'Continue'}</Btn>
+        <Btn type="submit" kind="ink" icon="right" disabled={!profile || blocks.length === 0 || draftBlocked || save.isPending}>{save.isPending ? 'Saving…' : 'Continue'}</Btn>
       </div>
+      {draftBlocked && <p role="status" className="st bad">Before you continue: {draft!.problems.join('; ')}.</p>}
       {save.isError && <p role="alert" className="st bad">{save.error.message}</p>}
     </form>
   );

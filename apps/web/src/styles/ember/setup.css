@@ -45,6 +45,27 @@
   & .st.bad { color: #a3361b; }
   & .st.good { color: #16703a; }
   & .wait { padding: 80px 40px; color: var(--mute); }
+  & .describe textarea { display: block; width: 100%; max-width: 720px; min-height: 120px; padding: 16px 18px; border: 0; border-radius: 20px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.5; resize: vertical; box-shadow: inset 0 0 0 1px var(--line); }
+  & .describe textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  & .describe .row { display: flex; align-items: center; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+  & .describe .row small { color: var(--mute); font-size: 13.5px; }
+  & .draft { max-width: 720px; margin-top: 24px; padding: 24px; border-radius: 24px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 16px 30px -26px rgba(12, 12, 13, 0.4); }
+  & .draft h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.03em; }
+  & .draft .hint { color: var(--mute); font-size: 14px; margin: 4px 0 8px; }
+  & .draft h4 { margin: 18px 0 4px; color: var(--mute); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+  & .draft li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-top: 1px dashed var(--line2); }
+  & .draft .it { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  & .draft .it input { width: 18px; height: 18px; accent-color: var(--ink); }
+  & .draft .it small { color: var(--mute); font-size: 13px; }
+  & .draft .px { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-size: 13px; }
+  & .draft .px input { width: 104px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; box-shadow: inset 0 0 0 1px var(--line2); }
+  & .draft .px input:disabled { opacity: 0.5; }
+  & .draft .choices { width: 100%; padding-left: 28px; }
+  & .draft .choices li { padding: 4px 0; border-top: 0; font-size: 14px; }
+  & .draft .qs { margin-top: 16px; font-size: 14px; }
+  & .draft .qs ul { margin: 6px 0; padding-left: 18px; list-style: disc; }
+  & .draft .qs li { display: list-item; padding: 2px 0; border: 0; }
+  & .draft .qs small { color: var(--mute); }
 }
 
 @media (max-width: 1279px) {

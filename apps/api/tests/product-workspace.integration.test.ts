@@ -156,6 +156,27 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     expect(data(await f.api('POST', '/alerts/test'))).toEqual({ pushed: 0, emailed: false });
   });
 
+  it('saves the setup the owner confirmed from a draft, once, and only for the owner', async () => {
+    const f = await tenant();
+    const manager = await f.staff('MANAGER', 1);
+    expect((await f.api('POST', '/onboarding/draft', { description: 'I braid hair and revamp wigs' }, manager)).statusCode).toBe(403);
+    expect((await f.api('POST', '/onboarding/draft/apply', { services: [] }, manager)).statusCode).toBe(403);
+
+    await prisma.service.create({ data: { businessId: f.businessId, name: 'Knotless braids', durationMinutes: 240 } });
+    const body = {
+      services: [{ name: 'knotless braids', durationMinutes: 180 }, { name: 'Bridal makeup', durationMinutes: 120, price: 450 }],
+      jobTypes: [{ name: 'Wig revamp', options: [{ label: 'Wash only', price: 80 }], turnarounds: [{ label: 'Standard', days: 5 }] }],
+    };
+    expect(data(await f.api('POST', '/onboarding/draft/apply', body)).added).toEqual({ services: 1, jobTypes: 1 });
+    expect(data(await f.api('POST', '/onboarding/draft/apply', body)).added).toEqual({ services: 0, jobTypes: 0 });
+
+    const services = await prisma.service.findMany({ where: { businessId: f.businessId, name: { in: ['Bridal makeup', 'Knotless braids', 'knotless braids'] } }, orderBy: { name: 'asc' } });
+    expect(services.map((s) => [s.name, s.durationMinutes, s.price?.toString() ?? null])).toEqual([['Bridal makeup', 120, '450'], ['Knotless braids', 240, null]]);
+    const wig = await prisma.jobType.findFirstOrThrow({ where: { businessId: f.businessId, name: 'Wig revamp' } });
+    expect(wig.options).toEqual([{ label: 'Wash only', price: 80 }]);
+    expect((await f.api('POST', '/onboarding/draft/apply', { services: [{ name: 'Too short', durationMinutes: 0 }] })).statusCode).toBe(400);
+  });
+
   it("serves the owner's private calendar link with bookings and due dates, and stops it on request", async () => {
     const f = await tenant();
     const other = await tenant();
