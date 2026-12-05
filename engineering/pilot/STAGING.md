@@ -12,8 +12,8 @@ passes, `PILOT-GO-LIVE.md` covers the real thing.
 - Free plans only. Nothing on Render, Supabase, Resend or Groq is paid. Never add a card.
 - The API runs with `NODE_ENV=production`, so it fails the way production would: it
   **refuses to start** until WhatsApp, storage, billing, email and `FRONTEND_URL` are set.
-- Nothing deploys on push. Auto-deploy is **off** on both Render services; deploys are
-  started by hand (Manual Deploy → Deploy latest commit).
+- Every push to `ui/ember` deploys. Auto-deploy is **On Commit** on both Render services;
+  a build that fails the preflight or a migration leaves the old version serving.
 
 ## What exists now
 
@@ -59,7 +59,7 @@ and copied values, and five `REPLACE_ME` lines, was prepared on your machine. Fi
    `onboarding@resend.dev`, Resend's test sender, which only delivers to the email you
    signed up to Resend with. Add your own domain later to email anyone.
 
-Then Manual Deploy → Deploy latest commit. The preflight prints any setting still missing,
+Then push, or Manual Deploy → Deploy latest commit. The preflight prints any setting still missing,
 **by name only, never the value**, and refuses live Paystack keys.
 
 Never paste a secret into a chat. Paste it into Render.
