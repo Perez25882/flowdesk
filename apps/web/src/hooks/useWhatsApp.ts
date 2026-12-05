@@ -33,6 +33,8 @@ export interface WhatsAppStatus {
   webhookVerified: boolean;
   state: WhatsAppConnectionState;
   error: string | null;
+  /** Meta's verdict on each Flowdesk message template; null until first checked. */
+  templates: Array<{ name: string; status: string; reason: string | null }> | null;
 }
 
 export interface EmbeddedSignupPayload {

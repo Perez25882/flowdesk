@@ -30,7 +30,7 @@ marked below has to exist before the first boot, even for one shop.
 | 5 | **Web host** | The dashboard and landing page | **not in `render.yaml`** | Add a static site (Render or Vercel) | I add it |
 | 6 | **Meta app** | WhatsApp for every shop | App id, secret, config id, verify token set | Webhook URL set to the live API; Embedded Signup allowed for the pilot owner | You in Meta, I verify |
 | 7 | **Pilot shop's WhatsApp number** | The number customers message | test number only (+1 555…) | A real number the shop owns, connected via "Connect WhatsApp" in Settings | Shop owner |
-| 8 | **Message templates** | Messages outside the 24 h window (receipts, reminders, booking notices) | drafts in `docs/META-TEMPLATES.md` | Submitted and approved in Meta | You submit, I check names |
+| 8 | **Message templates** | Messages outside the 24 h window (receipts, reminders, booking notices) | Flowdesk submits its 11 templates (customer updates, owner alerts) to each shop's account on connect; payment-reminder and service-reminder templates are still the shop's own | Approved in Meta (Settings → WhatsApp shows it) | Automatic; you check Settings |
 | 9 | **AI model** | Answers, orders, bookings | NVIDIA + Groq keys set (free tiers, slow or rate-limited) | A paid key (Anthropic is the code's default) for steady replies | You buy, I set and test |
 | 10 | **Storage (Supabase Storage)** | Product photos, MoMo screenshots | **empty** | A private bucket and an S3 key pair | You create, I wire |
 | 11 | **Email (Resend)** | Staff invites, alerts | **empty** | Account and a verified sending domain (DNS) | You create, I add DNS records |

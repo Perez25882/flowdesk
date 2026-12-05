@@ -1,4 +1,4 @@
-import type { WhatsAppConnectionState } from '@prisma/client';
+import { Prisma, type WhatsAppConnectionState } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { env, features } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
@@ -10,6 +10,7 @@ import {
   subscribeWabaToApp,
 } from '../../services/whatsapp/meta.js';
 import type { EmbeddedSignupInput, ManualConnectInput } from './whatsapp.schema.js';
+import { MANAGED_TEMPLATES, syncCustomerTemplatesSoon, type TemplateVerdicts } from './whatsapp.templates.js';
 
 export interface WhatsAppConnectionStatus {
   connected: boolean;
@@ -21,6 +22,16 @@ export interface WhatsAppConnectionStatus {
   state: WhatsAppConnectionState;
   /** Meta's explanation when the connection is unhealthy. */
   error: string | null;
+  /** Meta's verdict on each Flowdesk message template; null until first checked. */
+  templates: Array<{ name: string; status: string; reason: string | null }> | null;
+}
+
+function templateList(stored: unknown): WhatsAppConnectionStatus['templates'] {
+  if (!stored || typeof stored !== 'object') return null;
+  const verdicts = stored as TemplateVerdicts;
+  return MANAGED_TEMPLATES.map(({ name }) => ({
+    name, status: verdicts[name]?.status ?? 'NOT_CHECKED', reason: verdicts[name]?.reason ?? null,
+  }));
 }
 
 async function ensurePhoneNumberNotInUse(phoneNumberId: string, businessId: string): Promise<void> {
@@ -78,6 +89,9 @@ async function persistConnection(
       waConnectionState: 'ACTIVE',
       waConnectionError: null,
       waConnectionCheckedAt: new Date(),
+      // A new account has its own templates; the sync after connecting fills these in.
+      waTemplates: Prisma.DbNull,
+      waTemplatesCheckedAt: null,
     },
   });
 
@@ -91,6 +105,7 @@ async function persistConnection(
     webhookVerified: true,
     state: 'ACTIVE',
     error: null,
+    templates: null,
   };
 }
 
@@ -107,7 +122,9 @@ export async function connectViaEmbeddedSignup(
     await subscribeWabaToApp(input.wabaId, accessToken);
   }
 
-  return persistConnection(businessId, input.phoneNumberId, accessToken, input.wabaId);
+  const status = await persistConnection(businessId, input.phoneNumberId, accessToken, input.wabaId);
+  syncCustomerTemplatesSoon(businessId);
+  return status;
 }
 
 /** Manual connection using a directly-provided system user token. */
@@ -130,6 +147,7 @@ export async function getConnectionStatus(businessId: string): Promise<WhatsAppC
       waVerifiedName: true,
       waConnectionState: true,
       waConnectionError: true,
+      waTemplates: true,
     },
   });
 
@@ -142,6 +160,7 @@ export async function getConnectionStatus(businessId: string): Promise<WhatsAppC
       webhookVerified: false,
       state: 'DISCONNECTED',
       error: null,
+      templates: null,
     };
   }
 
@@ -155,6 +174,7 @@ export async function getConnectionStatus(businessId: string): Promise<WhatsAppC
     webhookVerified: business.waWebhookVerified,
     state: business.waConnectionState,
     error: business.waConnectionError,
+    templates: templateList(business.waTemplates),
   };
 }
 
@@ -171,6 +191,8 @@ export async function disconnect(businessId: string): Promise<void> {
       waConnectionState: 'DISCONNECTED',
       waConnectionError: null,
       waConnectionCheckedAt: new Date(),
+      waTemplates: Prisma.DbNull,
+      waTemplatesCheckedAt: null,
     },
   });
   logger.info({ businessId }, 'WhatsApp connection removed for business');

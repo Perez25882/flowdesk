@@ -79,7 +79,9 @@ Once `https://flowdesk-api-staging.onrender.com/health` answers:
 2. App roles → add each tester. In development mode only people with a role can run
    Embedded Signup or message the number.
 3. A number: a spare SIM that is **not** on the WhatsApp app.
-4. Templates: submit the drafts from `docs/META-TEMPLATES.md`; approval takes hours to days.
+4. Templates: nothing to do by hand. When a shop connects, Flowdesk submits its 11 templates
+   (8 customer updates, 3 owner alerts) to that shop's own WhatsApp account and rechecks every 6 hours; Settings →
+   WhatsApp shows each one as approved, waiting or rejected. Approval takes minutes to days.
 
 Becoming a **Tech Provider** (so shops outside your testers can connect) needs Business
 Verification and App Review in the Meta app. Both are yours to start; Meta charges nothing

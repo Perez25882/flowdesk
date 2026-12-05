@@ -28,25 +28,25 @@ interface TemplateVariables {
 
 export const DEFAULT_TEMPLATES: Record<TemplateKey, string> = {
   order_pending:
-    'Hi {name}! We received your order (Ref: {ref}). We\'ll confirm shortly. — {business}',
+    'Hi {name}! We received your order (Ref: {ref}). We\'ll confirm shortly. — {business}.',
   order_confirmed:
-    'Your order {ref} is confirmed and being prepared. We\'ll let you know when it\'s ready. — {business}',
+    'Your order {ref} is confirmed and being prepared. We\'ll let you know when it\'s ready. — {business}.',
   order_processing:
-    'Your order {ref} is being packed and prepared for delivery/pickup. — {business}',
+    'Your order {ref} is being packed and prepared for delivery/pickup. — {business}.',
   // {details} carries the courier and tracking number when there is one, and
   // is empty otherwise. Kept as one variable rather than two so a shop with no
   // courier does not send "Sent with  , tracking ".
   order_dispatched:
-    'Your order {ref} is on its way. {details} — {business}',
+    'Your order {ref} is on its way. {details} — {business}.',
   order_fulfilled:
-    'Your order {ref} has been completed. Thank you for your business! — {business}',
+    'Your order {ref} has been completed. Thank you for your business! — {business}.',
   order_cancelled:
-    'Your order {ref} has been cancelled. {reason} Please contact us if you have questions. — {business}',
+    'Your order {ref} has been cancelled. {reason} Please contact us if you have questions. — {business}.',
   payment_received:
-    'Payment of GHS {amount} received for order {ref}. Thank you! — {business}',
+    'Payment of GHS {amount} received for order {ref}. Thank you! — {business}.',
   // An item left with the business (a wig to revamp, a dress to alter) is ready to collect.
   job_ready:
-    'Hi {name}! Your item {ref} is ready to collect. — {business}',
+    'Hi {name}! Your item {ref} is ready to collect. — {business}.',
   status_check_response:
     'Your order {ref} is currently: {status}. {details} — {business}',
   greeting:

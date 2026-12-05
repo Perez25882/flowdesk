@@ -332,7 +332,7 @@ describe('a text order message, webhook to WhatsApp', () => {
       relatedOrderId: 'order_1',
     });
     expect(queued[0]!.data.body).toBe(
-      `Hi Kwame! We received your order (Ref: FD-1042). We'll confirm shortly. — ${BUSINESS_NAME}`,
+      `Hi Kwame! We received your order (Ref: FD-1042). We'll confirm shortly. — ${BUSINESS_NAME}.`,
     );
     // Inside the window there is no template on the job: free-form carries the
     // owner's own wording, an approved template cannot.

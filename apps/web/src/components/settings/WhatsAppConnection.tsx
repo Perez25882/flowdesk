@@ -12,6 +12,7 @@ import { Panel, PanelHead } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { WHATSAPP_FEES_NOTE } from '@/config/plans';
+import MessageTemplates from './MessageTemplates';
 
 /**
  * The one setting that matters.
@@ -103,6 +104,8 @@ export default function WhatsAppConnection(): React.JSX.Element {
                 </p>
               )}
             </div>
+
+            <MessageTemplates templates={status?.templates ?? null} />
 
             {confirmingDisconnect ? (
               <div className="rounded-md border border-danger-border bg-danger-muted p-3">

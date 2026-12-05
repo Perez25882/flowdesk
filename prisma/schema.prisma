@@ -59,7 +59,11 @@ model Business {
   waConnectionCheckedAt DateTime?
   /// When the stored token stops working, if Meta reported an expiry.
   waTokenExpiresAt   DateTime?
-  plan               BusinessPlan       @default(STARTER)
+  /// Meta's verdict on each Flowdesk message template on this shop's WhatsApp
+  /// account, keyed by template name: { status, reason }. Null until first checked.
+  waTemplates          Json?
+  waTemplatesCheckedAt DateTime?
+  plan             BusinessPlan       @default(STARTER)
   trialEndsAt        DateTime?
   suspendedAt        DateTime?
   suspendReason      String?

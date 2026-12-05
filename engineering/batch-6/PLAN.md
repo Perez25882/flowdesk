@@ -142,8 +142,9 @@ Deferred (not built yet):
   assistant already answers "is my wig ready?" from the customer's open items).
 - Photos on jobs, deposits / payment link, the job drawer, dashboard "Due today / overdue".
 - Home-service travel fee.
-- Operator: create and get approval for the Meta template `flowdesk_job_ready`, or ready
-  messages after 24 hours of silence fail at Meta.
+- Templates are automatic (5 Dec): on connect and every 6 hours Flowdesk submits any of its 11
+  templates missing from the shop's own WhatsApp account; Settings → WhatsApp shows Meta's verdict.
+  Bodies never end on a variable (Meta refuses that), so each sign-off ends with a full stop.
 
 ## Phase 3 — Owner alerts on the phone and by email
 

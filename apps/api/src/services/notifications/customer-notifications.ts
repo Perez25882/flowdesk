@@ -269,19 +269,19 @@ export const CUSTOMER_TEMPLATES: Partial<Record<TemplateKey, CustomerTemplate>> 
   order_pending: {
     name: 'flowdesk_order_pending',
     language: 'en',
-    body: "Hi {{1}}! We received your order (Ref: {{2}}). We'll confirm shortly. — {{3}}",
+    body: "Hi {{1}}! We received your order (Ref: {{2}}). We'll confirm shortly. — {{3}}.",
     variables: ['name', 'ref', 'business'],
   },
   order_confirmed: {
     name: 'flowdesk_order_confirmed',
     language: 'en',
-    body: "Your order {{1}} is confirmed and being prepared. We'll let you know when it's ready. — {{2}}",
+    body: "Your order {{1}} is confirmed and being prepared. We'll let you know when it's ready. — {{2}}.",
     variables: ['ref', 'business'],
   },
   order_processing: {
     name: 'flowdesk_order_processing',
     language: 'en',
-    body: 'Your order {{1}} is being packed and prepared for delivery/pickup. — {{2}}',
+    body: 'Your order {{1}} is being packed and prepared for delivery/pickup. — {{2}}.',
     variables: ['ref', 'business'],
   },
   // The status a customer most wants a message about, and the one that was
@@ -297,31 +297,31 @@ export const CUSTOMER_TEMPLATES: Partial<Record<TemplateKey, CustomerTemplate>> 
     // included — the courier and tracking when the shop knows them, empty when
     // it does not. A customer must read the same sentence whichever channel
     // carried it, and `wk-customer-templates` asserts that.
-    body: 'Your order {{1}} is on its way. {{2}} — {{3}}',
+    body: 'Your order {{1}} is on its way. {{2}} — {{3}}.',
     variables: ['ref', 'details', 'business'],
   },
   order_fulfilled: {
     name: 'flowdesk_order_fulfilled',
     language: 'en',
-    body: 'Your order {{1}} has been completed. Thank you for your business! — {{2}}',
+    body: 'Your order {{1}} has been completed. Thank you for your business! — {{2}}.',
     variables: ['ref', 'business'],
   },
   order_cancelled: {
     name: 'flowdesk_order_cancelled',
     language: 'en',
-    body: 'Your order {{1}} has been cancelled. {{2}} Please contact us if you have questions. — {{3}}',
+    body: 'Your order {{1}} has been cancelled. {{2}} Please contact us if you have questions. — {{3}}.',
     variables: ['ref', 'reason', 'business'],
   },
   payment_received: {
     name: 'flowdesk_payment_received',
     language: 'en',
-    body: 'Payment of GHS {{1}} received for order {{2}}. Thank you! — {{3}}',
+    body: 'Payment of GHS {{1}} received for order {{2}}. Thank you! — {{3}}.',
     variables: ['amount', 'ref', 'business'],
   },
   job_ready: {
     name: 'flowdesk_job_ready',
     language: 'en',
-    body: 'Hi {{1}}! Your item {{2}} is ready to collect. — {{3}}',
+    body: 'Hi {{1}}! Your item {{2}} is ready to collect. — {{3}}.',
     variables: ['name', 'ref', 'business'],
   },
 };

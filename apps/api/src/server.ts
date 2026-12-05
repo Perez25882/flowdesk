@@ -17,6 +17,7 @@ import { startPaystackSettlementWorker } from './workers/paystack-settlement.wor
 import { startFulfillmentRecovery } from './workers/fulfillment-recovery.js';
 import { startWorkflowRecovery } from './modules/workflows/workflow.worker.js';
 import { startCommerceReminderRecovery } from './modules/commerce/commerce.reminders.js';
+import { startTemplateSync } from './modules/whatsapp/whatsapp.templates.js';
 
 const SHUTDOWN_TIMEOUT_MS = 30_000;
 
@@ -81,6 +82,7 @@ async function startServer(): Promise<void> {
   const stopFulfillment = startFulfillmentRecovery();
   const stopWorkflows = startWorkflowRecovery();
   const stopReminders = startCommerceReminderRecovery();
+  const stopTemplateSync = startTemplateSync();
   let isShuttingDown = false;
 
   async function shutdown(signal: NodeJS.Signals): Promise<void> {
@@ -104,6 +106,7 @@ async function startServer(): Promise<void> {
       await stopFulfillment();
       await stopWorkflows();
       await stopReminders();
+      await stopTemplateSync();
       await drainQueues();
       await stopSSEFanout();
       await disconnectRedis();

@@ -95,6 +95,13 @@ describe('customer templates are shaped the way Meta requires', () => {
     }
   });
 
+  it('never starts or ends on a placeholder', () => {
+    // Meta refuses such a body outright: "Variables can't be at the start or end of the template."
+    for (const template of templates) {
+      expect(template.body).not.toMatch(/^\s*\{\{|\}\}\s*$/);
+    }
+  });
+
   it('gives every template a distinct name in the flowdesk namespace', () => {
     const names = templates.map((template) => template.name);
     expect(new Set(names).size).toBe(names.length);
