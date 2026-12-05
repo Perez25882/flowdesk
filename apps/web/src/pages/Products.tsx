@@ -1,27 +1,37 @@
 import { useState } from 'react';
-import { FileUp, Minus, Package, Plus } from 'lucide-react';
 import {
   useProducts,
   useCreateProduct,
   useUpdateProduct,
   useAdjustStock,
+  useProductImage,
   type Product,
 } from '@/hooks/useProducts';
 import ImportCatalogue from '@/components/products/ImportCatalogue';
-import ProductPhotos, { ProductThumbnail } from '@/components/products/ProductPhotos';
-import EmptyState from '@/components/shared/EmptyState';
-import PageHeader from '@/components/shared/PageHeader';
-import SearchInput from '@/components/ui/SearchInput';
-import { Panel, PanelHead, Row, RowList } from '@/components/ui/Panel';
-import { SkeletonRows } from '@/components/ui/Skeleton';
+import ProductPhotos from '@/components/products/ProductPhotos';
+import { Panel, PanelHead } from '@/components/ui/Panel';
+import { Btn, Chip, Icon } from '@/components/ember/kit';
+import '@/styles/ember/products.css';
 import { Button } from '@/components/ui/Button';
-import { formatCurrency, cn } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import PricingRules, {
   EMPTY_PRICING,
   pricingToPayload,
   type PricingForm,
 } from '@/components/products/PricingRules';
 import { useBusiness } from '@/hooks/useBusiness';
+
+type Filter = 'all' | 'stock' | 'made' | 'low';
+const TONES = [['#1E1E20', '#3A3A3D'], ['#B5793F', '#D9A066'], ['#E2A12B', '#2F6B3F'], ['#C2410C', '#1F4E8C'], ['#7A2E8E', '#E25B3A'], ['#2D6A8A', '#E6B53A']];
+const isLow = (p: Product): boolean => (p.commerceMode ?? 'TRACKED') === 'TRACKED' && p.reorderThreshold > 0 && p.stockQuantity <= p.reorderThreshold;
+
+/** The first photo, or the mock's colour block when there is none. */
+function Photo({ product }: { product: Product }): React.JSX.Element {
+  const image = product.images?.[0];
+  const { src } = useProductImage(image?.path ?? null);
+  const [a, b] = TONES[[...product.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % TONES.length]!;
+  return image && src ? <img src={src} alt={product.name} /> : <span style={{ position: 'absolute', inset: 0, background: `linear-gradient(135deg,${a},${b})` }} />;
+}
 
 const EMPTY_FORM = {
   name: '',
@@ -55,7 +65,12 @@ export default function ProductsPage(): React.JSX.Element {
   const [pricing, setPricing] = useState<PricingForm>(EMPTY_PRICING);
   const { data: business } = useBusiness();
 
-  const { data: products, isLoading } = useProducts(search || undefined);
+  const [filter, setFilter] = useState<Filter>('all');
+  const { data: products, isLoading, isError, refetch } = useProducts(search || undefined);
+  const low = (products ?? []).filter(isLow);
+  const shown = (products ?? []).filter((p) => filter === 'all' ? true : filter === 'low' ? isLow(p)
+    : filter === 'made' ? p.commerceMode === 'MADE_TO_ORDER' : (p.commerceMode ?? 'TRACKED') === 'TRACKED' && p.stockQuantity > 0);
+  const most = Math.max(1, ...(products ?? []).map((p) => p.stockQuantity));
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
   const adjustStock = useAdjustStock();
@@ -127,45 +142,29 @@ export default function ProductsPage(): React.JSX.Element {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Products"
-        description="What you sell, and how much is left."
-        actions={
-          <>
-            <SearchInput
-              label="Search products"
-              placeholder="Search products"
-              value={search}
-              onChange={setSearch}
-              className="w-full sm:w-56"
-            />
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setShowImport((open) => !open);
-                closeForm();
-              }}
-              leadingIcon={<FileUp className="h-4 w-4" strokeWidth={2} />}
-            >
-              Import
-            </Button>
-            <Button
-              size="sm"
-              variant={showForm ? 'secondary' : 'primary'}
-              onClick={() => {
-                setShowImport(false);
-                if (showForm) closeForm();
-                else setShowForm(true);
-              }}
-              leadingIcon={showForm ? undefined : <Plus className="h-4 w-4" strokeWidth={2} />}
-            >
-              {showForm ? 'Cancel' : 'Add product'}
-            </Button>
-          </>
-        }
-      />
+    <div className="em-page em-prod flex flex-col">
+      <div className="em-top">
+        <h1>Products</h1>
+        {products && <span className="cnt mono">{products.length} ITEMS</span>}
+        <div className="acts">
+          <Btn kind="line" sm icon={null} onClick={() => { setShowImport((open) => !open); closeForm(); }}>Import from a spreadsheet</Btn>
+          <Btn kind={showForm ? 'line' : 'ink'} sm icon={showForm ? null : 'plus'}
+            onClick={() => { setShowImport(false); if (showForm) closeForm(); else setShowForm(true); }}>
+            {showForm ? 'Cancel' : 'Add product'}
+          </Btn>
+        </div>
+      </div>
+
+      {low.length > 0 && (
+        <div className="alert" role="status">
+          <span className="i"><Icon name="box" size={18} /></span>
+          <div>
+            <b>{low.length} product{low.length === 1 ? ' is' : 's are'} running low</b>
+            <small>{low.slice(0, 3).map((p) => p.name).join(', ')}{low.length > 3 ? ' and more' : ''} {low.length === 1 ? 'is' : 'are'} at or below the level you set.</small>
+          </div>
+          <Btn kind="white" sm icon="right" onClick={() => setFilter('low')}>Review stock</Btn>
+        </div>
+      )}
 
       {showImport && (
         <Panel>
@@ -324,111 +323,67 @@ export default function ProductsPage(): React.JSX.Element {
         </Panel>
       )}
 
-      <Panel>
-        {isLoading && <SkeletonRows count={6} />}
+      <div className="tools">
+        <div className="em-seg" role="group" aria-label="Show">
+          {([['all', 'All'], ['stock', 'In stock now'], ['made', 'Made to order'], ['low', 'Low stock']] as const).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
+              {label}
+              {value === 'all' && products && <em>{products.length}</em>}
+              {value === 'low' && low.length > 0 && <em className="hot">{low.length}</em>}
+            </button>
+          ))}
+        </div>
+        <label className="em-search">
+          <Icon name="search" size={17} />
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or SKU" aria-label="Search products" />
+        </label>
+      </div>
 
-        {!isLoading && (!products || products.length === 0) && (
-          <EmptyState
-            icon={Package}
-            title={search ? 'No matches' : 'Nothing in the catalogue'}
-            description={
-              search
-                ? 'Nothing matched that.'
-                : 'Add what you sell so Flowdesk can spot it in messages.'
-            }
-            {...(search
-              ? {}
-              : {
-                  action: {
-                    label: 'Import from a spreadsheet',
-                    onClick: () => setShowImport(true),
-                  },
-                })}
-          />
-        )}
+      {isLoading && <p className="msg" role="status">Loading products…</p>}
+      {isError && <div className="msg" role="alert"><b>Products could not load</b><Btn kind="line" sm icon={null} onClick={() => void refetch()}>Try again</Btn></div>}
+      {products && shown.length === 0 && (
+        <div className="msg">
+          <b>{search || filter !== 'all' ? 'No matches' : 'Nothing in the catalogue'}</b>
+          {search || filter !== 'all' ? 'Nothing matched that.' : 'Add what you sell so Flowdesk can spot it in messages.'}
+          {!search && filter === 'all' && <div><Btn kind="ink" sm icon={null} onClick={() => setShowImport(true)}>Import from a spreadsheet</Btn></div>}
+        </div>
+      )}
 
-        {!isLoading && products && products.length > 0 && (
-          <RowList>
-            {products.map((product) => {
-              const isLow =
-                product.reorderThreshold > 0 && product.stockQuantity <= product.reorderThreshold;
-
-              return (
-                <Row key={product.id} className="flex-wrap gap-y-2">
-                  <ProductThumbnail image={product.images?.[0]} name={product.name} />
-
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate text-sm font-medium text-text-primary">
-                      {product.name}
-                    </span>
-                    <span className="text-xs text-text-muted">
-                      <span className="fd-figure">{formatCurrency(product.price)}</span>
-                      {product.unit ? ` per ${product.unit}` : ''}
-                      {product.aliases.length > 0 && ` · also called ${product.aliases.slice(0, 3).join(', ')}`}
-                    </span>
-                  </span>
-
-                  <span className="flex shrink-0 items-center gap-3">
-                    <span className="text-right">
-                      <span
-                        className={cn(
-                          'fd-figure block text-sm font-semibold',
-                          isLow ? 'text-warning' : 'text-text-primary',
-                        )}
-                      >
-                        {product.stockQuantity}
+      <div className="pg">
+        {shown.map((product) => {
+          const tracked = (product.commerceMode ?? 'TRACKED') === 'TRACKED';
+          const lowNow = isLow(product);
+          return (
+            <div key={product.id} className={`pc${product.active ? '' : ' off'}`}>
+              <button type="button" className="ph" onClick={() => startEdit(product)} aria-label={`Edit ${product.name}`}>
+                <Photo product={product} />
+                {product.sku && <span className="pin mono">{product.sku}</span>}
+                {lowNow && <span className="lw"><Chip tone="sig">Low · {product.stockQuantity} left</Chip></span>}
+              </button>
+              <div className="pb">
+                <div className="pr"><b>{product.name}</b><span className="num">{formatCurrency(product.price).replace(/\.00$/, '')}</span></div>
+                <small>{[product.variantLabel, product.unit && `per ${product.unit}`, product.aliases.length > 0 && `also ${product.aliases.slice(0, 2).join(', ')}`].filter(Boolean).join(' · ') || '\u00a0'}</small>
+                <div className="st">
+                  {tracked ? (
+                    <>
+                      <div className="mt"><i style={{ width: `${Math.min(100, (product.stockQuantity / most) * 100)}%`, background: lowNow ? 'var(--sig)' : '#3FA66A' }} /></div>
+                      <span className="num">{product.stockQuantity} in stock</span>
+                      <span className="qty">
+                        <button type="button" aria-label={`Remove one ${product.name} from stock`} disabled={product.stockQuantity <= 0}
+                          onClick={() => adjustStock.mutate({ id: product.id, data: { quantity: -1, type: 'ADJUSTMENT' } })}>−</button>
+                        <button type="button" aria-label={`Add one ${product.name} to stock`}
+                          onClick={() => adjustStock.mutate({ id: product.id, data: { quantity: 1, type: 'RESTOCK' } })}>+</button>
                       </span>
-                      <span className="text-2xs text-text-muted">
-                        {isLow ? `low, warn at ${product.reorderThreshold}` : 'in stock'}
-                      </span>
-                    </span>
-
-                    <span className="flex items-center rounded-md border border-border">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          adjustStock.mutate({
-                            id: product.id,
-                            data: { quantity: -1, type: 'ADJUSTMENT' },
-                          })
-                        }
-                        disabled={product.stockQuantity <= 0}
-                        aria-label={`Remove one ${product.name} from stock`}
-                        className="flex h-11 w-11 items-center justify-center rounded-l-[5px] text-text-secondary transition-colors duration-fast ease-out hover:bg-surface-hover hover:text-text-primary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:h-9 sm:w-9"
-                      >
-                        <Minus className="h-3.5 w-3.5" strokeWidth={2} />
-                      </button>
-                      <span className="h-11 w-px bg-border sm:h-9" aria-hidden="true" />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          adjustStock.mutate({
-                            id: product.id,
-                            data: { quantity: 1, type: 'RESTOCK' },
-                          })
-                        }
-                        aria-label={`Add one ${product.name} to stock`}
-                        className="flex h-11 w-11 items-center justify-center rounded-r-[5px] text-text-secondary transition-colors duration-fast ease-out hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:h-9 sm:w-9"
-                      >
-                        <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-                      </button>
-                    </span>
-
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => startEdit(product)}
-                      aria-label={`Edit ${product.name}`}
-                    >
-                      Edit
-                    </Button>
-                  </span>
-                </Row>
-              );
-            })}
-          </RowList>
-        )}
-      </Panel>
+                    </>
+                  ) : (
+                    <span className="mu"><Icon name="clock" size={14} /> {product.commerceMode === 'SERVICE' ? 'Service' : 'Made to order'}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

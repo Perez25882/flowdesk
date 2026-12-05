@@ -318,6 +318,12 @@ export const CUSTOMER_TEMPLATES: Partial<Record<TemplateKey, CustomerTemplate>> 
     body: 'Payment of GHS {{1}} received for order {{2}}. Thank you! — {{3}}',
     variables: ['amount', 'ref', 'business'],
   },
+  job_ready: {
+    name: 'flowdesk_job_ready',
+    language: 'en',
+    body: 'Hi {{1}}! Your item {{2}} is ready to collect. — {{3}}',
+    variables: ['name', 'ref', 'business'],
+  },
 };
 
 /**
@@ -678,6 +684,18 @@ export async function loadNotificationContext(
     blacklisted: customer.blacklisted,
     accountState: accountState(business),
   };
+}
+
+/**
+ * Tells a customer the item they left is ready. Keyed on the moment it became
+ * ready, so a job stepped back and marked ready again is announced again.
+ */
+export async function notifyJobReady(jobId: string): Promise<DeliveryDecision | null> {
+  const job = await prisma.job.findUnique({ where: { id: jobId }, select: { businessId: true, customerId: true, reference: true, readyAt: true } });
+  if (!job) return null;
+  const context = await loadNotificationContext(job.businessId, job.customerId);
+  if (!context) return null;
+  return deliver(context, 'job_ready', { ref: job.reference }, { idempotencyKey: `job-ready:${jobId}:${job.readyAt?.getTime() ?? 0}` });
 }
 
 /**

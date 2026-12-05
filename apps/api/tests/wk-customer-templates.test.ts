@@ -63,10 +63,11 @@ describe('customer templates are shaped the way Meta requires', () => {
   const templates = Object.values(CUSTOMER_TEMPLATES) as CustomerTemplate[];
 
   it('covers the notifications that can fire outside the window', () => {
-    // The order lifecycle and the payment receipt are the only automated
-    // messages not sent in direct response to an inbound one, so they are the
-    // only ones that can find the window closed.
+    // The order lifecycle, the payment receipt and "your item is ready" are the
+    // only automated messages not sent in direct response to an inbound one, so
+    // they are the only ones that can find the window closed.
     expect(Object.keys(CUSTOMER_TEMPLATES).sort()).toEqual([
+      'job_ready',
       'order_cancelled',
       'order_confirmed',
       'order_dispatched',

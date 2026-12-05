@@ -10,7 +10,6 @@ import {
 import type { EvidenceSet } from '../assistant/evidence.js';
 import { AnthropicAssistantProvider } from './assistant-providers/anthropic.js';
 import { GroqAssistantProvider } from './assistant-providers/groq.js';
-import { NvidiaAssistantProvider } from './assistant-providers/nvidia.js';
 import type { AssistantProvider, ProviderFailure } from './assistant-providers/types.js';
 
 /**
@@ -73,11 +72,7 @@ let cachedProvider: AssistantProvider | null = null;
 function getProvider(): AssistantProvider {
   if (!cachedProvider) {
     cachedProvider =
-      env.AI_PROVIDER === 'nvidia'
-        ? new NvidiaAssistantProvider()
-        : env.AI_PROVIDER === 'groq'
-          ? new GroqAssistantProvider()
-          : new AnthropicAssistantProvider();
+      env.AI_PROVIDER === 'groq' ? new GroqAssistantProvider() : new AnthropicAssistantProvider();
   }
   return cachedProvider;
 }

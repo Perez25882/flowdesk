@@ -8,8 +8,9 @@ import Fastify from 'fastify';
 const database = process.env.G1_05_TEST_DATABASE_URL;
 const cache = process.env.G1_05_TEST_REDIS_URL;
 const model = vi.hoisted(() => ({ generate: vi.fn() }));
-vi.mock('../src/services/intent/assistant-providers/nvidia.js', () => ({
-  NvidiaAssistantProvider: class { name = 'synthetic'; generate = model.generate; },
+vi.mock('../src/services/intent/assistant-providers/groq.js', () => ({
+  GROQ_API_URL: 'https://groq.invalid', GROQ_DEFAULT_MODEL: 'synthetic',
+  GroqAssistantProvider: class { name = 'synthetic'; generate = model.generate; },
 }));
 vi.mock('../src/services/assistant/pending-order.js', async (original) => {
   const actual = await original<typeof import('../src/services/assistant/pending-order.js')>();
@@ -36,8 +37,8 @@ vi.mock('../src/services/whatsapp/client.js', async (original) => ({
     }
     process.env.DATABASE_URL = database;
     process.env.REDIS_URL = cache;
-    process.env.AI_PROVIDER = 'nvidia';
-    process.env.NVIDIA_API_KEY = 'synthetic-local-fixture';
+    process.env.AI_PROVIDER = 'groq';
+    process.env.GROQ_API_KEY = 'synthetic-local-fixture';
     process.env.HAIKU_FALLBACK_ENABLED = 'false';
     ({ prisma } = await import('../src/config/database.js'));
     ({ outboundMessagesQueue: outbound } = await import('../src/queues/outbound.queue.js'));

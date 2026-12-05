@@ -26,7 +26,8 @@ services:
     # this product cannot have.
     plan: starter
     branch: main
-    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
+    # --prod=false: NODE_ENV=production would make pnpm skip prisma and typescript.
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
     startCommand: pnpm --filter @flowdesk/api start
     healthCheckPath: /health
     autoDeploy: false
@@ -74,18 +75,21 @@ services:
       - key: META_API_VERSION
         value: v25.0
       - key: AI_PROVIDER
-        value: nvidia
-      - key: NVIDIA_API_KEY
         sync: false
-      - key: NVIDIA_MODEL
-        value: meta/llama-3.1-8b-instruct
-      - key: AWS_ACCESS_KEY_ID
+      - key: GROQ_API_KEY
         sync: false
-      - key: AWS_SECRET_ACCESS_KEY
+      - key: ANTHROPIC_API_KEY
         sync: false
-      - key: AWS_S3_BUCKET
+      # Supabase Storage, through its S3 address.
+      - key: STORAGE_ENDPOINT
         sync: false
-      - key: AWS_REGION
+      - key: STORAGE_REGION
+        sync: false
+      - key: STORAGE_BUCKET
+        sync: false
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
         sync: false
       - key: PAYSTACK_SECRET_KEY
         sync: false
@@ -94,6 +98,12 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
         sync: false
       - key: SENTRY_DSN
         sync: false
@@ -118,5 +128,5 @@ services:
 #    runtime: node
 #    region: frankfurt
 #    plan: starter
-#    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
+#    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm db:generate && pnpm --filter @flowdesk/shared build && pnpm --filter @flowdesk/api build
 #    startCommand: pnpm --filter @flowdesk/api exec node dist/workers/index.js

@@ -9,9 +9,9 @@ import { cn } from '@/lib/utils';
  * actions that belong to it, instead of pushing every control into a single
  * global toolbar where a "New order" button sits next to "Sign out".
  *
- * The title is set at 22px semibold with tight tracking, large enough to
- * anchor the page, small enough that it never competes with the figures
- * underneath it, which are the actual content.
+ * Ember: the title is set large and medium-weight with tight tracking. It
+ * anchors the page through size rather than weight, so the light big figures
+ * underneath still read as the content.
  */
 export default function PageHeader({
   title,
@@ -32,7 +32,7 @@ export default function PageHeader({
       )}
     >
       <div className="min-w-0">
-        <h1 className="text-xl font-extrabold tracking-tighter text-text-primary">{title}</h1>
+        <h1 className="text-2xl font-medium tracking-[-0.045em] text-text-primary sm:text-3xl">{title}</h1>
         {description ? (
           <p className="mt-1 max-w-prose text-sm text-text-secondary">{description}</p>
         ) : null}

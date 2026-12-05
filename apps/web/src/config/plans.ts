@@ -55,6 +55,17 @@ export const TRIAL_GRACE_HOURS = 48;
 export const CONVERSATION_UNIT_NOTE =
   'One conversation is one message Flowdesk sends for you. Go past the monthly allowance and automatic replies pause until the month turns over or you move up a plan, incoming messages and orders keep being recorded either way.';
 
+/** `META_FREE_SERVICE_MESSAGES` in `apps/api/src/services/plan/plan.service.ts`. */
+export const META_FREE_REPLIES = 1_000;
+
+/**
+ * Meta bills WhatsApp messages to the shop's own WhatsApp account, not to
+ * Flowdesk (Tech Provider accounts carry the business's own payment method),
+ * so every price we quote says so.
+ */
+export const WHATSAPP_FEES_NOTE =
+  "WhatsApp's own fees are separate. WhatsApp gives every business number 1,000 free replies a month. After that, and for messages sent more than a day after a customer last wrote, such as payment reminders, Meta charges a small fee per message to the card on your WhatsApp account. Flowdesk's price does not include these fees.";
+
 export interface Plan {
   code: PlanCode;
   name: string;

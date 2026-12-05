@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flowdesk · Products</title>
+<meta name="viewport" content="width=1440">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0D;--ink2:#18181A;--ink3:#232326;--paper:#F3F2EF;--paper2:#EAE8E3;
+--line:rgba(12,12,13,.07);--line2:rgba(12,12,13,.12);--mute:#6E6D69;--mute2:#9C9B96;
+--sig:#FF5A1F;--sigdeep:#C2410C;--sigtint:#FFEDE5;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;letter-spacing:-.006em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:0}
+.num{font-variant-numeric:tabular-nums}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 6px 0 24px;border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;transition:transform .5s var(--spring)}
+.btn.full{width:100%;justify-content:space-between}
+.btn.noi{padding:0 24px}
+.btn-i{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btn.sm{height:40px;font-size:14px;padding:0 5px 0 18px;gap:10px}.btn.sm.noi{padding:0 18px}.btn.sm .btn-i{width:30px;height:30px}
+.btn-sig{background:var(--sig);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -10px rgba(255,90,31,.75)}
+.btn-sig .btn-i{background:rgba(255,255,255,.2)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -12px rgba(12,12,13,.6)}
+.btn-ink .btn-i{background:rgba(255,255,255,.13)}
+.btn-white{background:#fff;color:var(--ink)}.btn-white .btn-i{background:var(--paper)}
+.btn-ghost{color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.btn-line{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
+.chip i{width:6px;height:6px;border-radius:99px;background:currentColor;flex:none}
+.c-pend{background:#FDF1DF;color:#9A5208}.c-proc{background:rgba(12,12,13,.06);color:var(--ink)}
+.c-done{background:#E5F3EA;color:#16703A}.c-canc{background:rgba(12,12,13,.04);color:#8C8B86}
+.c-sig{background:var(--sigtint);color:var(--sigdeep)}.c-dark{background:rgba(255,255,255,.1);color:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:600;color:var(--ink);flex:none;letter-spacing:-.02em}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.eyebrow b{width:7px;height:7px;border-radius:99px;background:var(--sig);box-shadow:0 0 0 4px rgba(255,90,31,.2)}
+.label{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.shell{padding:6px;border-radius:28px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+.core{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(12,12,13,.04),0 12px 32px -18px rgba(12,12,13,.18)}
+body{width:1440px}
+.app{display:grid;grid-template-columns:240px 1fr;height:1000px;overflow:hidden}
+.side{padding:22px 14px;display:flex;flex-direction:column;gap:5px}
+.shop{display:flex;align-items:center;gap:11px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.05),inset 0 0 0 1px var(--line);margin:18px 0}
+.shop .sq{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.shop b{display:block;font-size:14px;font-weight:600;letter-spacing:-.02em}.shop small{color:var(--mute);font-size:12px;white-space:nowrap}.shop svg{margin-left:auto;color:var(--mute)}
+.nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;color:#4A4945;font-weight:500}
+.nav.on{background:var(--ink);color:#fff;box-shadow:0 8px 20px -10px rgba(12,12,13,.7)}
+.nav em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:rgba(12,12,13,.07);display:flex;align-items:center;justify-content:center}
+.nav.on em{background:rgba(255,255,255,.16)}.nav em.hot{background:var(--sig);color:#fff}
+.sep{height:1px;background:var(--line);margin:8px 12px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px}.me b{font-size:13.5px;display:block}.me small{font-size:12px;color:var(--mute)}
+.main{padding:22px 28px 0 12px;position:relative;min-width:0}
+.top{display:flex;align-items:center;gap:12px;height:56px;margin-bottom:18px}
+.top h1{font-size:30px;font-weight:500;letter-spacing:-.045em}.top .cnt{color:var(--mute);font-size:13px;margin:8px 0 0 4px}
+.pillin{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:999px;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.seg{display:flex;padding:3px;border-radius:99px;background:rgba(12,12,13,.06)}
+.seg span{height:32px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:7px}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,12,13,.12)}
+.seg em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;background:rgba(12,12,13,.07)}.seg em.hot{background:var(--sig);color:#fff}
+
+.card{border-radius:24px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.04),0 20px 40px -30px rgba(12,12,13,.3)}
+.shellc{padding:8px;border-radius:30px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+table{width:100%;border-collapse:collapse}
+th{font-family:"Geist Mono";font-weight:400;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border:0}
+td b{font-weight:500}.r{text-align:right}.mu{color:var(--mute)}.t{color:var(--mute2);font-size:12px}
+.who{display:flex;align-items:center;gap:11px}.who b{display:block;font-weight:500}.who small{display:block;color:var(--mute);font-size:12.5px}
+.h3{font-size:17px;font-weight:600;letter-spacing:-.03em}
+.big{font-size:44px;font-weight:300;letter-spacing:-.055em;line-height:1}
+.big sup{font-size:14px;font-weight:500;color:var(--mute);vertical-align:top;position:relative;top:6px;margin-right:5px;letter-spacing:0}
+
+.tools{display:flex;align-items:center;gap:10px;margin-bottom:16px}.tools .pillin{width:300px}
+.alert{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;background:var(--ink);color:#fff;margin-bottom:16px}
+.alert .i{width:36px;height:36px;border-radius:11px;background:var(--sig);display:flex;align-items:center;justify-content:center}
+.alert b{font-weight:500}.alert small{color:rgba(255,255,255,.6);font-size:13px;display:block}.alert .btn{margin-left:auto}
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pc{padding:7px;border-radius:26px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.04),0 20px 40px -30px rgba(12,12,13,.35)}
+.ph{position:relative;height:150px;border-radius:20px;overflow:hidden}
+.ph::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.28),transparent 55%)}
+.pin{position:absolute;left:10px;bottom:10px;z-index:1;font-size:10.5px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.85);color:var(--ink)}
+.lw{position:absolute;right:10px;top:10px;z-index:1}
+.pb{padding:14px 12px 10px}.pr{display:flex;justify-content:space-between}.pr b{font-weight:500;font-size:15px}.pr span{font-weight:600}
+.pb small{color:var(--mute);font-size:12.5px}
+.st{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--mute)}.st .mu svg{vertical-align:-2px}
+.mt{flex:1;height:5px;border-radius:9px;background:var(--paper2);overflow:hidden}.mt i{display:block;height:100%;border-radius:9px}
+</style></head>
+<body><div class="app"><aside class="side">
+ <div style="padding:2px 8px"><span class="logo" style="font-size:18px"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex:none"><rect width="28" height="28" rx="8.5" fill="#FF5A1F"/><rect x="7" y="7.6" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="12.3" width="9.5" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="17" width="5" height="3.4" rx="1.7" fill="#fff"/></svg><span>flowdesk</span></span></div>
+ <div class="shop"><span class="sq">AC</span><div><b>Ama's Closet</b><small>Accra · Business</small></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></div>
+ <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h4"/></svg><span>Orders</span><em class="">6</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg><span>Messages</span><em class="hot">3</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Customers</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Bookings</span></div><div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg><span>Products</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg><span>Payments</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20.5V11M9.3 20.5V4M14.7 20.5v-6M20 20.5V8"/></svg><span>Reports</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Team</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></svg><span>Settings</span></div>
+ <div class="me"><span class="av" style="width:34px;height:34px;font-size:12px;background:#F2D7C4">AS</span><div><b>Ama Serwaa</b><small>Owner</small></div></div></aside><main class="main"><div class="top"><h1>Products</h1><span class="cnt mono">8 ITEMS</span><span style="margin-left:auto"></span><span class="btn btn-line sm noi"><span>Import from a spreadsheet</span></span><span class="btn btn-ink sm"><span>Add product</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></span></span></div>
+<div class="alert"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg></span><div><b>3 products are running low</b><small>Black sneakers, Head wrap and Leather sandals are at or below the level you set.</small></div><span class="btn btn-white sm"><span>Review stock</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></span></div>
+<div class="tools"><div class="seg"><span class="on">All <em>8</em></span><span>In stock now</span><span>Made to order</span><span>Low stock <em class="hot">3</em></span></div><span style="margin-left:auto"></span><div class="pillin"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Search name or SKU</span></div><div class="seg"><span class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg></span></div></div>
+<div class="pg"><div class="pc"><div class="ph" style="background:linear-gradient(135deg,#1E1E20,#3A3A3D)"><span class="pin mono">SNK-BLK</span><span class="lw"><span class="chip c-sig">Low · 3 left</span></span></div>
+ <div class="pb"><div class="pr"><b>Black sneakers</b><span class="num">GHS 380</span></div><small>Sizes 39–45</small>
+ <div class="st"><div class="mt"><i style="width:9.67741935483871%;background:var(--sig)"></i></div><span class="num">3 in stock</span></div></div></div><div class="pc"><div class="ph" style="background:linear-gradient(135deg,#B5793F,#D9A066)"><span class="pin mono">SDL-LTH</span></div>
+ <div class="pb"><div class="pr"><b>Leather sandals</b><span class="num">GHS 190</span></div><small>Sizes 37–41</small>
+ <div class="st"><div class="mt"><i style="width:45.16129032258064%;background:#3FA66A"></i></div><span class="num">14 in stock</span></div></div></div><div class="pc"><div class="ph" style="background:linear-gradient(135deg,#E2A12B,#2F6B3F)"><span class="pin mono">TOT-KNT</span></div>
+ <div class="pb"><div class="pr"><b>Kente tote</b><span class="num">GHS 210</span></div><small>One size</small>
+ <div class="st"><div class="mt"><i style="width:25.806451612903224%;background:#3FA66A"></i></div><span class="num">8 in stock</span></div></div></div><div class="pc"><div class="ph" style="background:linear-gradient(135deg,#C2410C,#1F4E8C)"><span class="pin mono">DRS-ANK</span></div>
+ <div class="pb"><div class="pr"><b>Ankara dress</b><span class="num">GHS 320</span></div><small>Sizes 8–14</small>
+ <div class="st"><span class="mu"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Made to order · 5 days</span></div></div></div><div class="pc"><div class="ph" style="background:linear-gradient(135deg,#E8C46A,#B23A2B)"><span class="pin mono">EAR-BDS</span></div>
+ <div class="pb"><div class="pr"><b>Beaded earrings</b><span class="num">GHS 50</span></div><small>Gold, coral</small>
+ <div class="st"><div class="mt"><i style="width:83.87096774193549%;background:#3FA66A"></i></div><span class="num">26 in stock</span></div></div></div><div class="pc"><div class="ph" style="background:linear-gradient(135deg,#7A2E8E,#E25B3A)"><span class="pin mono">WRP-PRT</span><span class="lw"><span class="chip c-sig">Low · 2 left</span></span></div>
+ <div class="pb"><div class="pr"><b>Head wrap</b><span class="num">GHS 60</span></div><small>6 prints</small>
+ <div class="st"><div class="mt"><i style="width:6.451612903225806%;background:var(--sig)"></i></div><span class="num">2 in stock</span></div></div></div><div class="pc"><div class="ph" style="background:linear-gradient(135deg,#2D6A8A,#E6B53A)"><span class="pin mono">SHT-WAX</span></div>
+ <div class="pb"><div class="pr"><b>Wax print shirt</b><span class="num">GHS 185</span></div><small>Sizes S–XL</small>
+ <div class="st"><div class="mt"><i style="width:35.483870967741936%;background:#3FA66A"></i></div><span class="num">11 in stock</span></div></div></div><div class="pc"><div class="ph" style="background:linear-gradient(135deg,#EADBC0,#B59A6A)"><span class="pin mono">SHE-250</span></div>
+ <div class="pb"><div class="pr"><b>Shea body butter</b><span class="num">GHS 95</span></div><small>250 ml</small>
+ <div class="st"><div class="mt"><i style="width:100%;background:#3FA66A"></i></div><span class="num">31 in stock</span></div></div></div></div></main></div></body></html>

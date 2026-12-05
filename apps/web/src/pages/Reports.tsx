@@ -2,16 +2,26 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import type { WorkspaceOverview } from './Dashboard';
-import { Download, TrendingDown, TrendingUp } from 'lucide-react';
-import { downloadReportCsv, useReport, type ReportWindow } from '@/hooks/useReports';
-import PageHeader from '@/components/shared/PageHeader';
-import TrendChart from '@/components/shared/TrendChart';
-import { Panel, PanelHead } from '@/components/ui/Panel';
-import { Button } from '@/components/ui/Button';
+import { downloadReportCsv, useReport, type ReportSummary, type ReportWindow } from '@/hooks/useReports';
 import { SkeletonRows } from '@/components/ui/Skeleton';
-import { cn, formatCurrency } from '@/lib/utils';
+import { Bars, Btn, Chip, Icon, LineChart, type IconName } from '@/components/ember/kit';
+import { formatCurrency } from '@/lib/utils';
+import { StateCard } from '@/components/ember/State';
+import '@/styles/ember/reports.css';
 
 const WINDOWS: ReportWindow[] = [30, 60, 90];
+const BAR_DAYS = 15;
+
+const dayLabel = (iso: string): string =>
+  new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).toUpperCase();
+/** Whole-percent change, or null when there is nothing to compare against. */
+export const change = (now: number, before: number): number | null =>
+  before > 0 ? Math.round(((now - before) / before) * 100) : null;
+const signed = (pct: number): string => (pct > 0 ? '+' : '') + pct + '%';
+/** `count` labels spread evenly across the dates, first and last included. */
+export const axis = (dates: string[], count: number): string[] =>
+  dates.length < 2 ? dates.map(dayLabel)
+    : Array.from({ length: count }, (_, k) => dayLabel(dates[Math.round((k * (dates.length - 1)) / (count - 1))]!));
 
 /**
  * How the shop is doing.
@@ -45,187 +55,104 @@ export default function ReportsPage(): React.JSX.Element {
     }
   }
 
-  const revenueChange =
-    report && report.previous.revenue > 0
-      ? ((report.revenue - report.previous.revenue) / report.previous.revenue) * 100
-      : null;
-
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Reports"
-        description="Revenue and orders over time, and the file to send on."
-        actions={
-          <>
-            <span className="flex items-center rounded-md border border-border" role="group" aria-label="Period">
-              {WINDOWS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setDays(option)}
-                  aria-pressed={days === option}
-                  className={cn(
-                    'h-9 px-3 text-sm transition-colors first:rounded-l-[5px] last:rounded-r-[5px]',
-                    days === option
-                      ? 'bg-primary text-white'
-                      : 'text-text-secondary hover:bg-surface-hover',
-                  )}
-                >
-                  {option}d
-                </button>
-              ))}
-            </span>
-
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => void handleDownload()}
-              disabled={!report}
-              isLoading={downloading}
-              leadingIcon={<Download className="h-4 w-4" strokeWidth={2} />}
-            >
-              Export CSV
-            </Button>
-          </>
-        }
-      />
-      {exportError && <p role="alert">Could not export the report. Try again.</p>}
-      {isError && <div role="alert">The report could not load. <Button size="sm" onClick={() => void refetch()}>Try again</Button></div>}
-      {work.data && <Panel>
-        <PanelHead title="Business activity" meta={days + ' days · UTC reporting dates'} />
-        <dl className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { label: 'Orders received', value: work.data.orders.received },
-            ...(work.data.visits ? [{ label: 'Completed services', value: work.data.visits.completed },
-              { label: 'Missed appointments', value: work.data.visits.missed }] : []),
-            ...(work.data.money ? [{ label: 'Gateway-verified receipts', value: formatCurrency(Number(work.data.money.verifiedReceipts)) }] : []),
-          ].map((item) => <div key={item.label}><dt className="text-sm text-text-secondary">{item.label}</dt><dd className="fd-figure font-semibold">{item.value}</dd></div>)}
-        </dl>
-      </Panel>}
-
-      {isLoading && (
-        <Panel>
-          <SkeletonRows count={4} />
-        </Panel>
-      )}
-
-      {report && (
-        <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Figure
-              label={`Money in, ${days} days`}
-              value={formatCurrency(report.revenue)}
-              change={revenueChange}
-            />
-            <Figure
-              label="Orders"
-              value={String(report.orders)}
-              note={`${report.ordersCompleted} completed · ${report.ordersPending} open`}
-            />
-            <Figure
-              label="Average order"
-              value={formatCurrency(report.averageOrderValue)}
-              note={report.ordersCancelled > 0 ? `${report.ordersCancelled} cancelled, excluded` : undefined}
-            />
-            <Figure
-              label="Still owed"
-              value={formatCurrency(report.outstanding)}
-              note="Payment links nobody has paid"
-            />
+    <div className="em-page em-rep">
+      <div className="em-top">
+        <h1>Reports</h1>
+        {report && <span className="cnt mono">{dayLabel(report.from)} – {dayLabel(report.to)}</span>}
+        <div className="acts">
+          <div className="em-seg" role="group" aria-label="Period">
+            {WINDOWS.map((option) => (
+              <button key={option} type="button" aria-pressed={days === option} onClick={() => setDays(option)}>{option} days</button>
+            ))}
           </div>
-
-          <Panel>
-            <PanelHead title="Money in" meta={`${report.from} to ${report.to}`} />
-            <div className="p-4">
-              <TrendChart
-                points={report.series.map((point) => ({ date: point.date, value: point.revenue }))}
-                label={`Money received per day over ${days} days`}
-                formatValue={(value) => formatCurrency(value)}
-              />
-            </div>
-          </Panel>
-
-          <Panel>
-            <PanelHead title="Orders per day" />
-            <div className="p-4">
-              <TrendChart
-                points={report.series.map((point) => ({ date: point.date, value: point.orders }))}
-                label={`Orders per day over ${days} days`}
-                formatValue={(value) => String(Math.round(value))}
-                height={100}
-              />
-            </div>
-          </Panel>
-
-          <Panel>
-            <PanelHead title="What sold" meta={`Top ${report.topProducts.length}`} />
-            {report.topProducts.length === 0 ? (
-              <p className="p-4 text-sm text-text-muted">
-                Nothing sold in this period.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border-subtle">
-                {report.topProducts.map((product) => (
-                  <li key={product.name} className="flex items-center gap-3 px-4 py-3">
-                    <span className="min-w-0 flex-1 truncate text-sm text-text-primary">
-                      {product.name}
-                    </span>
-                    <span className="fd-figure shrink-0 text-xs text-text-muted">
-                      {product.quantity}
-                    </span>
-                    <span className="fd-figure shrink-0 text-sm font-medium text-text-primary">
-                      {formatCurrency(product.value)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-        </>
+          <Btn kind="line" sm icon={null} disabled={!report || downloading} onClick={() => void handleDownload()}>
+            {downloading ? 'Exporting…' : 'Export'}
+          </Btn>
+        </div>
+      </div>
+      {exportError && <p className="err" role="alert">Could not export the report. Try again.</p>}
+      {isError && (
+        <StateCard error art="chart" code="REPORTS" title="The report could not load"
+          actions={<Btn kind="sig" sm icon="right" onClick={() => void refetch()}>Try again</Btn>}>
+          Your data is safe. This usually clears up in a minute.
+        </StateCard>
       )}
+      {isLoading && <div className="card"><SkeletonRows count={4} /></div>}
+      {report && <Report report={report} visits={work.data?.visits ?? null} />}
     </div>
   );
 }
 
-function Figure({
-  label,
-  value,
-  note,
-  change,
-}: {
-  label: string;
-  value: string;
-  note?: string | undefined;
-  /** Percentage against the previous period of the same length. */
-  change?: number | null | undefined;
-}): React.JSX.Element {
-  const rising = typeof change === 'number' && change > 0;
-  const falling = typeof change === 'number' && change < 0;
+function Report({ report, visits }: { report: ReportSummary; visits: WorkspaceOverview['visits'] }): React.JSX.Element {
+  const [whole, pesewas] = report.revenue.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split('.');
+  const revenueChange = change(report.revenue, report.previous.revenue);
+  const ordersChange = change(report.orders, report.previous.orders);
+  const recent = report.series.slice(-BAR_DAYS);
+  const sold = [...report.topProducts].sort((a, b) => b.value - a.value);
+  const topValue = sold[0]?.value || 1;
+
+  const tiles: { icon: IconName; value: string; label: string; pct?: number | null }[] = [
+    { icon: 'receipt', value: String(report.orders), label: 'Orders received', pct: ordersChange },
+    visits
+      ? { icon: 'check', value: String(visits.completed), label: 'Completed services' }
+      : { icon: 'check', value: String(report.ordersCompleted), label: 'Orders completed' },
+    visits
+      ? { icon: 'calendar', value: String(visits.missed), label: 'Missed appointments' }
+      : { icon: 'chart', value: formatCurrency(report.averageOrderValue), label: report.ordersCancelled > 0 ? `Average order, ${report.ordersCancelled} cancelled left out` : 'Average order' },
+  ];
 
   return (
-    <Panel>
-      <div className="flex flex-col gap-1 p-4">
-        <span className="text-xs text-text-muted">{label}</span>
-        <span className="fd-figure text-2xl font-semibold text-text-primary">{value}</span>
+    <div className="rg">
+      <section className="card mi">
+        <div className="hd">Money in <span className="rt mono">SETTLED RECEIPTS</span></div>
+        <div className="fig">
+          <div className="big num"><sup>GHS</sup>{whole}<span>.{pesewas}</span></div>
+          {revenueChange !== null && <Chip tone={revenueChange >= 0 ? 'done' : 'sig'}>{signed(revenueChange)} on the {report.days} days before</Chip>}
+        </div>
+        <div className="chart" role="img" aria-label={`Money received per day over ${report.days} days`}>
+          <LineChart values={report.series.map((point) => point.revenue)} width={846} height={170} id="rep-mi" />
+        </div>
+        <div className="ax mono" aria-hidden="true">{axis(report.series.map((p) => p.date), 5).map((label, i) => <span key={i}>{label}</span>)}</div>
+      </section>
 
-        {typeof change === 'number' && (
-          <span
-            className={cn(
-              'flex items-center gap-1 text-xs',
-              rising ? 'text-success' : falling ? 'text-warning' : 'text-text-muted',
-            )}
-          >
-            {rising ? (
-              <TrendingUp className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-            ) : falling ? (
-              <TrendingDown className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-            ) : null}
-            <span className="fd-figure">{Math.abs(Math.round(change))}%</span> vs the period before
-          </span>
-        )}
-
-        {note && <span className="text-xs text-text-muted">{note}</span>}
+      <div className="ba">
+        {tiles.map((tile) => (
+          <div key={tile.label} className="st">
+            <span className="i"><Icon name={tile.icon} size={18} /></span>
+            <div><b className="num">{tile.value}</b><small>{tile.label}</small></div>
+            {typeof tile.pct === 'number' && <Chip tone={tile.pct >= 0 ? 'done' : 'sig'}>{signed(tile.pct)}</Chip>}
+          </div>
+        ))}
+        <div className="st dk">
+          <span className="i"><Icon name="card" size={18} /></span>
+          <div><b className="num">{formatCurrency(report.outstanding)}</b><small>still owed on payment links</small></div>
+        </div>
       </div>
-    </Panel>
+
+      <section className="card ws">
+        <div className="hd h3">What sold <span className="rt mono">BY TAKINGS</span></div>
+        {sold.length === 0 ? <p className="msg">Nothing sold in this period.</p> : (
+          <div style={{ marginTop: 12 }}>
+            {sold.map((product, i) => (
+              <div key={product.name} className="sold">
+                <span className="mono mu">{String(i + 1).padStart(2, '0')}</span>
+                <div><b className="n">{product.name}</b><div className="bar"><i style={{ width: `${(product.value / topValue) * 100}%` }} /></div></div>
+                <span className="mu num r q">{product.quantity} sold</span>
+                <b className="num r">{formatCurrency(product.value)}</b>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="card od">
+        <div className="hd">Orders per day <span className="rt mono">AVG {Math.round(report.orders / report.days)}</span></div>
+        <div style={{ marginTop: 22 }} role="img" aria-label={`Orders per day over the last ${recent.length} days`}>
+          <Bars values={recent.map((point) => point.orders)} width={470} height={190} gap={8} r={6} />
+        </div>
+        <div className="ax mono" aria-hidden="true">{axis(recent.map((p) => p.date), 3).map((label, i) => <span key={i}>{label}</span>)}</div>
+      </section>
+    </div>
   );
 }

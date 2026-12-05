@@ -1,118 +1,62 @@
-import { UserRound } from 'lucide-react';
 import type { ConversationRow } from '@/hooks/useConversations';
-import { cn, customerLabel, getInitials, timeAgo } from '@/lib/utils';
+import { Avatar, Chip } from '@/components/ember/kit';
+import { customerLabel } from '@/lib/utils';
 
 /**
- * The left pane: who has written, most recent first.
- *
- * Rows separated by rules rather than a stack of cards. These are a sequence
- * ordered by time, and a divider says that; a card around each one would say
- * each is a separate object of equal weight, which is not how an owner reads an
- * inbox.
- *
- * One thing carries colour: a conversation that is waiting on the owner. It is
- * the only question anyone opens this page to answer, so it is the only row
- * that is allowed to stand out.
+ * The left pane, as the mock: the conversations waiting on someone first, then
+ * everyone else under a quiet label. Only a waiting conversation carries colour,
+ * because it is the one question anyone opens this page to answer.
  */
-export default function ConversationList({
-  rows,
-  selectedId,
-  onSelect,
-}: {
+export default function ConversationList({ rows, grouped, selectedId, onSelect }: {
   rows: ConversationRow[];
+  grouped: boolean;
   selectedId: string | null;
   onSelect: (customerId: string) => void;
 }): React.JSX.Element {
+  const item = (row: ConversationRow): React.JSX.Element => (
+    <li key={row.customerId}><ConversationItem row={row} selected={row.customerId === selectedId} onSelect={onSelect} /></li>
+  );
+  if (!grouped) return <ul>{rows.map(item)}</ul>;
+  const waiting = rows.filter((row) => row.needsYou);
+  const rest = rows.filter((row) => !row.needsYou);
   return (
-    <ul className="divide-y divide-border">
-      {rows.map((row) => (
-        <li key={row.customerId}>
-          <ConversationItem
-            row={row}
-            selected={row.customerId === selectedId}
-            onSelect={onSelect}
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul>{waiting.map(item)}</ul>
+      {waiting.length > 0 && rest.length > 0 && <p className="grp label">No reply needed</p>}
+      <ul>{rest.map(item)}</ul>
+    </>
   );
 }
 
-function ConversationItem({
-  row,
-  selected,
-  onSelect,
-}: {
+/** "2m", "14m", "1h", "3d": how long ago, as short as the mock writes it. */
+export function ago(iso: string, now: number = Date.now()): string {
+  const mins = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
+  if (mins < 60) return `${mins}m`;
+  if (mins < 60 * 24) return `${Math.floor(mins / 60)}h`;
+  return `${Math.floor(mins / (60 * 24))}d`;
+}
+
+function ConversationItem({ row, selected, onSelect }: {
   row: ConversationRow;
   selected: boolean;
   onSelect: (customerId: string) => void;
 }): React.JSX.Element {
   const label = customerLabel(row);
-  // Initials only from a real name. A customer with no name is shown by their
-  // number, and "+2" is nobody's initials.
-  const initials = row.name && /\p{L}/u.test(row.name) ? getInitials(row.name) : null;
-  const preview = row.preview?.body?.trim() || (row.preview ? 'Sent a photo or file' : '');
-
+  const body = row.preview?.body?.trim() || (row.preview ? 'Sent a photo or file' : '');
+  const unread = (row.inbox?.unread ?? 0) > 0 || Boolean(row.inbox?.manuallyUnread);
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(row.customerId)}
-      aria-current={selected ? 'true' : undefined}
-      className={cn(
-        'relative flex w-full items-start gap-3 px-4 py-3 text-left',
-        'transition-colors duration-fast ease-out',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
-        selected
-          ? 'bg-primary-muted'
-          : '[@media(hover:hover)and(pointer:fine)]:hover:bg-surface-hover',
-      )}
-    >
-      {row.needsYou && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-accent"
-        />
-      )}
-
-      <span
-        aria-hidden="true"
-        className={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-          row.needsYou ? 'bg-accent-light text-accent' : 'bg-surface-hover text-text-secondary',
+    <button type="button" className={`cv${unread ? ' unread' : ''}`} onClick={() => onSelect(row.customerId)} aria-current={selected ? 'true' : undefined}>
+      <Avatar name={row.name && /\p{L}/u.test(row.name) ? row.name : '?'} size={40} />
+      <span className="cx">
+        <span className="cr"><b>{label}</b><span className="mono">{ago(row.lastActivityAt)}</span></span>
+        <small>{row.preview?.fromShop && 'You: '}{body}</small>
+        {(row.needsYou || row.inbox?.assignee || unread) && (
+          <span className="tags">
+            {row.needsYou && <Chip tone="sig" dot>{row.waiting === 1 ? 'Waiting on you' : `${row.waiting} waiting on you`}</Chip>}
+            {row.inbox?.assignee && <span className="as">{row.inbox.assignee.name}</span>}
+            {unread && <span className="as">{row.inbox?.unread ? `${row.inbox.unread} unread` : 'Marked unread'}</span>}
+          </span>
         )}
-      >
-        {initials ?? <UserRound className="h-4 w-4" />}
-      </span>
-
-      <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-2">
-          <span
-            className={cn(
-              'truncate text-sm text-text-primary',
-              row.needsYou ? 'font-semibold' : 'font-medium',
-            )}
-          >
-            {label}
-          </span>
-          <span className="shrink-0 text-2xs text-text-muted">{timeAgo(row.lastActivityAt)}</span>
-        </span>
-
-        <span className="mt-0.5 flex items-baseline justify-between gap-2">
-          <span className="truncate text-xs text-text-muted">
-            {row.preview?.fromShop && <span className="text-text-secondary">You: </span>}
-            {preview}
-          </span>
-          {row.needsYou && (
-            <span className="shrink-0 text-2xs font-semibold text-accent">
-              {row.waiting === 1 ? 'Waiting' : `${row.waiting} waiting`}
-            </span>
-          )}
-        </span>
-        {row.inbox && <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-text-secondary">
-          <span className="break-words">{row.inbox.assignee?.name ?? 'Unassigned'}</span>
-          {row.inbox.unread > 0 && <strong>{row.inbox.unread} unread</strong>}
-          {row.inbox.unread === 0 && row.inbox.manuallyUnread && <strong>Marked unread</strong>}
-        </span>}
       </span>
     </button>
   );

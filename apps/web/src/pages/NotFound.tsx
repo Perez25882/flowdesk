@@ -1,10 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/Button';
 import { isAuthenticated } from '@/hooks/useAuth';
-import Logo from '@/components/shared/Logo';
+import { Btn, BtnLink, EmLogo, OrderChip } from '@/components/ember/kit';
+import '@/styles/ember/states.css';
 
 /**
- * A real 404.
+ * A real 404, as the approved mock.
  *
  * The router previously sent every unmatched path to the landing page, so a
  * signed-in owner who mistyped a URL was silently shown a marketing page
@@ -18,48 +18,32 @@ export default function NotFoundPage(): React.JSX.Element {
   const authed = isAuthenticated();
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-background px-5 py-6 sm:px-8">
-      <header>
-        <Link
-          to="/"
-          className="inline-block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <Logo />
-          <span className="sr-only">Flowdesk home</span>
-        </Link>
+    <div className="em-404">
+      <div className="gridbg" aria-hidden="true" />
+      <div className="glow" aria-hidden="true" />
+      <header className="bar">
+        <Link to="/"><EmLogo /><span className="sr-only">Flowdesk home</span></Link>
+        <span className="mono">ERROR 404</span>
       </header>
-
-      <main className="flex flex-1 items-center">
-        <div className="max-w-prose">
-          <p className="fd-figure text-sm font-semibold text-primary">404</p>
-
-          <h1 className="mt-3 text-display-md font-extrabold tracking-tighter text-text-primary">
-            That page does not exist.
-          </h1>
-
-          <p className="mt-4 text-base leading-relaxed text-text-secondary">
-Nothing has been lost. Your orders, payments and customers are where you left them.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button size="lg" onClick={() => navigate(authed ? '/dashboard' : '/')}>
-              {authed ? 'Back to today' : 'Back to the home page'}
-            </Button>
-            <Button variant="link" onClick={() => navigate(-1)}>
-              Go back one page
-            </Button>
-          </div>
+      <div className="tk" aria-hidden="true"><span className="mono">ORDER #404</span><b>This page</b><OrderChip status="CANCELLED" /></div>
+      <main className="c">
+        <div className="n num" aria-hidden="true">404</div>
+        <h1>This page isn’t on the shelf.</h1>
+        <p>The link may be old, or the page has moved. Your orders and chats are where you left them.</p>
+        <div className="acts">
+          {authed ? (
+            <>
+              <BtnLink to="/dashboard" kind="sig" icon="right">Back to today</BtnLink>
+              <Btn kind="ghost" icon={null} onClick={() => navigate(-1)}>Go back one page</Btn>
+            </>
+          ) : (
+            <>
+              <BtnLink to="/" kind="sig" icon="right">Back to Flowdesk home</BtnLink>
+              <BtnLink to="/login" kind="ghost" icon={null}>Go to sign in</BtnLink>
+            </>
+          )}
         </div>
       </main>
-
-      <footer>
-        <p className="text-xs text-text-muted">
-          Still stuck?{' '}
-          <a href="mailto:hello@flowdesk.gh" className="underline underline-offset-[3px]">
-            hello@flowdesk.gh
-          </a>
-        </p>
-      </footer>
     </div>
   );
 }

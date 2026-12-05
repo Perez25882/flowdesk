@@ -47,7 +47,7 @@ export default function CaptureDemo({ className }: { className?: string }): Reac
         <div className="flex items-center gap-2.5 border-b border-border-subtle px-3.5 py-2.5">
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-md bg-text-primary text-2xs font-bold text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-md bg-text-primary text-2xs font-semibold text-white"
           >
             AO
           </span>
@@ -82,7 +82,7 @@ export default function CaptureDemo({ className }: { className?: string }): Reac
       <div className="flex flex-col">
         <div className="flex items-center justify-between border-b border-border-subtle px-3.5 py-2.5">
           <span className="fd-figure text-sm font-semibold text-primary">FD-02214</span>
-          <span className="inline-flex items-center gap-1.5 rounded-sm border border-warning-border bg-warning-muted px-1.5 py-[3px] text-2xs font-bold uppercase tracking-wide text-warning">
+          <span className="inline-flex items-center gap-1.5 rounded-sm border border-warning-border bg-warning-muted px-1.5 py-[3px] text-2xs font-semibold uppercase tracking-wide text-warning">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning" />
             Pending
           </span>
@@ -104,7 +104,7 @@ export default function CaptureDemo({ className }: { className?: string }): Reac
 
         <div className="flex items-baseline justify-between border-t border-border px-3.5 py-3">
           <span className="fd-label">Total</span>
-          <span className="fd-figure text-lg font-bold">GHS {total.toFixed(2)}</span>
+          <span className="fd-figure text-lg font-semibold">GHS {total.toFixed(2)}</span>
         </div>
 
         {/* The wording here is the dashboard's own: `PAYMENT_CONFIDENCE_LABELS`
@@ -117,7 +117,7 @@ export default function CaptureDemo({ className }: { className?: string }): Reac
             </span>
             <span className="truncate text-2xs text-text-muted">Customer says they paid</span>
           </span>
-          <span className="shrink-0 rounded-sm border border-primary-border bg-primary-light px-2 py-1 text-2xs font-bold uppercase tracking-wide text-primary">
+          <span className="shrink-0 rounded-sm border border-primary-border bg-primary-light px-2 py-1 text-2xs font-semibold uppercase tracking-wide text-primary">
             Confirm
           </span>
         </div>

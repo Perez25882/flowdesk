@@ -9,33 +9,26 @@ import type { Readable } from 'node:stream';
 import { env, features } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
 
-// Constructed lazily so the process boots without AWS credentials. When media
+// Constructed lazily so the process boots without storage credentials. When media
 // storage is unconfigured (local development), inbound media is still recorded
 // on the Message row and still reviewed — see `archiveInboundMedia`.
 let s3ClientInstance: S3Client | null = null;
 
 function getS3Client(): S3Client {
   if (!features.mediaStorage) {
-    throw new Error('Media storage is not configured (AWS_* environment variables missing)');
+    throw new Error('Photo storage is not configured (STORAGE_* environment variables missing)');
   }
 
-  // `S3_ENDPOINT` points this same client at any S3-compatible bucket —
-  // Supabase Storage, Cloudflare R2, MinIO. Those address objects path-style
-  // (`<endpoint>/<bucket>/<key>`) rather than putting the bucket in the
-  // hostname, so configuring an endpoint turns path-style on unless the
-  // deployment says otherwise. Left empty, this is an ordinary AWS S3 client
-  // and nothing about the previous behaviour changes.
+  // Supabase Storage through its S3 address, which wants path-style
+  // addressing (`<endpoint>/<bucket>/<key>`).
   s3ClientInstance ??= new S3Client({
-    region: env.AWS_REGION,
+    region: env.STORAGE_REGION,
+    endpoint: env.STORAGE_ENDPOINT as string,
+    forcePathStyle: true,
     credentials: {
-      accessKeyId: env.AWS_ACCESS_KEY_ID as string,
-      secretAccessKey: env.AWS_SECRET_ACCESS_KEY as string,
+      accessKeyId: env.STORAGE_ACCESS_KEY_ID as string,
+      secretAccessKey: env.STORAGE_SECRET_ACCESS_KEY as string,
     },
-    ...(env.S3_ENDPOINT
-      ? { endpoint: env.S3_ENDPOINT, forcePathStyle: env.S3_FORCE_PATH_STYLE ?? true }
-      : env.S3_FORCE_PATH_STYLE
-        ? { forcePathStyle: true }
-        : {}),
   });
 
   return s3ClientInstance;
@@ -53,7 +46,7 @@ export async function uploadBufferToS3(
   signal?: AbortSignal,
   metadata?: Record<string, string>,
 ): Promise<UploadResult> {
-  const bucket = env.AWS_S3_BUCKET as string;
+  const bucket = env.STORAGE_BUCKET as string;
 
   await getS3Client().send(
     new PutObjectCommand({
@@ -74,14 +67,11 @@ export async function uploadBufferToS3(
  *
  * Recorded for diagnostics and for a possible future move to signed URLs; it is
  * never what a browser loads, because the bucket is private and the bytes are
- * streamed back through the API instead (see `getArchivedMedia`). A configured
- * endpoint is addressed path-style, matching the client above.
+ * streamed back through the API instead (see `getArchivedMedia`). Path-style,
+ * matching the client above.
  */
 function objectUrl(bucket: string, key: string): string {
-  if (env.S3_ENDPOINT) {
-    return `${env.S3_ENDPOINT.replace(/\/+$/, '')}/${bucket}/${key}`;
-  }
-  return `https://${bucket}.s3.${env.AWS_REGION}.amazonaws.com/${key}`;
+  return `${(env.STORAGE_ENDPOINT as string).replace(/\/+$/, '')}/${bucket}/${key}`;
 }
 
 interface StoredMediaMetadata {
@@ -93,7 +83,7 @@ interface StoredMediaMetadata {
 
 export async function inspectStoredMedia(key: string, signal: AbortSignal): Promise<StoredMediaMetadata | null> {
   if (!features.mediaStorage) return null;
-  const bucket = env.AWS_S3_BUCKET as string;
+  const bucket = env.STORAGE_BUCKET as string;
   try {
     const result = await getS3Client().send(new HeadObjectCommand({ Bucket: bucket, Key: key }), { abortSignal: signal });
     return { url: objectUrl(bucket, key), contentType: result.ContentType, size: result.ContentLength, metadata: result.Metadata };
@@ -115,7 +105,7 @@ export async function deleteObject(key: string): Promise<void> {
 
   try {
     await getS3Client().send(
-      new DeleteObjectCommand({ Bucket: env.AWS_S3_BUCKET as string, Key: key }),
+      new DeleteObjectCommand({ Bucket: env.STORAGE_BUCKET as string, Key: key }),
     );
   } catch (error: unknown) {
     logger.error({ error, key }, 'Failed to remove an object from storage; it is now orphaned');
@@ -123,7 +113,7 @@ export async function deleteObject(key: string): Promise<void> {
 }
 
 export async function deleteProofObject(key: string): Promise<void> {
-  await getS3Client().send(new DeleteObjectCommand({ Bucket: env.AWS_S3_BUCKET as string, Key: key }),
+  await getS3Client().send(new DeleteObjectCommand({ Bucket: env.STORAGE_BUCKET as string, Key: key }),
     { abortSignal: AbortSignal.timeout(8_000) });
 }
 
@@ -254,7 +244,7 @@ export async function getArchivedMedia(key: string): Promise<ArchivedMedia | nul
 
   try {
     const object = await getS3Client().send(
-      new GetObjectCommand({ Bucket: env.AWS_S3_BUCKET as string, Key: key }),
+      new GetObjectCommand({ Bucket: env.STORAGE_BUCKET as string, Key: key }),
     );
 
     if (!object.Body) return null;

@@ -26,8 +26,8 @@ const Layout = lazy(() => import('@/components/shared/Layout'));
 const DashboardPage = lazy(() => import('@/pages/Dashboard'));
 const OrdersPage = lazy(() => import('@/pages/Orders'));
 const CustomersPage = lazy(() => import('@/pages/Customers'));
-const CustomerProfilePage = lazy(() => import('@/pages/CustomerProfile'));
 const ProductsPage = lazy(() => import('@/pages/Products'));
+const JobsPage = lazy(() => import('@/pages/Jobs'));
 const PaymentsPage = lazy(() => import('@/pages/Payments'));
 const MessagesPage = lazy(() => import('@/pages/Messages'));
 const StaffPage = lazy(() => import('@/pages/Staff'));
@@ -113,6 +113,18 @@ export default function App(): React.JSX.Element {
             {/* Inside the guard but outside the Layout: it is a full-page
                 step, not a screen of the dashboard, and wrapping it in the
                 sidebar would invite someone to wander off mid-verification. */}
+            {/* Setup is the same kind of full-page step, as the approved mock draws it. */}
+            <Route
+              path="/setup"
+              element={
+                <RequireAuth>
+                  <ErrorBoundary label="Business setup">
+                    <SetupPage />
+                  </ErrorBoundary>
+                </RequireAuth>
+              }
+            />
+
             <Route
               path="/verify-email"
               element={
@@ -132,10 +144,9 @@ export default function App(): React.JSX.Element {
               }
             >
               <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/setup" element={<SetupPage />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/customers" element={<CustomersPage />} />
-              <Route path="/customers/:id" element={<CustomerProfilePage />} />
+              <Route path="/customers/:id" element={<CustomersPage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/payments" element={<PaymentsPage />} />
               <Route path="/reports" element={<ReportsPage />} />
@@ -144,6 +155,7 @@ export default function App(): React.JSX.Element {
                   resolve rather than 404, the page explains the empty state
                   better than a wrong-turn screen does. */}
               <Route path="/bookings" element={<BookingsPage />} />
+              <Route path="/jobs" element={<JobsPage />} />
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/staff" element={<StaffPage />} />
               <Route path="/settings" element={<SettingsPage />} />

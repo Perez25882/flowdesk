@@ -10,7 +10,7 @@ import AuthShell, {
   validateEmailShape,
   type FieldErrors,
 } from '@/components/auth/AuthShell';
-import { cn } from '@/lib/utils';
+import { Icon } from '@/components/ember/kit';
 
 type Mode = 'owner' | 'staff';
 type Field = 'email' | 'phone' | 'password';
@@ -128,34 +128,21 @@ export default function LoginPage(): React.JSX.Element {
 
   return (
     <AuthShell
-      title="Log in"
+      title="Sign in to your desk."
       subtitle={
         mode === 'owner'
-          ? 'Orders, payments and customers, in one place.'
-          : 'Use the number your manager invited.'
+          ? 'Owners sign in with email. Staff use the phone number the owner added to the team.'
+          : 'Use the phone number your manager added to the team.'
       }
       footer={
         mode === 'owner' ? (
           <>
-            New to Flowdesk?{' '}
-            <Link
-              to="/register"
-              className="font-semibold text-primary underline decoration-primary/30 underline-offset-[3px] hover:decoration-primary"
-            >
-              Create an account
-            </Link>
+            New to Flowdesk? <Link to="/register">Start a 14-day trial</Link>
           </>
         ) : undefined
       }
     >
-      {/* An underlined segmented control rather than a filled pill. The filled
-          version put a solid brand-green block directly above the submit
-          button, so two things on a four-element form looked like the action. */}
-      <div
-        role="tablist"
-        aria-label="Account type"
-        className="mb-6 flex gap-1 border-b border-border"
-      >
+      <div role="tablist" aria-label="Account type" className="tabs">
         {(['owner', 'staff'] as const).map((option) => (
           <button
             key={option}
@@ -163,20 +150,9 @@ export default function LoginPage(): React.JSX.Element {
             type="button"
             aria-selected={mode === option}
             onClick={() => switchMode(option)}
-            className={cn(
-              'relative px-3 pb-2.5 text-sm font-medium transition-colors duration-fast ease-out',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-              mode === option ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary',
-            )}
           >
+            <Icon name={option === 'owner' ? 'team' : 'phone'} size={16} />
             {option === 'owner' ? 'Business owner' : 'Staff member'}
-            <span
-              aria-hidden="true"
-              className={cn(
-                'absolute inset-x-0 -bottom-px h-0.5 rounded-full transition-opacity duration-fast ease-out',
-                mode === option ? 'bg-primary opacity-100' : 'opacity-0',
-              )}
-            />
           </button>
         ))}
       </div>
@@ -187,6 +163,7 @@ export default function LoginPage(): React.JSX.Element {
             id="email"
             label="Email"
             type="email"
+            icon="mail"
             inputMode="email"
             autoComplete="email"
             value={email}
@@ -205,6 +182,7 @@ export default function LoginPage(): React.JSX.Element {
             id="phone"
             label="Phone number"
             type="tel"
+            icon="phone"
             inputMode="tel"
             autoComplete="tel"
             value={phone}
@@ -224,6 +202,7 @@ export default function LoginPage(): React.JSX.Element {
           id="password"
           label="Password"
           type="password"
+          icon="lock"
           autoComplete="current-password"
           value={password}
           onChange={(value) => {
@@ -233,19 +212,9 @@ export default function LoginPage(): React.JSX.Element {
           onBlur={() => handleBlur('password', password)}
           inputRef={passwordRef}
           error={shown.password}
+          labelEnd={mode === 'owner' ? <Link to="/forgot-password">Forgot it?</Link> : undefined}
           required
         />
-
-        {mode === 'owner' && (
-          <div className="mb-4 -mt-1">
-            <Link
-              to="/forgot-password"
-              className="text-sm text-text-secondary underline decoration-border-strong underline-offset-[3px] hover:text-text-primary"
-            >
-              Forgot your password?
-            </Link>
-          </div>
-        )}
 
         <AuthError message={split.formError} />
 

@@ -8,8 +8,9 @@ import { cn } from '@/lib/utils';
  * invisible to colour-blind users and washes out on a cheap screen in
  * sunlight, which is exactly where this product is used.
  *
- * Squared rather than pill-shaped: a pill reads as a marketing badge, a
- * rectangle reads as a record field. This is a ledger.
+ * Ember: a soft pill on a tint, sentence case, no rule around it. The tint
+ * and the label carry the state; a border on top was a third signal saying
+ * the same thing.
  */
 
 export type BadgeTone =
@@ -22,14 +23,13 @@ export type BadgeTone =
   | 'processing';
 
 const TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-surface-sunken text-text-secondary border-border',
-  primary: 'bg-primary-light text-primary border-primary-border',
-  success: 'bg-success-muted text-success border-success-border',
-  warning: 'bg-warning-muted text-warning border-warning-border',
-  danger: 'bg-danger-muted text-danger border-danger-border',
-  info: 'bg-info-muted text-info border-info-border',
-  processing:
-    'bg-[var(--color-processing-muted)] text-[var(--color-status-processing)] border-[var(--color-processing-border)]',
+  neutral: 'bg-surface-sunken text-text-secondary',
+  primary: 'bg-primary-light text-primary',
+  success: 'bg-success-muted text-success',
+  warning: 'bg-warning-muted text-warning',
+  danger: 'bg-danger-muted text-danger',
+  info: 'bg-info-muted text-info',
+  processing: 'bg-[var(--color-processing-muted)] text-[var(--color-status-processing)]',
 };
 
 const DOT_TONES: Record<BadgeTone, string> = {
@@ -59,8 +59,8 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-[3px]',
-        'text-2xs font-semibold uppercase tracking-wide whitespace-nowrap',
+        'inline-flex h-6 items-center gap-1.5 rounded-full border border-transparent px-2.5',
+        'text-xs font-medium whitespace-nowrap',
         TONES[tone],
         className,
       )}

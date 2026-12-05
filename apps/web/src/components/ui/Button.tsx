@@ -13,15 +13,22 @@ import { cn } from '@/lib/utils';
  * Press feedback is a 0.97 scale over 100ms. It is the cheapest way to make an
  * interface feel like it is actually listening, and it is the one animation
  * here that fires on every single interaction, so it has to be fast.
+ *
+ * Ember shape: a pill. A trailing icon sits in its own circle flush with the
+ * right edge and nudges forward on hover, so the arrow reads as the action.
  */
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link';
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger' | 'link';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-contrast hover:bg-primary-hover active:bg-primary-active',
+  primary:
+    'bg-primary text-primary-contrast shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_24px_-12px_rgba(12,12,13,0.6)] hover:bg-primary-hover active:bg-primary-active',
+  // Ink text on the signal orange: white on it fails AA (2.9:1), ink clears 6.3:1.
+  accent:
+    'bg-accent text-accent-contrast shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_30px_-10px_rgba(255,90,31,0.6)] hover:bg-accent-hover',
   secondary:
-    'bg-surface text-text-primary border border-border hover:bg-surface-hover hover:border-border-strong',
+    'bg-surface text-text-primary shadow-[inset_0_0_0_1px_var(--color-border-strong)] hover:bg-surface-hover',
   ghost: 'bg-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary',
   danger: 'bg-danger text-white hover:brightness-[0.93] active:brightness-[0.88]',
   link: 'bg-transparent text-primary underline decoration-primary/30 underline-offset-[3px] hover:decoration-primary p-0 h-auto',
@@ -32,9 +39,21 @@ const VARIANTS: Record<ButtonVariant, string> = {
  * dense desktop toolbars only, never for a primary action on mobile.
  */
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-2.5 text-sm gap-1.5',
-  md: 'h-11 px-4 text-base gap-2',
-  lg: 'h-12 px-6 text-md gap-2',
+  sm: 'h-8 px-3 text-sm gap-1.5',
+  md: 'h-11 px-5 text-base gap-2',
+  lg: 'h-[50px] px-6 text-md gap-2.5',
+};
+
+/** With a trailing icon the circle sits flush, so the right padding shrinks. */
+const ICON_PAD: Record<ButtonSize, string> = { sm: 'pr-1', md: 'pr-1.5', lg: 'pr-1.5' };
+const ICON_CIRCLE: Record<ButtonSize, string> = { sm: 'h-6 w-6', md: 'h-8 w-8', lg: 'h-[38px] w-[38px]' };
+const ICON_FILL: Record<ButtonVariant, string> = {
+  primary: 'bg-white/[0.13]',
+  accent: 'bg-black/[0.08]',
+  secondary: 'bg-background',
+  ghost: 'bg-primary/[0.06]',
+  danger: 'bg-white/20',
+  link: '',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -87,7 +106,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       // Tells assistive tech the control is busy rather than simply broken.
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-md font-semibold',
+        'group inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium tracking-tight',
         // Named properties, never `all`: transitioning `all` animates layout
         // properties by accident and costs frames on a low-end phone.
         'transition-[background-color,border-color,color,transform,filter] duration-fast ease-out',
@@ -96,6 +115,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         'disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none',
         VARIANTS[variant],
         variant === 'link' ? '' : SIZES[size],
+        variant !== 'link' && trailingIcon && !isLoading && ICON_PAD[size],
         fullWidth && 'w-full',
         className,
       )}
@@ -103,7 +123,20 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     >
       {isLoading ? <Spinner /> : leadingIcon}
       {children}
-      {!isLoading && trailingIcon}
+      {!isLoading && trailingIcon && variant !== 'link' && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'ml-1 inline-flex shrink-0 items-center justify-center rounded-full',
+            'transition-transform duration-slow ease-drawer group-hover:translate-x-0.5',
+            ICON_CIRCLE[size],
+            ICON_FILL[variant],
+          )}
+        >
+          {trailingIcon}
+        </span>
+      )}
+      {!isLoading && variant === 'link' && trailingIcon}
     </button>
   );
 });

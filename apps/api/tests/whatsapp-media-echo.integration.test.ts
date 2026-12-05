@@ -157,11 +157,10 @@ describe.skipIf(!databaseUrl || !redisUrl)(
       process.env.DATABASE_URL = databaseUrl!;
       process.env.REDIS_URL = redisUrl!;
       process.env.META_WEBHOOK_SECRET = secret;
-      process.env.S3_ENDPOINT = origin;
-      process.env.S3_FORCE_PATH_STYLE = 'true';
-      process.env.AWS_ACCESS_KEY_ID = 'g106-synthetic-key';
-      process.env.AWS_SECRET_ACCESS_KEY = 'g106-synthetic-secret';
-      process.env.AWS_S3_BUCKET = 'g106';
+      process.env.STORAGE_ENDPOINT = origin;
+      process.env.STORAGE_ACCESS_KEY_ID = 'g106-synthetic-key';
+      process.env.STORAGE_SECRET_ACCESS_KEY = 'g106-synthetic-secret';
+      process.env.STORAGE_BUCKET = 'g106';
       ({ prisma } = await import('../src/config/database.js'));
       await prisma.$connect();
       ({ disconnectRedis } = await import('../src/config/redis.js'));

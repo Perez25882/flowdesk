@@ -6,6 +6,7 @@ import type {
   StockAlertPayload,
 } from '@flowdesk/shared';
 import { SSEManager } from './sse.manager.js';
+import { queueOwnerAlert } from '../../modules/alerts/alerts.queue.js';
 
 // The payload shapes live in `@flowdesk/shared` so the dashboard consumes the
 // same declarations the API emits. Re-exported here so existing importers do
@@ -37,6 +38,8 @@ export function emitMessageFlagged(businessId: string, payload: MessageFlaggedPa
     type: 'message.flagged',
     payload: payload as unknown as Record<string, unknown>,
   });
+  // Every path that flags a chat for the owner passes here; the job id keeps it to one alert per message.
+  if (payload.requiresReview) void queueOwnerAlert(businessId, 'needs_you', payload.messageId);
 }
 
 export function emitStockAlert(businessId: string, payload: StockAlertPayload): void {

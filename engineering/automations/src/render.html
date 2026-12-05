@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>flow</title>
+<style>
+  :root { --ink:#0C0C0D; --paper:#F4F2EE; --mute:#6B6A66; --line:#E4E1DB; --sig:#FF5A1F; --sigt:#FFE9E0; --ok:#16703A; --okt:#E5F3EA; --warn:#8A5A00; --warnt:#FFF3D6; --bad:#B3261E; --badt:#FCE4E2; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: 'Geist', 'Segoe UI', system-ui, sans-serif; background:var(--paper); color:var(--ink); width:1400px; }
+  .mono { font-family: 'Geist Mono', Consolas, monospace; }
+  #page { padding:56px 64px 48px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; gap:40px; margin-bottom:34px; }
+  .kick { font-size:12px; letter-spacing:.12em; color:var(--mute); }
+  h1 { font-size:44px; font-weight:600; letter-spacing:-.045em; line-height:1; margin-top:10px; }
+  .sub { font-size:16px; color:var(--mute); margin-top:12px; max-width:760px; line-height:1.45; }
+  .verdict { flex:none; width:340px; padding:16px 18px; border-radius:20px; background:#fff; box-shadow:0 0 0 1px var(--line); }
+  .verdict .v { display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:15px; padding:5px 12px; border-radius:99px; }
+  .v.ok { background:var(--okt); color:var(--ok); } .v.warn { background:var(--warnt); color:var(--warn); } .v.bad { background:var(--badt); color:var(--bad); }
+  .verdict p { font-size:13px; color:var(--mute); margin-top:10px; line-height:1.45; }
+  .grid { display:grid; grid-template-columns: 1fr 320px; gap:28px; align-items:start; }
+  .spine { display:flex; flex-direction:column; align-items:stretch; }
+  .node { position:relative; background:#fff; border-radius:18px; padding:14px 18px; box-shadow:0 1px 2px rgba(12,12,13,.05), 0 0 0 1px var(--line); }
+  .node b { font-size:15.5px; font-weight:600; letter-spacing:-.01em; }
+  .node p { font-size:13px; color:var(--mute); margin-top:4px; line-height:1.4; }
+  .node .f { font-size:11px; color:#9A9892; margin-top:6px; }
+  .node.trig { background:var(--ink); color:#fff; box-shadow:none; }
+  .node.trig p { color:rgba(255,255,255,.65); } .node.trig .f { color:rgba(255,255,255,.4); }
+  .node.trig .tag { display:inline-block; font-size:10.5px; letter-spacing:.1em; background:var(--sig); color:#fff; padding:3px 8px; border-radius:99px; margin-bottom:8px; }
+  .node.end { border-radius:99px; padding:10px 18px; }
+  .node.end.ok { background:var(--okt); box-shadow:none; } .node.end.ok b { color:var(--ok); }
+  .node.end.sig { background:var(--sigt); box-shadow:none; } .node.end.sig b { color:#B53A0C; }
+  .node.end.stop { background:#EAE8E3; box-shadow:none; } .node.end.stop b { color:#55544F; }
+  .node.guard { box-shadow:0 0 0 1.5px var(--sig); }
+  .arrow { height:26px; display:flex; justify-content:center; }
+  .arrow i { width:2px; background:#C9C6BF; position:relative; }
+  .arrow i:after { content:''; position:absolute; bottom:-1px; left:-4px; border:5px solid transparent; border-top:6px solid #C9C6BF; border-bottom:0; }
+  .q { align-self:center; display:flex; align-items:center; gap:10px; background:var(--warnt); color:#5C3D00; padding:10px 18px; border-radius:14px; font-weight:600; font-size:14.5px; box-shadow:0 0 0 1px #F2DCA6; }
+  .q:before { content:'?'; width:22px; height:22px; border-radius:7px; background:#F4B455; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .arms { display:flex; gap:14px; align-items:stretch; }
+  .arm { flex:1; min-width:0; display:flex; flex-direction:column; padding:12px; border-radius:20px; background:rgba(12,12,13,.03); box-shadow:inset 0 0 0 1px rgba(12,12,13,.05); }
+  .arm .lab { align-self:flex-start; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:99px; background:#fff; box-shadow:0 0 0 1px var(--line); margin-bottom:10px; }
+  .arm .arrow { height:18px; }
+  .side h3 { font-size:12px; letter-spacing:.12em; color:var(--mute); font-weight:500; margin:0 0 10px; }
+  .side ul { list-style:none; display:flex; flex-direction:column; gap:8px; margin-bottom:26px; }
+  .side li { background:#fff; border-radius:14px; padding:10px 14px; font-size:13px; line-height:1.4; box-shadow:0 0 0 1px var(--line); }
+  .side li.r { box-shadow:0 0 0 1.5px #F2B8A2; background:#FFF8F5; }
+  footer { margin-top:30px; font-size:11.5px; color:#9A9892; display:flex; justify-content:space-between; gap:24px; }
+  footer span:last-child { flex:none; }
+</style></head>
+<body><div id="page"></div>
+<script src="data.js"></script>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]));
+const arrow = '<div class="arrow"><i></i></div>';
+function node(n) {
+  if (n.q) return `<div class="q">${esc(n.q)}</div>` + arrow + `<div class="arms">${n.arms.map(arm).join('')}</div>`;
+  const cls = ['node', n.kind || '', n.tone || ''].join(' ');
+  return `<div class="${cls}">${n.tag ? `<span class="tag mono">${esc(n.tag)}</span><br>` : ''}<b>${esc(n.t)}</b>${n.p ? `<p>${esc(n.p)}</p>` : ''}${n.f ? `<div class="f mono">${esc(n.f)}</div>` : ''}</div>`;
+}
+const chain = (list) => list.map(node).join(arrow);
+const arm = (a) => `<div class="arm"><span class="lab">${esc(a.label)}</span>${chain(a.steps)}</div>`;
+const id = new URLSearchParams(location.search).get('id');
+const w = FLOWS.find((x) => x.id === id);
+const vClass = { works: 'ok', partial: 'warn', off: 'bad' }[w.status.v];
+const vText = { works: 'Works · tests pass', partial: 'Works, with gaps', off: 'Off by default' }[w.status.v];
+document.getElementById('page').innerHTML = `
+  <header><div><div class="kick mono">FLOWDESK · AUTOMATION ${FLOWS.indexOf(w) + 1} OF ${FLOWS.length}</div><h1>${esc(w.title)}</h1><p class="sub">${esc(w.sub)}</p></div>
+    <div class="verdict"><span class="v ${vClass}">${vText}</span><p>${esc(w.status.note)}</p></div></header>
+  <div class="grid"><div class="spine">${chain(w.flow)}</div>
+    <aside class="side">${w.side.map((s) => `<h3 class="mono">${esc(s.h)}</h3><ul>${s.items.map((i) => `<li class="${i.startsWith('!') ? 'r' : ''}">${esc(i.replace(/^!/, ''))}</li>`).join('')}</ul>`).join('')}</aside></div>
+  <footer class="mono"><span>Read from the code in apps/api/src · ${esc(w.src)}</span><span>Orange outline = a safety check · red-edged note = a gap</span></footer>`;
+</script></body></html>

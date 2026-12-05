@@ -1,0 +1,54 @@
+/* Reports, ported from the approved mock (batchd.mjs reports). */
+.em-rep {
+  & :is(a, button):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  & .card { border-radius: 24px; background: #fff; padding: 22px 24px; box-shadow: 0 1px 2px rgba(12, 12, 13, 0.04), 0 20px 40px -30px rgba(12, 12, 13, 0.3); min-width: 0; }
+  & .mu { color: var(--mute); }
+  & .hd { display: flex; align-items: center; gap: 8px; color: var(--mute); font-size: 13.5px; font-weight: 500; }
+  & .hd .rt { margin-left: auto; font-size: 11px; }
+  & .hd.h3 { color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
+  & .hd.h3 .rt { color: var(--mute); font-weight: 400; letter-spacing: 0.04em; }
+  & .big { font-size: 46px; font-weight: 300; letter-spacing: -0.055em; line-height: 1; margin-top: 14px; }
+  & .big sup { font-size: 14px; font-weight: 500; color: var(--mute); vertical-align: top; position: relative; top: 7px; margin-right: 5px; letter-spacing: 0; }
+  & .big span { color: var(--mute2); }
+  & .rg { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  & .mi { grid-column: span 8; padding-bottom: 0; overflow: hidden; }
+  & .mi .fig { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  & .mi .chart { margin: 26px -24px 0; }
+  & .ax { display: flex; justify-content: space-between; color: var(--mute2); font-size: 11px; margin: 8px 0 16px; }
+  & .mi .ax { margin: -24px 0 18px; position: relative; }
+  & .ba { grid-column: span 4; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  & .st { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(12, 12, 13, 0.04); flex: 1; }
+  & .st .i { width: 40px; height: 40px; border-radius: 12px; background: var(--paper); display: flex; align-items: center; justify-content: center; flex: none; }
+  & .st > div { min-width: 0; }
+  & .st b { display: block; font-size: 26px; font-weight: 300; letter-spacing: -0.05em; }
+  & .st small { color: var(--mute); font-size: 13px; }
+  & .st .chip { margin-left: auto; flex: none; }
+  & .st.dk { background: var(--ink); color: #fff; }
+  & .st.dk .i { background: var(--sig); color: #fff; }
+  & .st.dk small { color: rgba(255, 255, 255, 0.6); }
+  & .ws { grid-column: span 7; }
+  & .od { grid-column: span 5; }
+  & .sold { display: grid; grid-template-columns: 28px minmax(0, 1fr) 60px 110px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+  & .sold b { font-weight: 500; }
+  & .sold .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  & .sold .bar { height: 6px; border-radius: 9px; background: var(--paper2); overflow: hidden; margin-top: 6px; }
+  & .sold .bar i { display: block; height: 100%; background: var(--ink); border-radius: 9px; }
+  & .sold:first-child .bar i { background: var(--sig); }
+  & .r { text-align: right; }
+  & .msg { padding: 18px 0 4px; color: var(--mute); font-size: 14px; }
+  & p.err { margin-bottom: 16px; color: var(--mute); font-size: 14px; }
+  & p.err button { text-decoration: underline; color: var(--ink); }
+}
+
+@media (max-width: 1279px) {
+  .em-rep .mi, .em-rep .ws, .em-rep .od { grid-column: 1 / -1; }
+  .em-rep .ba { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .em-rep .ba { grid-template-columns: minmax(0, 1fr); }
+  .em-rep .big { font-size: 36px; }
+  .em-rep .card { padding: 18px; }
+  .em-rep .mi .chart { margin: 22px -18px 0; }
+  .em-rep .sold { grid-template-columns: 22px minmax(0, 1fr) auto; }
+  .em-rep .sold .q { display: none; }
+}

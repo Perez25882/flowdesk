@@ -117,11 +117,9 @@ const envSchema = z.object({
   // ── AI / Intent classification ──────────────────────────────────────────
   // Absent = rule engine only. The rule engine handles ~80% of traffic, so the
   // pipeline stays functional; ambiguous messages fall through to review.
-  AI_PROVIDER: z.enum(['anthropic', 'nvidia', 'groq']).default('anthropic'),
+  AI_PROVIDER: z.enum(['anthropic', 'groq']).default('anthropic'),
   ANTHROPIC_API_KEY: optionalString,
-  NVIDIA_API_KEY: optionalString,
   GROQ_API_KEY: optionalString,
-  NVIDIA_MODEL: z.string().min(1).default('meta/llama-3.1-8b-instruct'),
   HAIKU_FALLBACK_ENABLED: booleanFromString.default(true),
   HAIKU_CONFIDENCE_THRESHOLD: z.coerce
     .number()
@@ -158,33 +156,20 @@ const envSchema = z.object({
   // Caps reasoning AND the reply together, so it needs room for both.
   ASSISTANT_MAX_TOKENS: z.coerce.number().int().min(512).max(16_000).default(2_048),
 
-  // ── Object storage (media) ──────────────────────────────────────────────
-  // Absent = inbound media is recorded but not archived. Meta media URLs
-  // expire in ~5 minutes, so production requires this.
+  // ── Photo storage (Supabase Storage) ────────────────────────────────────
+  // Product photos, MoMo screenshots, proof of delivery. Absent = inbound media
+  // is recorded but not archived. Meta media URLs expire in ~5 minutes, so
+  // production requires this.
   //
-  // The variables are still named AWS_* because that is what every deployment
-  // already sets, but the client speaks plain S3 and therefore also speaks to
-  // any S3-compatible bucket. Point S3_ENDPOINT at one — Supabase Storage,
-  // Cloudflare R2, MinIO — and the same three credentials work unchanged.
-  AWS_ACCESS_KEY_ID: optionalString,
-  AWS_SECRET_ACCESS_KEY: optionalString,
-  AWS_REGION: z.string().min(1).default('eu-west-1'),
-  AWS_S3_BUCKET: optionalString,
-  /**
-   * Base endpoint of an S3-compatible service. Empty means real AWS S3.
-   *
-   * Supabase: https://<project-ref>.storage.supabase.co/storage/v1/s3
-   * with AWS_REGION set to the project's region and the access key pair taken
-   * from Storage → S3 access keys (NOT the anon or service-role JWT).
-   */
-  S3_ENDPOINT: optionalString,
-  /**
-   * Path-style addressing (`<endpoint>/<bucket>/<key>`) rather than putting the
-   * bucket in the hostname. Required by Supabase, R2 and MinIO; AWS deprecated
-   * it, so it defaults off and is turned on automatically whenever an endpoint
-   * is configured.
-   */
-  S3_FORCE_PATH_STYLE: z.coerce.boolean().optional(),
+  // Spoken to over Supabase Storage's S3 address:
+  //   STORAGE_ENDPOINT=https://<project-ref>.storage.supabase.co/storage/v1/s3
+  //   STORAGE_REGION=the project's region
+  //   the key pair from Storage → S3 access keys (NOT the anon or service-role key)
+  STORAGE_ENDPOINT: optionalString,
+  STORAGE_REGION: z.string().min(1).default('eu-central-1'),
+  STORAGE_BUCKET: optionalString,
+  STORAGE_ACCESS_KEY_ID: optionalString,
+  STORAGE_SECRET_ACCESS_KEY: optionalString,
 
   // ── Email ───────────────────────────────────────────────────────────────
   RESEND_API_KEY: optionalString,
@@ -193,6 +178,14 @@ const envSchema = z.object({
     .email('RESEND_FROM_EMAIL must be a valid email address')
     .optional()
     .or(z.literal('').transform(() => undefined)),
+
+  // ── Phone alerts (Web Push) ─────────────────────────────────────────────
+  // Generate once with `npx web-push generate-vapid-keys`. Changing the pair
+  // signs every owner's phone out of alerts until they turn them on again.
+  VAPID_PUBLIC_KEY: optionalString,
+  VAPID_PRIVATE_KEY: optionalString,
+  /** `mailto:` or `https:` contact the push services can reach about abuse. */
+  VAPID_SUBJECT: optionalString,
 
   // ── Billing ─────────────────────────────────────────────────────────────
   PAYSTACK_SECRET_KEY: optionalString,
@@ -272,6 +265,8 @@ export interface Features {
   mediaStorage: boolean;
   /** Transactional email can be sent. */
   email: boolean;
+  /** Owners can turn on alerts on their phone (Web Push). */
+  push: boolean;
   /** Subscription billing is available. */
   billing: boolean;
   /** Errors are reported to Sentry. */
@@ -318,14 +313,15 @@ function computeFeatures(parsed: Env): Features {
       Boolean(
         {
           anthropic: parsed.ANTHROPIC_API_KEY,
-          nvidia: parsed.NVIDIA_API_KEY,
           groq: parsed.GROQ_API_KEY,
         }[parsed.AI_PROVIDER],
       ),
     mediaStorage: Boolean(
-      parsed.AWS_ACCESS_KEY_ID && parsed.AWS_SECRET_ACCESS_KEY && parsed.AWS_S3_BUCKET,
+      parsed.STORAGE_ENDPOINT && parsed.STORAGE_BUCKET &&
+        parsed.STORAGE_ACCESS_KEY_ID && parsed.STORAGE_SECRET_ACCESS_KEY,
     ),
     email: Boolean(parsed.RESEND_API_KEY && parsed.RESEND_FROM_EMAIL),
+    push: Boolean(parsed.VAPID_PUBLIC_KEY && parsed.VAPID_PRIVATE_KEY && parsed.VAPID_SUBJECT),
     billing: Boolean(parsed.PAYSTACK_SECRET_KEY && parsed.PAYSTACK_PUBLIC_KEY),
     errorReporting: Boolean(parsed.SENTRY_DSN),
   };
@@ -360,7 +356,7 @@ function assertProductionIntegrations(parsed: Env, flags: Features): void {
     );
   }
   if (!flags.mediaStorage) {
-    missing.push('media storage (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_S3_BUCKET)');
+    missing.push('photo storage (STORAGE_ENDPOINT, STORAGE_BUCKET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY)');
   }
   if (!flags.billing) {
     missing.push('billing (PAYSTACK_SECRET_KEY, PAYSTACK_PUBLIC_KEY)');

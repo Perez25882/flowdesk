@@ -1,0 +1,72 @@
+/* Team, ported from the approved mock (batchd.mjs team). */
+.em-team {
+  & :is(a, button, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  & .card { border-radius: 24px; background: #fff; box-shadow: 0 1px 2px rgba(12, 12, 13, 0.04), 0 20px 40px -30px rgba(12, 12, 13, 0.3); min-width: 0; }
+  & .shellc { padding: 8px; border-radius: 30px; background: rgba(12, 12, 13, 0.035); box-shadow: inset 0 0 0 1px rgba(12, 12, 13, 0.05); min-width: 0; }
+  & .mu { color: var(--mute); }
+  & .h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
+  & .tw { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+  & .list { padding: 8px 10px; }
+  & .seats { display: flex; align-items: center; gap: 14px; margin: 4px 8px 14px; min-height: 30px; }
+  & .seats .h3 { margin-right: auto; }
+  & .seats > span.mu { font-size: 13px; }
+  & .meter { width: 160px; height: 6px; border-radius: 99px; background: var(--paper2); overflow: hidden; }
+  & .meter i { display: block; height: 100%; border-radius: 99px; background: var(--sig); }
+  & .scroll { overflow-x: auto; }
+  & table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  & th { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 400; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute2); text-align: left; white-space: nowrap; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+  & td { padding: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  & tr:last-child td { border: 0; }
+  & tr.off td:not(:last-child) { opacity: 0.45; }
+  & .r { text-align: right; }
+  & .who { display: flex; align-items: center; gap: 11px; }
+  & .who b { display: block; font-weight: 500; }
+  & .who small { display: block; color: var(--mute); font-size: 12.5px; }
+  & .see { font-size: 13px; color: var(--mute); }
+  & .when { font-size: 12px; color: var(--mute); }
+  & .act { font-size: 13px; color: var(--mute); padding: 6px 10px; border-radius: 99px; }
+  & .act:hover { background: var(--paper); color: var(--ink); }
+  & .act.out:hover { background: #fbe3dc; color: #a3361b; }
+  & .act:disabled { opacity: 0.5; }
+  & .msg { padding: 28px 12px; color: var(--mute); font-size: 14px; }
+  & .msg b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+  & .err { padding: 0 12px 12px; color: #a3361b; font-size: 13.5px; }
+  & .inv { padding: 8px; border-radius: 30px; background: rgba(255, 90, 31, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 90, 31, 0.22); }
+  & .inv .card { padding: 26px; }
+  & .inv h2 { font-size: 24px; font-weight: 500; letter-spacing: -0.045em; }
+  & .inv .lead { font-size: 14px; margin-top: 6px; }
+  & .f { margin-top: 14px; display: block; border: 0; padding: 0; }
+  & .f .lb { display: block; font-size: 13.5px; font-weight: 500; margin-bottom: 7px; padding: 0; }
+  & .in { display: flex; align-items: center; gap: 11px; height: 50px; padding: 0 15px; border-radius: 15px; background: #fff; box-shadow: inset 0 0 0 1px var(--line2); font-size: 15px; transition: box-shadow 0.15s ease; }
+  & .in:focus-within { box-shadow: inset 0 0 0 1.5px var(--sig), 0 0 0 5px rgba(255, 90, 31, 0.14); }
+  & .in input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; }
+  & .in input::placeholder { color: var(--mute2); }
+  & .cc { padding-right: 11px; border-right: 1px solid var(--line2); font-weight: 500; }
+  & .roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  & .roles label { position: relative; padding: 12px 10px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line2); font-size: 13px; font-weight: 500; text-align: center; cursor: pointer; transition: background-color 0.15s ease; }
+  & .roles label:hover { background: var(--paper); }
+  & .roles input { position: absolute; opacity: 0; pointer-events: none; }
+  & .roles label:has(input:checked) { background: var(--ink); color: #fff; box-shadow: none; }
+  & .roles label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  & .roles small { display: block; font-weight: 400; font-size: 11.5px; color: var(--mute); margin-top: 2px; }
+  & .roles label:has(input:checked) small { color: rgba(255, 255, 255, 0.6); }
+  & .scope { margin-top: 8px; font-size: 12.5px; color: var(--mute); }
+  & .how { margin-top: 16px; padding: 14px; border-radius: 16px; background: var(--paper); font-size: 13px; color: var(--mute); display: flex; gap: 10px; align-items: flex-start; }
+  & .how .em-ic { flex: none; margin-top: 1px; }
+  & .send { margin-top: 18px; }
+  & .sent { margin-top: 12px; font-size: 13.5px; color: #1f7a45; }
+}
+
+@media (max-width: 1279px) {
+  .em-team .tw { grid-template-columns: minmax(0, 1fr); }
+  .em-team .inv { max-width: 560px; }
+}
+@media (max-width: 767px) {
+  .em-team .seats { flex-wrap: wrap; }
+  .em-team .meter { width: 100%; }
+  .em-team .hide-sm { display: none; }
+  .em-team td, .em-team th { padding-left: 8px; padding-right: 8px; }
+  .em-team .inv .card { padding: 20px; }
+  .em-team .who .av { display: none; }
+  .em-team .act { padding: 6px 4px; }
+}

@@ -1,14 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { MessagesSquare } from 'lucide-react';
-import PageHeader from '@/components/shared/PageHeader';
-import EmptyState from '@/components/shared/EmptyState';
-import SearchInput from '@/components/ui/SearchInput';
-import { Tabs, type TabOption } from '@/components/ui/Tabs';
 import { SkeletonRows } from '@/components/ui/Skeleton';
-import { Button } from '@/components/ui/Button';
 import ConversationList from '@/components/messages/ConversationList';
 import ConversationThread from '@/components/messages/ConversationThread';
+import CustomerContext from '@/components/messages/CustomerContext';
 import {
   useConversations,
   useInboxRealtime,
@@ -18,28 +13,19 @@ import {
   type InboxFilter,
   type Thread,
 } from '@/hooks/useConversations';
+import { useBadges } from '@/hooks/useBadges';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { cn } from '@/lib/utils';
 import CommercePanel from '@/components/shared/CommercePanel';
 import { isOwner } from '@/hooks/useAuth';
 import { ApiError } from '@/lib/api';
-
-const FILTERS: readonly TabOption<InboxFilter>[] = [
-  { value: 'all', label: 'All' },
-  { value: 'needs_you', label: 'Needs you' },
-  { value: 'unread', label: 'Unread' },
-];
+import { Btn, Icon } from '@/components/ember/kit';
+import { StateCard } from '@/components/ember/State';
+import '@/styles/ember/messages.css';
 
 /**
- * The inbox.
- *
- * This page used to be one list of every message ever received and sent,
- * newest first, each in its own card. Two things were wrong with that at any
- * volume: the shop's own replies appeared as though customers had sent them,
- * and a busy afternoon was a single wall of cards with no way to see who was
- * actually waiting. It is now one row per customer on the left and their
- * conversation on the right — the shape of every messaging app an owner
- * already knows how to use.
+ * The inbox, as the approved mock: one card with the conversations on the
+ * left, the open conversation in the middle and who the customer is on the
+ * right.
  *
  * The open conversation lives in the URL (`?c=`), so refreshing keeps it open,
  * the back button returns to the list on a phone, and a conversation can be
@@ -47,19 +33,22 @@ const FILTERS: readonly TabOption<InboxFilter>[] = [
  */
 export default function MessagesPage(): React.JSX.Element {
   const [params] = useSearchParams();
-  if (params.get('view') === 'cases') return <div className="grid gap-4">
-    <PageHeader title="Inbox" actions={<Link className="inline-flex min-h-10 items-center text-primary underline" to="/messages">Conversations</Link>} />
-    <CommercePanel section="cases" />
-  </div>;
+  if (params.get('view') === 'cases') return (
+    <div className="em-page em-orders">
+      <div className="em-top"><h1>Customer cases</h1><div className="acts"><Link className="quotes" to="/messages">Back to messages</Link></div></div>
+      <CommercePanel section="cases" />
+    </div>
+  );
   return <Conversations />;
 }
 
 function Conversations(): React.JSX.Element {
   const [params, setParams] = useSearchParams();
-  const [filter, setFilter] = useState<InboxFilter>('all');
+  const [filter, setFilter] = useState<InboxFilter>(() => (params.get('filter') === 'needs_you' ? 'needs_you' : 'all'));
   const [assignment, setAssignment] = useState<AssignmentFilter>('all');
   const [search, setSearch] = useState('');
   const query = useDebouncedValue(search, 250);
+  const { data: badges } = useBadges();
 
   const selectedId = params.get('c');
 
@@ -79,123 +68,64 @@ function Conversations(): React.JSX.Element {
     setParams(next);
   }
 
-  return (
-    <div className="flex h-full flex-col gap-4">
-      <PageHeader title="Inbox" description="Customer conversations and work that needs a reply."
-        actions={<Link className="inline-flex min-h-10 items-center text-primary underline" to="/messages?view=cases">Customer cases</Link>} />
+  const tabs: { value: InboxFilter; label: string; count?: number | undefined; hot?: boolean }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'needs_you', label: 'Needs you', count: badges?.reviewMessages, hot: true },
+    { value: 'unread', label: 'Unread', count: badges?.unreadConversations },
+  ];
 
-      <div
-        className={cn(
-          'grid min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-surface',
-          // A fixed height is what lets each pane scroll on its own. Without it
-          // the whole page scrolls and the reply box drifts off-screen.
-          'h-[calc(100dvh-13rem)] min-h-[28rem] lg:grid-cols-[22rem_1fr]',
-        )}
-      >
-        <aside
-          className={cn(
-            'min-h-0 flex-col border-border lg:border-r',
-            // On a phone the list and the thread take turns filling the screen.
-            selectedId ? 'hidden lg:flex' : 'flex',
+  return (
+    <div className={`em-page em-msgs${selectedId ? ' open' : ''}`}>
+      <section className="ib" aria-label="Conversations">
+        <div className="ib-h">
+          <div className="hrow"><h1>Messages</h1><Link className="lnk" to="/messages?view=cases">Customer cases</Link></div>
+          <div className="em-seg" role="tablist" aria-label="Filter conversations">
+            {tabs.map((tab) => (
+              <button key={tab.value} type="button" role="tab" aria-selected={filter === tab.value} onClick={() => setFilter(tab.value)}>
+                {tab.label}
+                {tab.count !== undefined && tab.count > 0 && <em className={tab.hot ? 'hot' : undefined}>{tab.count}</em>}
+              </button>
+            ))}
+          </div>
+          <label className="em-search">
+            <Icon name="search" size={17} />
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search customers" aria-label="Search conversations" />
+          </label>
+          <label className="asg">
+            Showing
+            <select aria-label="Filter by assignment" value={assignment} onChange={(event) => setAssignment(event.target.value as AssignmentFilter)}>
+              <option value="all">all conversations</option>
+              <option value="assigned">assigned</option>
+              <option value="unassigned">unassigned</option>
+              {!isOwner() && <option value="mine">assigned to me</option>}
+            </select>
+          </label>
+        </div>
+
+        <div className="list">
+          <ListBody filter={filter} assignment={assignment} query={query} isLoading={list.isLoading} error={list.error}
+            onRetry={() => void list.refetch()} rows={rows} selectedId={selectedId} onSelect={select} onShowAll={() => setFilter('all')} />
+          {list.hasNextPage && (
+            <button type="button" className="more" onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage}>
+              {list.isFetchingNextPage ? 'Loading…' : 'Show older conversations'}
+            </button>
           )}
-          aria-label="Conversations"
-        >
-          <div className="space-y-3 border-b border-border px-4 pt-3">
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Search by name or number"
-              label="Search conversations"
-            />
-            <Tabs
-              options={FILTERS}
-              value={filter}
-              onChange={setFilter}
-              label="Filter conversations"
-            />
-            <label className="flex flex-wrap items-center gap-2 pb-2 text-sm">
-              Assignment
-              <select aria-label="Filter by assignment" className="fd-input fd-input-compact w-auto max-w-full" value={assignment} onChange={(event) => setAssignment(event.target.value as AssignmentFilter)}>
-                <option value="all">All conversations</option>
-                <option value="assigned">Assigned</option>
-                <option value="unassigned">Unassigned</option>
-                {!isOwner() && <option value="mine">Assigned to me</option>}
-              </select>
-            </label>
-          </div>
+        </div>
+      </section>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <ListBody
-              filter={filter}
-              assignment={assignment}
-              query={query}
-              isLoading={list.isLoading}
-              error={list.error}
-              onRetry={() => void list.refetch()}
-              rows={rows}
-              selectedId={selectedId}
-              onSelect={select}
-            />
+      <section className="th" aria-label="Conversation">
+        <ThreadBody selectedId={selectedId} isLoading={thread.isLoading} error={thread.error}
+          onRetry={() => void thread.refetch()} data={thread.data} onBack={() => select(null)} />
+      </section>
 
-            {list.hasNextPage && (
-              <div className="border-t border-border p-3 text-center">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void list.fetchNextPage()}
-                  disabled={list.isFetchingNextPage}
-                >
-                  {list.isFetchingNextPage ? 'Loading…' : 'Show older conversations'}
-                </Button>
-              </div>
-            )}
-          </div>
-        </aside>
-
-        <section
-          className={cn('min-h-0 flex-col', selectedId ? 'flex' : 'hidden lg:flex')}
-          aria-label="Conversation"
-        >
-          <ThreadBody
-            selectedId={selectedId}
-            isLoading={thread.isLoading}
-            error={thread.error}
-            onRetry={() => void thread.refetch()}
-            data={thread.data}
-            onBack={() => select(null)}
-          />
-        </section>
-      </div>
+      {selectedId && <CustomerContext customerId={selectedId} />}
+      {!selectedId && <aside className="cx2" aria-hidden="true" />}
     </div>
   );
 }
 
-function LoadError({ what, onRetry }: { what: string; onRetry: () => void }): React.JSX.Element {
-  return (
-    <div className="m-4 rounded-md border border-danger/25 bg-danger/5 px-3 py-2.5">
-      <p className="text-xs font-medium text-text-primary">{what} didn&apos;t load.</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="mt-1.5 text-2xs font-semibold text-danger underline-offset-2 hover:underline"
-      >
-        Try again
-      </button>
-    </div>
-  );
-}
-
-function ListBody({
-  filter,
-  assignment,
-  query,
-  isLoading,
-  error,
-  onRetry,
-  rows,
-  selectedId,
-  onSelect,
-}: {
+function ListBody({ filter, assignment, query, isLoading, error, onRetry, rows, selectedId, onSelect, onShowAll }: {
   filter: InboxFilter;
   assignment: AssignmentFilter;
   query: string;
@@ -205,45 +135,21 @@ function ListBody({
   rows: ConversationRow[];
   selectedId: string | null;
   onSelect: (customerId: string) => void;
+  onShowAll: () => void;
 }): React.JSX.Element {
   if (isLoading) return <SkeletonRows count={6} className="p-4" />;
-  if (error) return <LoadError what="Conversations" onRetry={onRetry} />;
-
-  if (rows.length === 0) {
-    if (query.trim()) {
-      return (
-        <p className="px-4 py-8 text-center text-sm text-text-muted">
-          No one matches &ldquo;{query}&rdquo;.
-        </p>
-      );
-    }
-    if (assignment !== 'all' || filter === 'unread') return <p className="p-4 text-sm text-text-secondary">No conversations match these filters.</p>;
-    return filter === 'needs_you' ? (
-      <EmptyState
-        icon={MessagesSquare}
-        title="Nothing is waiting on you"
-        description="Your assistant is handling every conversation right now."
-      />
-    ) : (
-      <EmptyState
-        icon={MessagesSquare}
-        title="No conversations yet"
-        description="They show up here as soon as a customer messages your WhatsApp number."
-      />
-    );
-  }
-
-  return <ConversationList rows={rows} selectedId={selectedId} onSelect={onSelect} />;
+  if (error) return <p className="msg" role="alert">Conversations didn&apos;t load.<button type="button" onClick={onRetry}>Try again</button></p>;
+  if (rows.length > 0) return <ConversationList rows={rows} grouped={filter === 'all'} selectedId={selectedId} onSelect={onSelect} />;
+  if (query.trim()) return <p className="msg">No one matches &ldquo;{query}&rdquo;.</p>;
+  if (assignment !== 'all' || filter === 'unread') return <p className="msg">No conversations match these filters.</p>;
+  return filter === 'needs_you'
+    ? <StateCard art="chat" title="Nothing needs you" actions={<Btn kind="line" sm icon="right" onClick={onShowAll}>See all messages</Btn>}>
+        The assistant is handling every chat. Anything it can&apos;t answer will show up here first.
+      </StateCard>
+    : <p className="msg"><b>No conversations yet</b>They show up here as soon as a customer messages your WhatsApp number.</p>;
 }
 
-function ThreadBody({
-  selectedId,
-  isLoading,
-  error,
-  onRetry,
-  data,
-  onBack,
-}: {
+function ThreadBody({ selectedId, isLoading, error, onRetry, data, onBack }: {
   selectedId: string | null;
   isLoading: boolean;
   error: Error | null;
@@ -251,21 +157,11 @@ function ThreadBody({
   data: Thread | undefined;
   onBack: () => void;
 }): React.JSX.Element {
-  if (!selectedId) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-8">
-        <p className="text-sm text-text-muted">Choose a conversation to read it.</p>
-      </div>
-    );
-  }
-
+  if (!selectedId) return <p className="empty-th">Choose a conversation to read it.</p>;
   if (isLoading) return <SkeletonRows count={5} className="p-4" />;
   if (error instanceof ApiError && error.status === 403) {
-    return <p role="alert" className="m-4 rounded-md border border-danger/25 px-3 py-2.5 text-sm">
-      Your current role cannot open this conversation.
-    </p>;
+    return <p role="alert" className="empty-th">Your current role cannot open this conversation.</p>;
   }
-  if (error || !data) return <LoadError what="This conversation" onRetry={onRetry} />;
-
+  if (error || !data) return <p className="empty-th" role="alert">This conversation didn&apos;t load.<button type="button" className="ml-2 underline" onClick={onRetry}>Try again</button></p>;
   return <ConversationThread key={data.customer.id} thread={data} onBack={onBack} />;
 }

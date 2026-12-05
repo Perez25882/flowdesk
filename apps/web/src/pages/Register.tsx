@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { MIN_PASSWORD_LENGTH } from '@flowdesk/shared';
 import { useRegister, isAuthenticated } from '@/hooks/useAuth';
+import { withCountryCode } from '@/lib/phone';
 import AuthShell, {
   AuthField,
   AuthSubmit,
@@ -19,6 +20,13 @@ type Field = 'businessName' | 'ownerName' | 'email' | 'phone' | 'password';
 
 const FIELDS = ['businessName', 'ownerName', 'email', 'phone', 'password'] as const;
 const ORDER: Field[] = ['businessName', 'ownerName', 'email', 'phone', 'password'];
+
+/** Four bars, as in the mock: short, closer, long enough, comfortably long. */
+function strength(length: number): number {
+  if (length === 0) return 0;
+  if (length < MIN_PASSWORD_LENGTH) return length < MIN_PASSWORD_LENGTH / 2 ? 1 : 2;
+  return length < MIN_PASSWORD_LENGTH + 4 ? 3 : 4;
+}
 
 export default function RegisterPage(): React.JSX.Element {
   const navigate = useNavigate();
@@ -134,7 +142,7 @@ export default function RegisterPage(): React.JSX.Element {
         ownerName: ownerName.trim(),
         email: email.trim(),
         password,
-        ...(phone.trim() ? { phone: phone.trim() } : {}),
+        ...(phone.trim() ? { phone: withCountryCode(phone) } : {}),
       },
       {
         // Verify first, skippable. Connecting the WhatsApp number is still the
@@ -145,61 +153,62 @@ export default function RegisterPage(): React.JSX.Element {
     );
   }
 
+  const bars = strength(password.length);
+
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="14 days free. No card."
+      variant="register"
+      eyebrow="14 days free"
+      title="Open your desk."
+      subtitle="You'll be taking orders in the chat this afternoon. You pick a plan before the trial ends."
       footer={
         <>
-          Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-primary underline decoration-primary/30 underline-offset-[3px] hover:decoration-primary"
-          >
-            Sign in
-          </Link>
+          Already have a desk? <Link to="/login">Sign in</Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} noValidate>
-        <AuthField
-          id="businessName"
-          label="Business name"
-          type="text"
-          autoComplete="organization"
-          value={businessName}
-          onChange={(value) => {
-            setBusinessName(value);
-            handleChange('businessName', value);
-          }}
-          onBlur={() => handleBlur('businessName', businessName)}
-          inputRef={refs.businessName}
-          error={shown.businessName}
-          placeholder="Adom Provisions"
-          required
-        />
+        <div className="two">
+          <AuthField
+            id="ownerName"
+            label="Your name"
+            type="text"
+            autoComplete="name"
+            value={ownerName}
+            onChange={(value) => {
+              setOwnerName(value);
+              handleChange('ownerName', value);
+            }}
+            onBlur={() => handleBlur('ownerName', ownerName)}
+            inputRef={refs.ownerName}
+            error={shown.ownerName}
+            placeholder="Ama Serwaa"
+            required
+          />
 
-        <AuthField
-          id="ownerName"
-          label="Your name"
-          type="text"
-          autoComplete="name"
-          value={ownerName}
-          onChange={(value) => {
-            setOwnerName(value);
-            handleChange('ownerName', value);
-          }}
-          onBlur={() => handleBlur('ownerName', ownerName)}
-          inputRef={refs.ownerName}
-          error={shown.ownerName}
-          placeholder="Nana Adjoa Mensah"
-          required
-        />
+          <AuthField
+            id="businessName"
+            label="Business name"
+            type="text"
+            autoComplete="organization"
+            value={businessName}
+            onChange={(value) => {
+              setBusinessName(value);
+              handleChange('businessName', value);
+            }}
+            onBlur={() => handleBlur('businessName', businessName)}
+            inputRef={refs.businessName}
+            error={shown.businessName}
+            placeholder="Ama's Closet"
+            required
+          />
+        </div>
 
         <AuthField
           id="email"
           label="Email"
           type="email"
+          icon="mail"
           inputMode="email"
           autoComplete="email"
           value={email}
@@ -218,19 +227,22 @@ export default function RegisterPage(): React.JSX.Element {
           id="phone"
           label="Phone number"
           type="tel"
+          prefix="GH +233"
           inputMode="tel"
-          autoComplete="tel"
+          autoComplete="tel-national"
           value={phone}
           onChange={setPhone}
           inputRef={refs.phone}
-          placeholder="024 418 7702"
-          hint="Optional. For account recovery."
+          error={shown.phone}
+          placeholder="24 418 7702"
+          labelEnd={<small>Optional, for account recovery</small>}
         />
 
         <AuthField
           id="password"
           label="Password"
           type="password"
+          icon="lock"
           autoComplete="new-password"
           value={password}
           onChange={(value) => {
@@ -241,18 +253,25 @@ export default function RegisterPage(): React.JSX.Element {
           inputRef={refs.password}
           error={shown.password}
           hint={passwordHint}
+          hintGood={remaining <= 0}
+          below={
+            <div className="str" aria-hidden="true">
+              {[1, 2, 3, 4].map((n) => <i key={n} className={n <= bars ? 'on' : undefined} />)}
+            </div>
+          }
           required
         />
 
+        <p className="terms">
+          By creating a shop you agree to the <Link to="/terms">Terms</Link> and{' '}
+          <Link to="/privacy">Privacy policy</Link>.
+        </p>
+
         <AuthError message={emailTaken ? null : split.formError} />
 
-        <AuthSubmit disabled={busy} isLoading={busy}>
-          {busy ? 'Creating your account' : 'Create account'}
+        <AuthSubmit kind="sig" disabled={busy} isLoading={busy}>
+          {busy ? 'Creating your shop' : 'Create my shop'}
         </AuthSubmit>
-
-        <p className="mt-4 text-xs leading-relaxed text-text-muted">
-          Next: connect your WhatsApp number. About two minutes.
-        </p>
       </form>
     </AuthShell>
   );

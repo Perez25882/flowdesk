@@ -11,7 +11,7 @@ import type {
 /**
  * Anthropic, via structured outputs.
  *
- * Kept alongside the NVIDIA provider so `AI_PROVIDER` switches the assistant the
+ * Kept alongside the Groq provider so `AI_PROVIDER` switches the assistant the
  * same way it already switches the classifier. Nothing downstream knows which
  * one answered.
  */

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertCircle, RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import type { AiAssistMode, BusinessProfile, BusinessType, CatalogueMode } from '@flowdesk/shared';
 import {
   useBusiness,
@@ -14,10 +14,12 @@ import BusinessProfileForm from '@/components/settings/BusinessProfileForm';
 import BrandingSettings from '@/components/settings/BrandingSettings';
 import BargainingSettings from '@/components/settings/BargainingSettings';
 import BookingSettings from '@/components/settings/BookingSettings';
+import OfferingsSettings from '@/components/settings/OfferingsSettings';
 import PayoutSettings from '@/components/settings/PayoutSettings';
+import PhoneAlerts from '@/components/settings/PhoneAlerts';
+import CalendarLink from '@/components/settings/CalendarLink';
+import PlanBilling from '@/components/settings/PlanBilling';
 import { useBadges } from '@/hooks/useBadges';
-import { useCheckout, type BillablePlan } from '@/hooks/useBilling';
-import { BILLABLE_PLAN_CODES, PLANS, getPlan, limit, planHighlights } from '@/config/plans';
 import WhatsAppConnection from '@/components/settings/WhatsAppConnection';
 import PageHeader from '@/components/shared/PageHeader';
 import { Panel, PanelHead, Row, RowList } from '@/components/ui/Panel';
@@ -25,18 +27,16 @@ import { can, isOwner } from '@/hooks/useAuth';
 import AccountSettings from '@/components/settings/AccountSettings';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Tabs, type TabOption } from '@/components/ui/Tabs';
 import { useTabParam } from '@/hooks/useTabParam';
 import { useUnsavedChangesWarning } from '@/hooks/useUnsavedChangesWarning';
 import { cn } from '@/lib/utils';
+import '@/styles/ember/settings.css';
 
-interface DraftState {
-  name: string;
-  ownerName: string;
-  notifyOnNewOrder: boolean;
-  notifyOnLowStock: boolean;
-  notifyOnPayment: boolean;
-}
+/** The owner's alert switches: which events reach them, and whether email does too. */
+const ALERT_KEYS = ['notifyOnNewOrder', 'notifyOnBooking', 'notifyOnNeedsYou', 'notifyOnPayment', 'notifyOnLowStock', 'alertByEmail'] as const;
+type AlertKey = (typeof ALERT_KEYS)[number];
+
+type DraftState = { name: string; ownerName: string } & Record<AlertKey, boolean>;
 
 /** What the assistant knows about the business, edited as one unit. */
 interface AssistantDraft {
@@ -74,13 +74,13 @@ type ReplyTemplatesDraft = Record<string, string>;
 
 type SettingsTab = 'business' | 'assistant' | 'replies' | 'payouts' | 'plan' | 'account';
 
-const TAB_OPTIONS: readonly TabOption<SettingsTab>[] = [
+const TAB_OPTIONS: readonly { value: SettingsTab; label: string }[] = [
   { value: 'business', label: 'Business' },
+  { value: 'account', label: 'Account' },
   { value: 'assistant', label: 'Assistant' },
   { value: 'replies', label: 'Automatic replies' },
   { value: 'payouts', label: 'Payouts' },
   { value: 'plan', label: 'Plan and billing' },
-  { value: 'account', label: 'Account' },
 ];
 
 const SETTINGS_TAB_VALUES = TAB_OPTIONS.map((t) => t.value);
@@ -127,12 +127,15 @@ export default function SettingsPage(): React.JSX.Element {
   const { data: templateCatalogue } = useReplyTemplates();
   const updateBusiness = useUpdateBusiness();
   const { data: badges } = useBadges();
-  const checkout = useCheckout();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const owner = isOwner();
   const editable = can('settings.write');
   const [tab, setTab] = useTabParam<SettingsTab>('section', owner ? SETTINGS_TAB_VALUES : STAFF_TAB_VALUES, 'business');
+  // On a phone the sections are a scrolling row; keep the open one in sight.
+  useEffect(() => {
+    document.querySelector('.em-set .sn [aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [draftTemplates, setDraftTemplates] = useState<ReplyTemplatesDraft>({});
   const [draftAssistant, setDraftAssistant] = useState<AssistantDraft | null>(null);
@@ -166,9 +169,7 @@ export default function SettingsPage(): React.JSX.Element {
       setDraft({
         name: business.name,
         ownerName: business.ownerName,
-        notifyOnNewOrder: business.notifyOnNewOrder,
-        notifyOnLowStock: business.notifyOnLowStock,
-        notifyOnPayment: business.notifyOnPayment,
+        ...Object.fromEntries(ALERT_KEYS.map((key) => [key, business[key]])) as Record<AlertKey, boolean>,
       });
       setDraftAssistant(assistantDraftFrom(business));
     }
@@ -181,22 +182,12 @@ export default function SettingsPage(): React.JSX.Element {
     }
   }, [templateCatalogue]);
 
-  function handleUpgrade(plan: BillablePlan): void {
-    checkout.mutate(plan, {
-      onSuccess: (data) => {
-        window.location.href = data.authorizationUrl;
-      },
-    });
-  }
-
   const profileDirty =
     !!draft &&
     !!business &&
     (draft.name !== business.name ||
       draft.ownerName !== business.ownerName ||
-      draft.notifyOnNewOrder !== business.notifyOnNewOrder ||
-      draft.notifyOnLowStock !== business.notifyOnLowStock ||
-      draft.notifyOnPayment !== business.notifyOnPayment);
+      ALERT_KEYS.some((key) => draft[key] !== business[key]));
 
   const savedTemplates = templatesFromCatalogue(templateCatalogue);
   const dirtyTemplateCount = (templateCatalogue ?? []).filter(
@@ -233,9 +224,7 @@ export default function SettingsPage(): React.JSX.Element {
       if (profileDirty) {
         payload.name = draft.name;
         payload.ownerName = draft.ownerName;
-        payload.notifyOnNewOrder = draft.notifyOnNewOrder;
-        payload.notifyOnLowStock = draft.notifyOnLowStock;
-        payload.notifyOnPayment = draft.notifyOnPayment;
+        for (const key of ALERT_KEYS) payload[key] = draft[key];
       }
       if (templatesDirty) {
         // Only genuinely customised templates are sent. Persisting a copy of
@@ -277,14 +266,6 @@ export default function SettingsPage(): React.JSX.Element {
     lowStock: badges?.lowStockProducts ?? 0,
   };
 
-  const plan = getPlan(business.plan);
-  const trialDaysLeft = business.trialEndsAt
-    ? Math.max(
-        0,
-        Math.ceil((new Date(business.trialEndsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
-      )
-    : null;
-
   if (!editable && business) return <div className="grid gap-4">
     <PageHeader title="Business settings" description="Your business contact details." />
     <Panel><PanelHead title={business.name} /><p className="p-4 text-sm text-text-secondary">Account owner {business.ownerName}</p></Panel>
@@ -293,29 +274,33 @@ export default function SettingsPage(): React.JSX.Element {
   return (
     // Bottom padding leaves room for the save bar so it never covers the last
     // control on the page.
-    <div className={cn('flex flex-col gap-5', anyDirty && 'pb-20')}>
-      <PageHeader
-        title="Settings"
-        description="Connection, replies, and billing."
-      />
+    <div className={cn('em-page em-set', anyDirty && 'pb-20')}>
+      <div className="em-top">
+        <h1>Settings</h1>
+        {owner && <span className="cnt mono">OWNER ONLY</span>}
+      </div>
 
-      {/* The connection sits above the tabs because it is the only setting
-          that can stop the entire product working. */}
-      {owner && <WhatsAppConnection />}
+      <div className="sw">
+        <nav className="sn" aria-label="Settings sections">
+          {(owner ? TAB_OPTIONS : STAFF_TAB_OPTIONS).map((option) => (
+            <button key={option.value} type="button" aria-current={tab === option.value ? 'page' : undefined}
+              onClick={() => setTab(option.value)}>{option.label}</button>
+          ))}
+        </nav>
 
-      {owner && wantsWhatsAppSetup && (
-        <p className="rounded-lg border border-info-border bg-info-muted px-4 py-3 text-sm text-text-secondary">
-          Review your messaging configuration above, or continue setting up your workspace.
-        </p>
-      )}
-
-      <div>
-        <Tabs label="Settings sections" options={owner ? TAB_OPTIONS : STAFF_TAB_OPTIONS} value={tab} onChange={setTab} />
-
-        <div className="mt-5 flex flex-col gap-5">
+        <div className="pane">
           {/* ── Business ── */}
           {tab === 'business' && (
             <>
+              {/* The connection leads the first section because it is the only
+                  setting that can stop the entire product working. */}
+              {owner && <WhatsAppConnection />}
+              {owner && wantsWhatsAppSetup && (
+                <p className="rounded-lg border border-info-border bg-info-muted px-4 py-3 text-sm text-text-secondary">
+                  Review your messaging configuration above, or continue setting up your workspace.
+                </p>
+              )}
+              {owner && <OfferingsSettings />}
               <Panel>
                 <PanelHead title="Business details" />
                 <div className="grid gap-4 p-4 sm:grid-cols-2">
@@ -347,6 +332,9 @@ export default function SettingsPage(): React.JSX.Element {
                 </div>
               </Panel>
 
+              {owner && <PhoneAlerts />}
+              {owner && <CalendarLink />}
+
               <Panel>
                 <PanelHead title="What Flowdesk tells you about" />
                 <RowList>
@@ -357,6 +345,18 @@ export default function SettingsPage(): React.JSX.Element {
                     onChange={(v) =>
                       setDraft((prev) => (prev ? { ...prev, notifyOnNewOrder: v } : prev))
                     }
+                  />
+                  <ToggleRow
+                    label="A customer books"
+                    description="Someone books a time through WhatsApp. Bookings you add yourself stay quiet."
+                    checked={draft?.notifyOnBooking ?? business.notifyOnBooking}
+                    onChange={(v) => setDraft((prev) => (prev ? { ...prev, notifyOnBooking: v } : prev))}
+                  />
+                  <ToggleRow
+                    label="A chat needs you"
+                    description="The assistant hands a conversation to you instead of answering alone."
+                    checked={draft?.notifyOnNeedsYou ?? business.notifyOnNeedsYou}
+                    onChange={(v) => setDraft((prev) => (prev ? { ...prev, notifyOnNeedsYou: v } : prev))}
                   />
                   <ToggleRow
                     label="A product runs low"
@@ -373,6 +373,12 @@ export default function SettingsPage(): React.JSX.Element {
                     onChange={(v) =>
                       setDraft((prev) => (prev ? { ...prev, notifyOnPayment: v } : prev))
                     }
+                  />
+                  <ToggleRow
+                    label="Email me too"
+                    description="Sends these alerts to the email you sign in with as well. At most one email of each kind every 10 minutes."
+                    checked={draft?.alertByEmail ?? business.alertByEmail}
+                    onChange={(v) => setDraft((prev) => (prev ? { ...prev, alertByEmail: v } : prev))}
                   />
                 </RowList>
               </Panel>
@@ -583,125 +589,7 @@ export default function SettingsPage(): React.JSX.Element {
           )}
 
           {/* ── Plan ── */}
-          {tab === 'plan' && (
-            <>
-              {billingReturn && (
-                <p
-                  role="status"
-                  className="rounded-lg border border-success-border bg-success-muted px-4 py-3 text-sm font-medium text-success"
-                >
-                  Payment received. Your new plan may take a few seconds to show here.
-                </p>
-              )}
-              {billingCancelled && (
-                <p
-                  role="status"
-                  className="rounded-lg border border-warning-border bg-warning-muted px-4 py-3 text-sm font-medium text-warning"
-                >
-                  Checkout was cancelled. Nothing was charged.
-                </p>
-              )}
-
-              <Panel>
-                <PanelHead title="Your plan" />
-
-                <div className="grid gap-5 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)]">
-                  <div className="flex flex-col gap-2.5">
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="text-lg font-bold tracking-tight text-text-primary">
-                        {plan.name}
-                      </span>
-                      <span className="fd-figure text-sm text-text-secondary">{plan.price}</span>
-                    </div>
-
-                    <p className="text-sm text-text-secondary">
-                      {limit(plan.conversationsPerMonth)} conversations a month
-                    </p>
-
-                    <p className="text-sm text-text-secondary">
-                      Used this month:{' '}
-                      <span className="fd-figure font-semibold text-text-primary">
-                        {business.monthlyConvoCount.toLocaleString()}
-                      </span>
-                    </p>
-
-                    {trialDaysLeft !== null && (
-                      <p className="flex items-center gap-1.5 text-sm font-medium text-warning">
-                        <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                        {trialDaysLeft} day{trialDaysLeft === 1 ? '' : 's'} left in your trial
-                      </p>
-                    )}
-
-                    <p className="fd-figure text-sm text-text-muted">{business.phone}</p>
-                  </div>
-
-                  <ul className="flex flex-col gap-1.5 border-t border-border-subtle pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">
-                    {planHighlights(plan).map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-sm text-text-secondary">
-                        <span
-                          aria-hidden="true"
-                          className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-primary"
-                        />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Panel>
-
-              <Panel>
-                <PanelHead title="Change plan" />
-                <div className="grid gap-3 p-4 sm:grid-cols-3">
-                  {BILLABLE_PLAN_CODES.map((code) => {
-                    const details = PLANS[code];
-                    const isCurrent = business.plan === code;
-                    const isBusy = checkout.isPending && checkout.variables === code;
-
-                    return (
-                      <div
-                        key={code}
-                        className={cn(
-                          'flex flex-col rounded-md border p-3.5',
-                          isCurrent ? 'border-primary bg-primary-light' : 'border-border',
-                        )}
-                      >
-                        <span className="text-sm font-bold text-text-primary">{details.name}</span>
-                        <span className="fd-figure mt-1 text-sm text-text-secondary">
-                          {details.price}
-                        </span>
-                        <span
-                          className={cn(
-                            'mt-2 flex-1 text-xs',
-                            isCurrent ? 'text-text-secondary' : 'text-text-muted',
-                          )}
-                        >
-                          {limit(details.conversationsPerMonth)} conversations a month
-                        </span>
-
-                        <Button
-                          size="sm"
-                          variant={isCurrent ? 'secondary' : 'primary'}
-                          className="mt-3.5"
-                          fullWidth
-                          disabled={isCurrent || checkout.isPending}
-                          isLoading={isBusy}
-                          onClick={() => handleUpgrade(code as BillablePlan)}
-                        >
-                          {isCurrent ? 'Your plan' : 'Switch to this'}
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {checkout.isError && (
-                  <p role="alert" className="px-4 pb-4 text-sm font-medium text-danger">
-                    {(checkout.error as Error).message}
-                  </p>
-                )}
-              </Panel>
-            </>
-          )}
+          {tab === 'plan' && <PlanBilling business={business} returned={billingReturn} cancelled={billingCancelled} />}
         </div>
       </div>
 

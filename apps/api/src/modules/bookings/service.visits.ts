@@ -11,6 +11,7 @@ import { dayMs, minuteMs } from './service.calendar.js';
 import type { BookingInput, ServiceRules, VisitAction } from './service.contract.js';
 import { recordManualServiceWorkflow } from './service.workflow-store.js';
 import { serviceAmounts } from './service.billing.js';
+import { queueOwnerAlert } from '../alerts/alerts.queue.js';
 
 type Tx = Prisma.TransactionClient;
 export type VisitSnapshot = { name: string; category: ServiceRules['category']; rules: ServiceRules; timeZone: string;
@@ -132,6 +133,8 @@ export async function createServiceVisit(tx: Tx, businessId: string, input: Book
     history: { create: { revision: 0, action: needsHold ? 'HOLD_CREATED' : 'CONFIRMED', staffId: actor?.staffId ?? null } },
   }, include: visitInclude });
   await reserveResources(tx, visit, slot);
+  // Queued inside the transaction: the alert worker retries until the booking is committed, and finds nothing if it never is.
+  if (!actor) await queueOwnerAlert(businessId, 'new_booking', appointment.id);
   if (input.leadId) await tx.serviceLead.update({ where: { id: input.leadId }, data: { status: 'BOOKED', revision: { increment: 1 } } });
   else if (actor) await recordManualServiceWorkflow(tx, { businessId, customerId }, appointment.id, now, appointment.id);
   if (!needsHold) await recordScheduleNotices(tx, visit, now);

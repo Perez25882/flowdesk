@@ -10,6 +10,7 @@ import { intentClassifierWorker } from './workers/intent-classifier.worker.js';
 import { outboundWorker, startDurableOutboundRecovery } from './workers/outbound.worker.js';
 import { deadLetterWorker } from './workers/dead-letter.worker.js';
 import { insightsWorker } from './workers/insights.worker.js';
+import { ownerAlertsWorker } from './modules/alerts/alerts.worker.js';
 import { scheduleDailyInsights } from './queues/insights.queue.js';
 import { startTextReceiptWorker } from './workers/text-receipt.worker.js';
 import { startPaystackSettlementWorker } from './workers/paystack-settlement.worker.js';
@@ -27,6 +28,7 @@ async function drainQueues(): Promise<void> {
   await outboundWorker.close();
   await deadLetterWorker.close();
   await insightsWorker.close();
+  await ownerAlertsWorker.close();
   logger.info('Queue drain completed');
 }
 
@@ -52,7 +54,7 @@ async function startServer(): Promise<void> {
       AND tgenabled IN ('O', 'A') AND NOT tgisinternal
   ) AS enabled`;
   if (!inbox?.enabled) throw new Error('Inbox schema is missing the inbound position trigger');
-  const workers = [outboundWorker, insightsWorker, intentClassifierWorker, ...(env.NODE_ENV === 'test'
+  const workers = [outboundWorker, insightsWorker, ownerAlertsWorker, intentClassifierWorker, ...(env.NODE_ENV === 'test'
     ? [] : [messageProcessorWorker, deadLetterWorker])];
   for (const worker of workers) {
     void worker.run().catch((error: Error) => logger.error({ name: error.name, queue: worker.name }, 'Queue worker stopped'));

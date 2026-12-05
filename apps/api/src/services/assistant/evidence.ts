@@ -117,6 +117,8 @@ export interface BuildEvidenceInput {
   /** Quantities the customer named, so a computed subtotal is allowed. */
   mentionedQuantities: number[];
   businessPhones: Array<string | null | undefined>;
+  /** Drop-off work: this customer's job references and every price-list figure. */
+  jobs?: { refs: string[]; amounts: number[] };
 }
 
 /**
@@ -249,6 +251,9 @@ export function buildEvidenceSet(input: BuildEvidenceInput): EvidenceSet {
     if (service.price !== null) allowedAmounts.add(toMinorUnits(service.price));
     allowedSlots.set(service.id, new Set(service.slots.map((slot) => slot.startsAt.getTime())));
   }
+
+  for (const ref of input.jobs?.refs ?? []) allowedOrderRefs.add(ref.toUpperCase());
+  for (const amount of input.jobs?.amounts ?? []) allowedAmounts.add(toMinorUnits(amount));
 
   // Zero is always sayable: "no delivery charge", "nothing outstanding".
   allowedAmounts.add(0);

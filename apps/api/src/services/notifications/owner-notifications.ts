@@ -5,6 +5,7 @@ import { enqueueOutboundMessage } from '../../queues/outbound.queue.js';
 import { maskPhone, normalizeGhanaPhone } from '../../utils/phone.js';
 import { canSendOutbound } from '../plan/plan.service.js';
 import { shouldSendAutoReply } from '../templates/template-engine.js';
+import { queueOwnerAlert } from '../../modules/alerts/alerts.queue.js';
 
 /**
  * The single entry point for every message Flowdesk sends to a business OWNER.
@@ -411,6 +412,8 @@ export async function notifyOwnerNewOrder(orderId: string): Promise<void> {
     });
 
     if (!order) return;
+    // Phone and email alerts are free and go out whatever happens to the WhatsApp one.
+    await queueOwnerAlert(order.businessId, 'new_order', orderId);
 
     const context = await loadOwnerContext(order.businessId);
     if (!context) return;
@@ -432,6 +435,7 @@ export async function notifyOwnerNewOrder(orderId: string): Promise<void> {
  * thresholds that can drift apart.
  */
 export async function notifyOwnerLowStock(businessId: string, movementId: string): Promise<string | null> {
+  await queueOwnerAlert(businessId, 'low_stock', movementId);
   const eventKey = `owner-low-stock-${movementId}`;
   if (await prisma.whatsAppSend.findUnique({
     where: { businessId_eventKey: { businessId, eventKey } }, select: { id: true },
@@ -476,6 +480,7 @@ export async function notifyOwnerPaymentRecorded(paymentId: string): Promise<voi
     });
 
     if (!payment || payment.direction !== 'IN') return;
+    await queueOwnerAlert(payment.businessId, 'payment', paymentId);
 
     const context = await loadOwnerContext(payment.businessId);
     if (!context) return;

@@ -123,6 +123,10 @@ export const UpdateBusinessSchema = z
     notifyOnNewOrder: z.boolean().optional(),
     notifyOnLowStock: z.boolean().optional(),
     notifyOnPayment: z.boolean().optional(),
+    notifyOnNeedsYou: z.boolean().optional(),
+    notifyOnBooking: z.boolean().optional(),
+    /** Also send phone alerts to the owner's email. */
+    alertByEmail: z.boolean().optional(),
     /** Send the customer a receipt when a payment confirms. */
     receiptsEnabled: z.boolean().optional(),
     /** Write the owner a summary of yesterday each morning. */

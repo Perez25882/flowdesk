@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flowdesk · Start your trial</title>
+<meta name="viewport" content="width=1440">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0D;--ink2:#18181A;--ink3:#232326;--paper:#F3F2EF;--paper2:#EAE8E3;
+--line:rgba(12,12,13,.07);--line2:rgba(12,12,13,.12);--mute:#6E6D69;--mute2:#9C9B96;
+--sig:#FF5A1F;--sigdeep:#C2410C;--sigtint:#FFEDE5;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;letter-spacing:-.006em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:0}
+.num{font-variant-numeric:tabular-nums}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 6px 0 24px;border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;transition:transform .5s var(--spring)}
+.btn.full{width:100%;justify-content:space-between}
+.btn.noi{padding:0 24px}
+.btn-i{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btn.sm{height:40px;font-size:14px;padding:0 5px 0 18px;gap:10px}.btn.sm.noi{padding:0 18px}.btn.sm .btn-i{width:30px;height:30px}
+.btn-sig{background:var(--sig);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -10px rgba(255,90,31,.75)}
+.btn-sig .btn-i{background:rgba(255,255,255,.2)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -12px rgba(12,12,13,.6)}
+.btn-ink .btn-i{background:rgba(255,255,255,.13)}
+.btn-white{background:#fff;color:var(--ink)}.btn-white .btn-i{background:var(--paper)}
+.btn-ghost{color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.btn-line{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
+.chip i{width:6px;height:6px;border-radius:99px;background:currentColor;flex:none}
+.c-pend{background:#FDF1DF;color:#9A5208}.c-proc{background:rgba(12,12,13,.06);color:var(--ink)}
+.c-done{background:#E5F3EA;color:#16703A}.c-canc{background:rgba(12,12,13,.04);color:#8C8B86}
+.c-sig{background:var(--sigtint);color:var(--sigdeep)}.c-dark{background:rgba(255,255,255,.1);color:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:600;color:var(--ink);flex:none;letter-spacing:-.02em}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.eyebrow b{width:7px;height:7px;border-radius:99px;background:var(--sig);box-shadow:0 0 0 4px rgba(255,90,31,.2)}
+.label{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.shell{padding:6px;border-radius:28px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+.core{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(12,12,13,.04),0 12px 32px -18px rgba(12,12,13,.18)}
+body{width:1440px}
+body{height:900px}
+.wrap{display:grid;grid-template-columns:600px 1fr;height:900px;padding:16px}
+.form{display:flex;flex-direction:column;padding:28px 72px 28px 56px}
+.mid{margin:auto 0;width:440px}
+h1{font-size:44px;font-weight:500;letter-spacing:-.05em;line-height:1.02}
+.lede{color:var(--mute);font-size:15px;margin:12px 0 26px;max-width:400px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{margin-bottom:14px}.f .lb{display:flex;justify-content:space-between;font-size:13.5px;font-weight:500;margin-bottom:7px}.f .lb small{color:var(--mute);font-weight:400;font-size:12.5px}
+.in{display:flex;align-items:center;gap:11px;height:50px;padding:0 15px;border-radius:15px;background:#fff;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink);font-size:15px}
+.in svg{color:var(--mute)}.in .ph{color:var(--mute2)}
+.in.focus{box-shadow:inset 0 0 0 1.5px var(--sig),0 0 0 5px rgba(255,90,31,.14)}.in.focus svg{color:var(--sig)}
+.cc{display:flex;align-items:center;gap:6px;padding-right:11px;border-right:1px solid var(--line2);font-weight:500}
+.str{display:flex;gap:5px;margin-top:9px}.str i{flex:1;height:4px;border-radius:9px;background:var(--paper2)}.str i.on{background:#3FA66A}
+.str+small{display:block;margin-top:6px;font-size:12px;color:#16703A}
+.terms{font-size:12.5px;color:var(--mute);margin:16px 0 20px}.terms a{color:var(--ink);text-decoration:underline}
+.alt{margin-top:20px;font-size:14px;color:var(--mute)}.alt a{color:var(--ink);font-weight:500;border-bottom:1.5px solid var(--sig)}
+.foot{display:flex;justify-content:space-between;color:var(--mute2);font-size:12px}
+.art{position:relative;border-radius:32px;background:var(--ink);overflow:hidden;color:#fff}
+.glow{position:absolute;left:-20%;right:-20%;bottom:-45%;height:85%;background:radial-gradient(50% 50% at 50% 50%,rgba(255,90,31,.85) 0%,rgba(255,90,31,.35) 38%,rgba(255,90,31,0) 72%)}
+.gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
+.art .copy{position:absolute;left:56px;bottom:52px;right:56px}
+.art h2{font-size:40px;font-weight:500;letter-spacing:-.05em;line-height:1.04;max-width:540px}.art h2 span{color:rgba(255,255,255,.5)}
+.list{position:absolute;left:120px;top:96px;width:440px;padding:8px;border-radius:30px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 50px 90px -30px rgba(0,0,0,.7)}
+.list .core{padding:22px 22px 10px;color:var(--ink)}
+.list .hd{display:flex;align-items:center;justify-content:space-between}.list .hd b{font-size:17px;font-weight:600;letter-spacing:-.03em}
+.bar{height:6px;border-radius:9px;background:var(--paper2);margin:14px 0 8px;overflow:hidden}.bar i{display:block;width:34%;height:100%;background:var(--sig);border-radius:9px}
+.st{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.st .dot{width:26px;height:26px;border-radius:99px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--mute);font-size:11px;flex:none}
+.st.done .dot{background:#E5F3EA;color:#16703A;box-shadow:none}.st.now .dot{background:var(--sig);color:#fff;box-shadow:0 0 0 5px rgba(255,90,31,.15)}
+.st b{display:block;font-size:14px;font-weight:500}.st small{color:var(--mute);font-size:12.5px}.st.done b{color:var(--mute);text-decoration:line-through}
+.st .chip{margin-left:auto}
+</style></head>
+<body><div class="wrap">
+<section class="form"><span class="logo" style="font-size:19px"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex:none"><rect width="28" height="28" rx="8.5" fill="#FF5A1F"/><rect x="7" y="7.6" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="12.3" width="9.5" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="17" width="5" height="3.4" rx="1.7" fill="#fff"/></svg><span>flowdesk</span></span>
+ <div class="mid">
+  <span class="eyebrow" style="background:var(--sigtint);color:var(--sigdeep);margin-bottom:18px"><b></b>14 days free</span>
+  <h1>Open your desk.</h1>
+  <p class="lede">You'll be taking orders in the chat this afternoon. You pick a plan before the trial ends.</p>
+  <div class="two">
+   <div class="f"><div class="lb">Your name</div><div class="in">Ama Serwaa</div></div>
+   <div class="f"><div class="lb">Business name</div><div class="in focus">Ama's Closet<span style="width:1.5px;height:20px;background:var(--sig);margin-left:-8px"></span></div></div>
+  </div>
+  <div class="f"><div class="lb">Email</div><div class="in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>ama@amascloset.com</div></div>
+  <div class="f"><div class="lb">Phone number <small>For sign-in codes and order alerts</small></div><div class="in"><span class="cc">GH +233</span><span class="ph mono">24 418 7702</span></div></div>
+  <div class="f"><div class="lb">Password</div><div class="in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span style="letter-spacing:.2em;font-size:18px">•••••••••••</span><span style="margin-left:auto;color:var(--mute)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+   <div class="str"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><small>Strong enough</small></div>
+  <p class="terms">By creating a shop you agree to the <a>Terms</a> and <a>Privacy policy</a>.</p>
+  <span class="btn btn-sig full"><span>Create my shop</span><span class="btn-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></span>
+  <p class="alt">Already have a desk? <a>Sign in</a></p>
+ </div>
+ <div class="foot"><span>© 2026 Flowdesk</span><span>Privacy · Terms</span></div>
+</section>
+<section class="art"><div class="gridbg"></div><div class="glow"></div>
+ <div class="list"><div class="core">
+  <div class="hd"><b>Your first afternoon</b><span class="mono" style="font-size:12px;color:var(--mute)">2 OF 6</span></div>
+  <div class="bar"><i></i></div>
+  <div class="st done"><span class="dot mono"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b>Choose how you work</b><small>Retail and online sales</small></div></div>
+  <div class="st done"><span class="dot mono"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b>Confirm business details</b><small>Ama's Closet · Accra</small></div></div>
+  <div class="st now"><span class="dot mono">3</span><div><b>Add products and prices</b><small>Give your team current prices and stock.</small></div><span class="chip c-sig">Next</span></div>
+  <div class="st "><span class="dot mono">4</span><div><b>Set hours and customer terms</b><small>Delivery zones, returns and opening hours.</small></div></div>
+  <div class="st "><span class="dot mono">5</span><div><b>Customer messaging</b><small>Connect the WhatsApp number customers use.</small></div><span class="chip c-proc">Optional</span></div>
+  <div class="st "><span class="dot mono">6</span><div><b>Online payments</b><small>Paystack, for Mobile Money and cards.</small></div><span class="chip c-proc">Optional</span></div>
+ </div></div>
+ <div class="copy"><h2>Six steps, one afternoon. <span>Then the assistant takes the first order.</span></h2></div>
+</section></div></body></html>

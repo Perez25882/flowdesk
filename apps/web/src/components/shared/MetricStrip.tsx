@@ -59,8 +59,8 @@ export function Metric({
             there is room for it. */}
         <span
           className={cn(
-            'fd-figure font-extrabold leading-none tracking-tighter',
-            emphasis ? 'text-xl sm:text-2xl md:text-3xl' : 'text-lg sm:text-xl md:text-2xl',
+            'fd-figure font-light leading-none tracking-[-0.05em]',
+            emphasis ? 'text-2xl sm:text-3xl md:text-[2.5rem]' : 'text-xl sm:text-2xl md:text-3xl',
             TONE_CLASSES[tone],
           )}
         >

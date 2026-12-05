@@ -4,10 +4,10 @@ import type { KeyboardEvent } from 'react';
 /**
  * Segmented filter for switching a view between mutually exclusive states.
  *
- * The active tab is marked by a rule directly under the label, not by a filled
- * pill. A pill competes with the primary button for attention; an underline
- * says "you are here" and nothing else. Counts sit beside the label so the
- * user can see where the work is before committing to a click.
+ * Ember: a segmented track. The active tab is a white pill lifted out of a
+ * faint ink track, which says "you are here" without competing with the ink
+ * primary button. Counts sit beside the label so the user can see where the
+ * work is before committing to a click.
  */
 
 export interface TabOption<T extends string> {
@@ -45,7 +45,7 @@ export function Tabs<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        '-mb-px flex gap-1 overflow-x-auto border-b border-border',
+        'flex w-max max-w-full gap-0.5 overflow-x-auto rounded-full bg-primary/[0.05] p-1',
         // Hide the horizontal scrollbar on the mobile tab strip; the overflow
         // is already signalled by a partially visible tab at the edge.
         '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
@@ -65,11 +65,11 @@ export function Tabs<T extends string>({
             onKeyDown={(event) => navigate(event, position)}
             onClick={() => onChange(option.value)}
             className={cn(
-              'relative min-h-10 shrink-0 whitespace-nowrap px-3 pb-2.5 pt-1.5 text-sm font-medium',
-              'transition-colors duration-fast ease-out',
+              'relative min-h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium',
+              'transition-[background-color,color,box-shadow] duration-fast ease-out',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
               isActive
-                ? 'text-text-primary'
+                ? 'bg-surface text-text-primary shadow-[0_1px_2px_rgba(12,12,13,0.06),0_4px_12px_-6px_rgba(12,12,13,0.18)]'
                 : 'text-text-secondary [@media(hover:hover)and(pointer:fine)]:hover:text-text-primary',
             )}
           >
@@ -78,8 +78,8 @@ export function Tabs<T extends string>({
               {option.count !== undefined && option.count > 0 ? (
                 <span
                   className={cn(
-                    'fd-figure rounded-sm px-1 py-px text-2xs font-semibold',
-                    isActive ? 'bg-primary-light text-primary' : 'bg-surface-sunken text-text-muted',
+                    'fd-figure rounded-full px-1.5 py-px text-2xs font-semibold',
+                    isActive ? 'bg-primary text-primary-contrast' : 'bg-primary/[0.06] text-text-muted',
                   )}
                 >
                   {option.count}
@@ -87,14 +87,6 @@ export function Tabs<T extends string>({
               ) : null}
             </span>
 
-            {/* The indicator overlaps the container's bottom border exactly. */}
-            <span
-              aria-hidden="true"
-              className={cn(
-                'absolute inset-x-0 -bottom-px h-0.5 rounded-full transition-opacity duration-fast ease-out',
-                isActive ? 'bg-primary opacity-100' : 'opacity-0',
-              )}
-            />
           </button>
         );
       })}

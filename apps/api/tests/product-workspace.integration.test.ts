@@ -29,7 +29,8 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
       .forEach((client) => client.disconnect());
     await redisConfig.connectRedis();
     const { outboundMessagesQueue } = await import('../src/queues/outbound.queue.js');
-    closeOutbound = () => outboundMessagesQueue.close();
+    const { ownerAlertsQueue } = await import('../src/modules/alerts/alerts.queue.js');
+    closeOutbound = async () => { await outboundMessagesQueue.close(); await ownerAlertsQueue.close(); };
     app = await (await import('../src/app.js')).createApp();
   }, 60_000);
 
@@ -48,7 +49,7 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     const customer = await prisma.customer.create({ data: { businessId, waNumber: '233209010001', name: 'Fixture customer', lastInboundAt: new Date() } });
     const staff = (role: StaffRole, suffix: number) => prisma.staff.create({ data: { businessId, role, name: `Fixture ${role}`,
       phone: `23320901100${suffix}`, inviteAcceptedAt: new Date() } });
-    const api = (method: 'GET' | 'POST' | 'PUT', path: string, payload?: Record<string, unknown>, actor?: { id: string; role: StaffRole }) =>
+    const api = (method: 'GET' | 'POST' | 'PUT' | 'PATCH', path: string, payload?: Record<string, unknown>, actor?: { id: string; role: StaffRole }) =>
       app.inject({ method, url: '/api/v1' + path, ...(payload ? { payload } : {}), headers: { authorization: 'Bearer ' +
         sign({ businessId, plan: 'BUSINESS', ...(actor ? { staffId: actor.id, role: actor.role } : {}) }, '15m') } });
     return { businessId, customer, staff, api };
@@ -70,6 +71,145 @@ fixtures('Batch 5 product workspace on PostgreSQL and Redis', () => {
     expect((await f.api('PUT', '/onboarding/profile', { ...request, profile: 'ONLINE_RETAIL' })).statusCode).toBe(409);
     expect(data(await f.api('GET', '/onboarding')).steps).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'hours', blocking: true, done: false })]));
     expect(await prisma.workflowSettings.findUnique({ where: { businessId: f.businessId } })).toMatchObject({ enabled: false, supportMode: 'OWNER_REVIEW' });
+  });
+
+  it('stores building blocks for a mixed business and keeps the bookings switch in step', async () => {
+    const f = await tenant();
+    const manager = await f.staff('MANAGER', 1);
+    const stored = () => prisma.business.findUnique({ where: { id: f.businessId }, select: { offerings: true, bookingsEnabled: true } });
+    const mixed = { offerings: ['DROP_OFF', 'SELL', 'APPOINTMENTS'] };
+    expect((await f.api('PUT', '/onboarding/offerings', mixed, manager)).statusCode).toBe(403);
+    expect((await f.api('PUT', '/onboarding/offerings', { offerings: [] })).statusCode).toBe(400);
+    expect((await f.api('PUT', '/onboarding/offerings', { offerings: ['SELL', 'NOPE'] })).statusCode).toBe(400);
+    const state = data(await f.api('PUT', '/onboarding/offerings', mixed));
+    expect(state.steps.find((s: { id: string }) => s.id === 'catalogue')).toMatchObject({ title: 'Add products and services', done: false, href: '/products' });
+    expect(state.steps.map((s: { id: string }) => s.id)).toEqual(expect.arrayContaining(['hours', 'facts']));
+    expect(await stored()).toEqual({ offerings: ['SELL', 'APPOINTMENTS', 'DROP_OFF'], bookingsEnabled: true });
+
+    data(await f.api('PUT', '/onboarding/offerings', { offerings: ['SELL'] }));
+    data(await f.api('PUT', '/onboarding/profile', { profile: 'APPOINTMENT', revision: 0 }));
+    expect(await stored()).toEqual({ offerings: ['SELL'], bookingsEnabled: false });
+    expect(data(await f.api('PATCH', '/businesses/me', { bookingsEnabled: true }))).toMatchObject({ bookingsEnabled: true, offerings: ['SELL', 'APPOINTMENTS'] });
+  });
+
+  it('takes in drop-off jobs from the price list, numbers them safely and tells the customer when ready', async () => {
+    const f = await tenant();
+    const other = await tenant();
+    const rider = await f.staff('DELIVERY', 1);
+    const type = data(await f.api('POST', '/job-types', { name: 'Wig revamp', aliases: ['wig wash'],
+      options: [{ label: 'Wash only', price: 80 }, { label: 'Full revamp', price: 250 }],
+      turnarounds: [{ label: 'Standard', days: 5 }, { label: 'Express', days: 2, fee: 50 }] }), 201);
+    expect((await f.api('POST', '/job-types', { name: 'Bad', options: [{ label: 'A', price: 1 }, { label: 'a', price: 2 }] })).statusCode).toBe(400);
+
+    const before = Date.now();
+    const [first, second] = await Promise.all([
+      f.api('POST', '/jobs', { customerPhone: '0209010099', customerName: 'Walk-in', jobTypeId: type.id,
+        description: 'Bone straight, 20 inch', optionLabel: 'Full revamp', turnaroundLabel: 'Express' }),
+      f.api('POST', '/jobs', { customerId: f.customer.id, description: 'Curly wig, wash' }),
+    ]);
+    const revamp = data(first, 201);
+    const wash = data(second, 201);
+    expect([revamp.reference, wash.reference].sort()).toEqual(['FD-J0001', 'FD-J0002']);
+    expect(revamp).toMatchObject({ price: '300', status: 'RECEIVED', optionLabel: 'Full revamp', customer: { waNumber: '233209010099', name: 'Walk-in' } });
+    expect(new Date(revamp.promisedAt).getTime() - before).toBeGreaterThanOrEqual(2 * 86_400_000 - 5_000);
+    expect(wash).toMatchObject({ price: null, promisedAt: null });
+    expect((await f.api('POST', '/jobs', { customerId: f.customer.id, jobTypeId: type.id, description: 'x', optionLabel: 'Dye' })).statusCode).toBe(400);
+
+    expect((await f.api('GET', '/jobs', undefined, rider)).statusCode).toBe(403);
+    expect(data(await f.api('GET', '/jobs')).map((job: { reference: string }) => job.reference)).toEqual([revamp.reference, wash.reference]);
+    expect((await other.api('POST', `/jobs/${wash.id}/status`, { status: 'READY' })).statusCode).toBe(404);
+
+    const ready = data(await f.api('POST', `/jobs/${wash.id}/status`, { status: 'READY' }));
+    expect(ready).toMatchObject({ job: { status: 'READY' }, notice: { sent: true } });
+    expect((await f.api('POST', `/jobs/${wash.id}/status`, { status: 'RECEIVED' })).statusCode).toBe(400);
+    data(await f.api('POST', `/jobs/${wash.id}/status`, { status: 'COLLECTED' }));
+    expect(data(await f.api('GET', '/jobs?scope=closed')).map((job: { id: string }) => job.id)).toEqual([wash.id]);
+
+    // A shop whose WhatsApp is broken must not be told the customer was messaged.
+    await prisma.business.update({ where: { id: f.businessId }, data: { waConnectionState: 'TOKEN_INVALID' } });
+    expect(data(await f.api('POST', `/jobs/${revamp.id}/status`, { status: 'READY' })))
+      .toMatchObject({ job: { status: 'READY' }, notice: { sent: false, reason: 'whatsapp_not_connected' } });
+    expect(await prisma.staffActivity.count({ where: { businessId: f.businessId, resourceType: 'job' } })).toBe(5);
+  });
+
+  it("lets only the owner turn on phone alerts, and renders alerts from this shop's own records", async () => {
+    const f = await tenant();
+    const other = await tenant();
+    const manager = await f.staff('MANAGER', 1);
+    expect((await f.api('GET', '/alerts', undefined, manager)).statusCode).toBe(403);
+    expect(data(await f.api('GET', '/alerts'))).toMatchObject({ push: { devices: 0 } });
+
+    const device = { endpoint: `https://push.example/${randomUUID()}`, keys: { p256dh: 'p256dh-key', auth: 'auth-key' } };
+    expect(data(await f.api('PUT', '/alerts/devices', device))).toEqual({ devices: 1 });
+    expect((await f.api('PUT', '/alerts/devices', { ...device, endpoint: 'http://push.example/plain' })).statusCode).toBe(400);
+    expect((await f.api('PUT', '/alerts/devices', device, manager)).statusCode).toBe(403);
+    // The same phone signed in to another shop takes its alerts with it.
+    expect(data(await other.api('PUT', '/alerts/devices', device))).toEqual({ devices: 1 });
+    expect(data(await f.api('GET', '/alerts'))).toMatchObject({ push: { devices: 0 } });
+    expect(data(await f.api('DELETE', '/alerts/devices', { endpoint: device.endpoint }))).toEqual({ devices: 0 });
+    expect(data(await other.api('DELETE', '/alerts/devices', { endpoint: device.endpoint }))).toEqual({ devices: 0 });
+
+    const { renderAlert, AlertSubjectMissing } = await import('../src/modules/alerts/alerts.render.js');
+    const order = await prisma.order.create({ data: { businessId: f.businessId, customerId: f.customer.id, referenceNumber: 'FD-ALERT1', rawMessage: 'Alert fixture' } });
+    expect(await renderAlert(f.businessId, 'new_order', order.id)).toMatchObject({ title: 'New order FD-ALERT1', link: `/orders?order=${order.id}` });
+    await expect(renderAlert(other.businessId, 'new_order', order.id)).rejects.toBeInstanceOf(AlertSubjectMissing);
+    expect(data(await f.api('POST', '/alerts/test'))).toEqual({ pushed: 0, emailed: false });
+  });
+
+  it('saves the setup the owner confirmed from a draft, once, and only for the owner', async () => {
+    const f = await tenant();
+    const manager = await f.staff('MANAGER', 1);
+    expect((await f.api('POST', '/onboarding/draft', { description: 'I braid hair and revamp wigs' }, manager)).statusCode).toBe(403);
+    expect((await f.api('POST', '/onboarding/draft/apply', { services: [] }, manager)).statusCode).toBe(403);
+
+    await prisma.service.create({ data: { businessId: f.businessId, name: 'Knotless braids', durationMinutes: 240 } });
+    const body = {
+      services: [{ name: 'knotless braids', durationMinutes: 180 }, { name: 'Bridal makeup', durationMinutes: 120, price: 450 }],
+      jobTypes: [{ name: 'Wig revamp', options: [{ label: 'Wash only', price: 80 }], turnarounds: [{ label: 'Standard', days: 5 }] }],
+    };
+    expect(data(await f.api('POST', '/onboarding/draft/apply', body)).added).toEqual({ services: 1, jobTypes: 1 });
+    expect(data(await f.api('POST', '/onboarding/draft/apply', body)).added).toEqual({ services: 0, jobTypes: 0 });
+
+    const services = await prisma.service.findMany({ where: { businessId: f.businessId, name: { in: ['Bridal makeup', 'Knotless braids', 'knotless braids'] } }, orderBy: { name: 'asc' } });
+    expect(services.map((s) => [s.name, s.durationMinutes, s.price?.toString() ?? null])).toEqual([['Bridal makeup', 120, '450'], ['Knotless braids', 240, null]]);
+    const wig = await prisma.jobType.findFirstOrThrow({ where: { businessId: f.businessId, name: 'Wig revamp' } });
+    expect(wig.options).toEqual([{ label: 'Wash only', price: 80 }]);
+    expect((await f.api('POST', '/onboarding/draft/apply', { services: [{ name: 'Too short', durationMinutes: 0 }] })).statusCode).toBe(400);
+  });
+
+  it("serves the owner's private calendar link with bookings and due dates, and stops it on request", async () => {
+    const f = await tenant();
+    const other = await tenant();
+    const manager = await f.staff('MANAGER', 1);
+    expect((await f.api('POST', '/calendar-link', undefined, manager)).statusCode).toBe(403);
+    expect(data(await f.api('GET', '/calendar-link'))).toEqual({ active: false });
+
+    const service = await prisma.service.create({ data: { businessId: f.businessId, name: 'Bridal makeup', durationMinutes: 90 } });
+    const startsAt = new Date(Date.now() + 3 * 86_400_000);
+    const slot = (n: number) => ({ startsAt: new Date(+startsAt + n * 7_200_000), endsAt: new Date(+startsAt + n * 7_200_000 + 5_400_000),
+      blockedUntil: new Date(+startsAt + n * 7_200_000 + 5_400_000) });
+    await prisma.appointment.create({ data: { businessId: f.businessId, serviceId: service.id, customerId: f.customer.id, reference: 'FD-A-CAL01', ...slot(0) } });
+    await prisma.appointment.create({ data: { businessId: f.businessId, serviceId: service.id, customerId: f.customer.id, reference: 'FD-A-CAL02', status: 'CANCELLED', ...slot(1) } });
+    data(await f.api('POST', '/jobs', { customerId: f.customer.id, description: 'Curly wig, wash', promisedAt: startsAt.toISOString() }), 201);
+
+    const first = data(await f.api('POST', '/calendar-link'));
+    const path = (url: string) => new URL(url).pathname;
+    expect(path(first.url)).toMatch(/^\/api\/v1\/calendar\/[A-Za-z0-9_-]{43}\.ics$/);
+    const feed = await app.inject({ method: 'GET', url: path(first.url) });
+    expect(feed.statusCode).toBe(200);
+    expect(feed.headers['content-type']).toContain('text/calendar');
+    expect(feed.body).toContain('SUMMARY:Bridal makeup · Fixture customer');
+    expect(feed.body).toContain('FD-A-CAL01');
+    expect(feed.body).not.toContain('FD-A-CAL02');
+    expect(feed.body).toContain('SUMMARY:Due: Curly wig\\, wash · Fixture customer');
+
+    const second = data(await f.api('POST', '/calendar-link'));
+    expect((await app.inject({ method: 'GET', url: path(first.url) })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: path(second.url) })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/api/v1/calendar/not-a-token.ics' })).statusCode).toBe(404);
+    expect(data(await other.api('GET', '/calendar-link'))).toEqual({ active: false });
+    expect(data(await f.api('DELETE', '/calendar-link'))).toEqual({ active: false });
+    expect((await app.inject({ method: 'GET', url: path(second.url) })).statusCode).toBe(404);
   });
 
   it('scopes operational counts and context to the tenant, role and delivery assignment', async () => {

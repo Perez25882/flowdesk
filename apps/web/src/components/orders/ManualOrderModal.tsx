@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogTrigger,
@@ -17,6 +17,7 @@ import { useCreateOrder } from '@/hooks/useOrders';
 import { useProducts } from '@/hooks/useProducts';
 import { useCustomers } from '@/hooks/useCustomers';
 import { Button } from '@/components/ui/Button';
+import { Btn } from '@/components/ember/kit';
 import { formatCurrency, cn } from '@/lib/utils';
 import { apiFetch } from '@/lib/api';
 
@@ -68,6 +69,9 @@ export default function ManualOrderModal(): React.JSX.Element {
       return current;
     });
   }
+
+  // A link may ask for the form with `?new=1`; swap that for a real request key so the save stays idempotent.
+  useEffect(() => { if (rawKey && !requestKey) setOpen(true); }, [rawKey, requestKey]);
 
   const [mode, setMode] = useState<'existing' | 'new'>('existing');
   const [customerId, setCustomerId] = useState('');
@@ -177,9 +181,7 @@ export default function ManualOrderModal(): React.JSX.Element {
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm" leadingIcon={<Plus className="h-4 w-4" strokeWidth={2} />}>
-          New order
-        </Button>
+        <Btn kind="ink" sm icon="plus">New order</Btn>
       </DialogTrigger>
 
       <DialogContent className="max-w-2xl p-0">

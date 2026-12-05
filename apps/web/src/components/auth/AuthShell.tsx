@@ -1,30 +1,76 @@
 import { useCallback, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import Logo from '@/components/shared/Logo';
+import { Avatar, Btn, Chip, EmLogo, Icon, LineChart, type BtnKind, type IconName } from '@/components/ember/kit';
 import { cn } from '@/lib/utils';
+import '@/styles/ember/auth.css';
 
 /**
  * Shared chrome for every unauthenticated screen (sign in, register, password
- * reset, staff invite). Keeping the layout, field styling and error
- * presentation in one place is what stops these screens drifting apart as more
- * are added.
- *
- * The layout is a split rather than a single card floating in the middle of an
- * empty page. Someone about to connect the phone number their business runs on
- * is making a trust decision, and a lone centred box on a blank background is
- * the same thing every side project ships. The right-hand panel carries plain,
- * checkable statements, no logos we do not have, no testimonials we did not
- * receive, no stock photograph of a smiling team.
+ * reset, staff invite, email check), built to the approved sign-in and
+ * register mocks: the form on the left, an ink panel on the right that shows
+ * what the desk looks like once it is running.
  */
 
-/** Plain statements, not marketing. Each one is verifiable in the product. */
-const ASSURANCES = [
-  { head: 'Your existing number', body: 'Customers notice nothing.' },
-  { head: 'Nothing sends without you', body: 'Unclear messages wait in a queue.' },
-  { head: 'Your data stays yours', body: 'Export or close the account from Settings.' },
+/** The sign-in panel: a shop's morning, as the owner finds it. Illustration, not data. */
+const TAKINGS = [2100, 2600, 2300, 3100, 2900, 3600, 3300, 3900, 3500, 4200, 3800, 4500, 4300, 4820];
+
+function SignInArt(): React.JSX.Element {
+  return (
+    <>
+      <div className="top">
+        <span className="eyebrow"><b />Your shop, while you were away</span>
+        <span className="mono">08:00 → 10:12</span>
+      </div>
+      <div className="card c1">
+        <div className="hd">Takings today <Chip tone="done">Paid 19 of 23</Chip></div>
+        <div className="big num"><sup>GHS</sup>4,820<span>.00</span></div>
+        <div className="chart"><LineChart values={TAKINGS} width={380} height={78} id="auth-takings" /></div>
+      </div>
+      <div className="card c2">
+        <div className="who"><Avatar name="Kwame Mensah" size={30} tone={0} /><div>Kwame Mensah<small>WhatsApp · answered by the assistant</small></div></div>
+        <div className="bub">Do you still have the black sneakers in 42?</div>
+        <div className="bub me">Yes, 3 pairs left at GHS 380. Delivery to East Legon is GHS 25. Shall I send a payment link?</div>
+      </div>
+      <div className="card c3">
+        <span className="ok"><Icon name="check" size={18} sw={2} /></span>
+        <div><b>Order #1042 paid</b><small>GHS 405.00 · MTN MoMo</small></div>
+      </div>
+      <div className="copy"><h2>Every chat, order and cedi. <span>One desk, whoever is on shift.</span></h2></div>
+    </>
+  );
+}
+
+/** The register panel: the six setup steps the owner is about to walk through. */
+const STEPS: [string, string, string?][] = [
+  ['Choose how you work', 'Retail and online sales'],
+  ['Confirm business details', 'Your business name and contact details.'],
+  ['Add products and prices', 'Give your team current prices and stock.', 'Next'],
+  ['Set hours and customer terms', 'Delivery zones, returns and opening hours.'],
+  ['Customer messaging', 'Connect the WhatsApp number customers use.', 'Optional'],
+  ['Online payments', 'Paystack, for Mobile Money and cards.', 'Optional'],
 ];
+
+function RegisterArt(): React.JSX.Element {
+  return (
+    <>
+      <div className="list"><div className="core">
+        <div className="hd"><b>Your first afternoon</b><span className="mono">2 OF 6</span></div>
+        <div className="bar"><i /></div>
+        {STEPS.map(([title, why, tag], i) => {
+          const state = i < 2 ? 'done' : i === 2 ? 'now' : '';
+          return (
+            <div key={title} className={cn('st', state)}>
+              <span className="dot mono">{state === 'done' ? <Icon name="check" size={14} sw={2.2} /> : i + 1}</span>
+              <div><b>{title}</b><small>{why}</small></div>
+              {tag && <Chip tone={tag === 'Next' ? 'sig' : 'proc'}>{tag}</Chip>}
+            </div>
+          );
+        })}
+      </div></div>
+      <div className="copy"><h2>Six steps, one afternoon. <span>Then the assistant takes the first order.</span></h2></div>
+    </>
+  );
+}
 
 interface AuthShellProps {
   title: string;
@@ -32,6 +78,10 @@ interface AuthShellProps {
   children: ReactNode;
   /** Secondary action shown under the form, e.g. a link to sign up. */
   footer?: ReactNode;
+  /** A small pill above the title, as on the register mock. */
+  eyebrow?: string;
+  /** Which right-hand panel to show. Register has its own. */
+  variant?: 'signin' | 'register';
 }
 
 export default function AuthShell({
@@ -39,108 +89,30 @@ export default function AuthShell({
   subtitle,
   children,
   footer,
+  eyebrow,
+  variant = 'signin',
 }: AuthShellProps): React.JSX.Element {
   return (
-    <div className="fd-aurora min-h-[100dvh] bg-background lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-      {/* ── The form ── */}
-      <div className="relative flex min-h-[100dvh] flex-col px-5 py-6 sm:px-8 lg:min-h-0 lg:px-12 lg:py-10">
-        <header className="shrink-0">
-          <Link
-            to="/"
-            className="inline-block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <Logo />
-            <span className="sr-only">Flowdesk home</span>
-          </Link>
-        </header>
-
-        {/* Top-aligned on small screens so the on-screen keyboard cannot push
-            the form out of view; centred once there is room. */}
-        <main className="flex flex-1 items-start pb-10 pt-10 sm:items-center sm:pt-6">
-          {/*
-            Seated in a card from `sm:` up, full-bleed below it.
-
-            On a phone a card is a frame around a form that already fills the
-            screen: it costs 32px of the width the fields need and gives
-            nothing back. On anything wider, a form floating on an open
-            background is the thing every side project ships, and this is the
-            screen where someone decides whether to hand over the number their
-            business runs on. So the card appears exactly where there is room
-            for it to mean something.
-          */}
-          <div className="w-full max-w-[400px] sm:rounded-2xl sm:bg-surface sm:p-9 sm:shadow-lg sm:ring-1 sm:ring-border-subtle lg:mx-auto">
-            <h1 className="text-2xl font-extrabold tracking-tighter text-text-primary">{title}</h1>
-            <p className="mt-2 text-base text-text-secondary">{subtitle}</p>
-
-            <div className="mt-7">{children}</div>
-
-            {footer && <p className="mt-6 text-sm text-text-secondary">{footer}</p>}
-          </div>
+    <div className={cn('em-page em-auth', variant === 'register' && 'reg')}>
+      <section className="form">
+        <Link to="/" className="home" aria-label="Flowdesk home"><EmLogo size={28} text={19} /></Link>
+        <main className="mid">
+          {eyebrow && <span className="eyebrow"><b />{eyebrow}</span>}
+          <h1>{title}</h1>
+          <p className="lede">{subtitle}</p>
+          {children}
+          {footer && <p className="alt">{footer}</p>}
         </main>
-
-        <footer className="shrink-0">
-          <p className="text-xs text-text-muted">
-            &copy; {new Date().getFullYear()} Flowdesk ·{' '}
-            <Link to="/privacy" className="hover:text-text-secondary">
-              Privacy
-            </Link>{' '}
-            ·{' '}
-            <Link to="/terms" className="hover:text-text-secondary">
-              Terms
-            </Link>
-          </p>
+        <footer className="foot">
+          <span>&copy; {new Date().getFullYear()} Flowdesk</span>
+          <span><Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link></span>
         </footer>
-      </div>
-
-      {/* ── The reassurance ── */}
-      {/*
-        Inverted, like the band on the public page.
-
-        It was white-on-white with a hairline between: honest, and completely
-        weightless, half the screen doing nothing on the one page where
-        someone is deciding whether to trust this with the number their
-        business runs on. A dark panel gives the page a spine, and it is the
-        same ink the marketing page already uses, so it is the system speaking
-        rather than a new idea.
-      */}
-      <aside className="fd-ink fd-grain relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-center lg:px-14">
-        <div
-          aria-hidden="true"
-          className="fd-ruled-ink pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(110%_70%_at_100%_40%,#000_10%,transparent_75%)]"
-        />
-
-        <div className="relative max-w-sm">
-          <Logo variant="symbol" onDark className="h-10 w-10" />
-
-          {/* No manual line break. A forced break is set for one viewport and
-              wrong at every other, and this panel only exists above `lg:`
-              where the measure is already controlled by the column width. */}
-          <p className="mt-8 max-w-[15ch] text-3xl font-bold leading-[1.15] tracking-tight text-white">
-            Nothing changes for your customers.
-          </p>
-
-          {/*
-            Rules became chips. The copy is untouched, every line here is
-            still a statement that can be checked against the product, and
-            none of it is a logo we do not have or a testimonial nobody gave
-            us. What changed is only that three identical ruled rows read as
-            small print, and small print is not what reassures anybody.
-          */}
-          <dl className="mt-10 flex flex-col gap-7">
-            {ASSURANCES.map((item, index) => (
-              <div key={item.head} className="relative min-w-0 pl-8">
-                <dt className="text-base font-bold tracking-tight text-white">
-                  <span aria-hidden="true" className="fd-figure absolute left-0 top-0.5 text-sm font-bold text-white/35">
-                    {index + 1}
-                  </span>
-                  {item.head}
-                </dt>
-                <dd className="mt-1 text-sm leading-relaxed text-text-on-ink-muted">{item.body}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </aside>
+      </section>
+      <section className="art" aria-hidden="true">
+        <div className="gridbg" />
+        <div className="glow" />
+        {variant === 'register' ? <RegisterArt /> : <SignInArt />}
+      </section>
     </div>
   );
 }
@@ -155,6 +127,8 @@ interface AuthFieldProps {
   placeholder?: string;
   required?: boolean;
   hint?: string;
+  /** Colours the hint green, for "long enough" and the like. */
+  hintGood?: boolean;
   /** Field-level validation message, announced to assistive tech. */
   error?: string | undefined;
   /**
@@ -168,11 +142,17 @@ interface AuthFieldProps {
   onBlur?: () => void;
   /** Lets a failed submit move focus to the first field that failed. */
   // `Ref`, not `RefObject`: it is what the DOM `ref` prop actually accepts, so
-  // it takes both a `useRef` object and a callback ref. `RefObject<T | null>`
-  // is the React 19 spelling and does not assign to this project's React 18
-  // `LegacyRef`, because a `useRef(null)` object is allowed to still hold null.
+  // it takes both a `useRef` object and a callback ref.
   inputRef?: Ref<HTMLInputElement>;
   inputMode?: 'text' | 'email' | 'tel' | 'numeric';
+  /** Icon at the start of the box, as in the mocks. */
+  icon?: IconName;
+  /** Text fixed at the start of the box, e.g. a country code. */
+  prefix?: string;
+  /** Right side of the label row: a quiet note or a link. */
+  labelEnd?: ReactNode;
+  /** Shown under the box, e.g. the password strength bar. */
+  below?: ReactNode;
 }
 
 export function AuthField({
@@ -185,14 +165,18 @@ export function AuthField({
   placeholder,
   required,
   hint,
+  hintGood,
   error,
   onBlur,
   inputRef,
   inputMode,
+  icon,
+  prefix,
+  labelEnd,
+  below,
 }: AuthFieldProps): React.JSX.Element {
-  // The hint is not rendered while an error is showing, so naming it here
-  // pointed assistive tech at an element that does not exist and the hint was
-  // announced as nothing at all.
+  // The hint is not rendered while an error is showing, so it is only named
+  // for assistive tech when it exists.
   const showHint = Boolean(hint) && !error;
   const hintId = showHint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -202,12 +186,15 @@ export function AuthField({
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <div className="mb-4">
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-text-primary">
-        {label}
-      </label>
+    <div className="f">
+      <div className="lb">
+        <label htmlFor={id}>{label}</label>
+        {labelEnd}
+      </div>
 
-      <div className="relative">
+      <div className={cn('in', error && 'err')}>
+        {icon && <Icon name={icon} size={18} />}
+        {prefix && <span className="cc">{prefix}</span>}
         <input
           id={id}
           name={id}
@@ -221,88 +208,61 @@ export function AuthField({
           placeholder={placeholder}
           // Autocorrect on an email or phone field turns a valid address into
           // a red squiggle and, on iOS, sometimes into a different address.
-          spellCheck={type === "email" || type === "tel" || type === "password" ? false : undefined}
-          autoCapitalize={type === "email" || type === "tel" ? "none" : undefined}
+          spellCheck={type === 'email' || type === 'tel' || type === 'password' ? false : undefined}
+          autoCapitalize={type === 'email' || type === 'tel' ? 'none' : undefined}
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          // A message under the field is easy to miss on a phone, where the
-          // keyboard covers the lower half of the screen. The border is what
-          // is actually visible when someone scrolls back up looking for what
-          // went wrong.
-          className={cn(
-            'fd-input',
-            isPassword && 'pr-11',
-            error && 'border-danger focus:border-danger focus:ring-danger/30',
-          )}
+          className={cn(prefix && 'mono')}
         />
 
         {/*
-          Show/hide, on the one field where typing is blind.
-          Not a nicety: this form is filled on a phone, one-handed, often
-          outdoors, and the commonest reason a correct password is rejected is
-          that the person could not see they had fat-fingered it. The toggle
-          resets to hidden on every mount, so a revealed password never
-          survives a navigation.
+          Show/hide, on the one field where typing is blind. Out of the tab
+          order so email → password → submit stays three stops; it resets to
+          hidden on every mount, so a revealed password never survives a
+          navigation.
         */}
         {isPassword && (
           <button
             type="button"
+            className="end"
             onClick={() => setRevealed((shown) => !shown)}
             aria-label={revealed ? 'Hide password' : 'Show password'}
             aria-pressed={revealed}
-            // Excluded from the tab order. Someone tabbing email → password →
-            // submit should not land here first; anyone who wants it can reach
-            // it by touch or by shift-tabbing back.
             tabIndex={-1}
-            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-text-muted transition-colors duration-fast ease-out hover:text-text-primary"
           >
-            {revealed ? (
-              <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            )}
+            <Icon name="eye" size={18} />
           </button>
         )}
       </div>
 
-      {error && (
-        <p id={errorId} role="alert" className="mt-1.5 text-sm font-medium text-danger">
-          {error}
-        </p>
-      )}
+      {below}
 
-      {showHint && (
-        <p id={hintId} className="mt-1.5 text-sm text-text-muted">
-          {hint}
-        </p>
-      )}
+      {error && <p id={errorId} role="alert" className="msg bad">{error}</p>}
+      {showHint && <p id={hintId} className={cn('msg', hintGood && 'good')}>{hint}</p>}
     </div>
   );
 }
 
 /**
- * Validation that waits until someone has finished typing.
- *
- * Two rules, and the order matters. A field is only judged when it loses focus
- * AND has something in it, so tabbing through an empty form raises nothing and
- * "you left this blank" is saved for submit. Once a field has failed, it is
- * re-checked on every keystroke, so the message disappears the moment it stops
- * being true rather than making the person guess and re-blur.
- */
-/**
  * One message per field, absent when the field is fine.
  *
  * Spelt out rather than written `Partial<Record<K, string>>` because this
  * project builds with `exactOptionalPropertyTypes`, under which those two are
- * not the same type: `Partial` lets the key be MISSING, but not present holding
- * `undefined`. Validators here return `string | undefined`, and the natural way
- * to write a whole form's result is an object literal with a key per field — so
- * the value assigned really is `undefined` for the fields that passed, and that
- * has to be sayable.
+ * not the same type: validators here return `string | undefined`, and a whole
+ * form's result is an object literal with a key per field, so `undefined` has
+ * to be sayable.
  */
 export type FieldErrors<K extends string> = { [P in K]?: string | undefined };
 
+/**
+ * Validation that waits until someone has finished typing.
+ *
+ * A field is only judged when it loses focus AND has something in it, so
+ * tabbing through an empty form raises nothing and "you left this blank" is
+ * saved for submit. Once a field has failed, it is re-checked on every
+ * keystroke, so the message disappears the moment it stops being true.
+ */
 export function useFieldErrors<K extends string>(
   validate: (field: K, value: string) => string | undefined,
 ): {
@@ -344,11 +304,9 @@ export function useFieldErrors<K extends string>(
  * Splits a server error into the field it belongs to and the rest.
  *
  * The API returns validation failures as "email: must be an email;
- * password: too short", so each part can go under the field it is about
- * instead of every one of them landing in a banner the eye has already
- * skipped. Anything unattributable stays form-level, which is correct for
- * wrong-credentials, lockouts and network failures: those are about the
- * attempt, not about one box.
+ * password: too short", so each part can go under the field it is about.
+ * Anything unattributable stays form-level, which is correct for
+ * wrong-credentials, lockouts and network failures.
  */
 export function splitApiError<K extends string>(
   message: string | null,
@@ -367,8 +325,6 @@ export function splitApiError<K extends string>(
     const key = match?.[1] as K | undefined;
 
     if (key && fields.includes(key) && match?.[2]) {
-      // Server copy is terse ("must be an email"); a capital reads as a
-      // sentence under the field rather than as a fragment.
       const text = match[2];
       fieldErrors[key] = text.charAt(0).toUpperCase() + text.slice(1);
     } else {
@@ -392,49 +348,29 @@ export function validateEmailShape(value: string): string | undefined {
 
 export function AuthError({ message }: { message: string | null }): React.JSX.Element | null {
   if (!message) return null;
-
-  return (
-    <p
-      role="alert"
-      className="mb-4 rounded-md border border-danger-border bg-danger-muted px-3.5 py-2.5 text-sm font-medium text-danger"
-    >
-      {message}
-    </p>
-  );
+  return <p role="alert" className="banner bad">{message}</p>;
 }
 
 export function AuthNotice({ message }: { message: string | null }): React.JSX.Element | null {
   if (!message) return null;
-
-  return (
-    <p
-      role="status"
-      className="mb-4 rounded-md border border-success-border bg-success-muted px-3.5 py-2.5 text-sm font-medium text-success"
-    >
-      {message}
-    </p>
-  );
+  return <p role="status" className="banner ok">{message}</p>;
 }
 
 export function AuthSubmit({
   children,
   disabled,
   isLoading,
+  kind = 'ink',
 }: {
   children: ReactNode;
   disabled?: boolean;
   isLoading?: boolean;
+  kind?: BtnKind;
 }): React.JSX.Element {
   return (
-    <Button
-      type="submit"
-      size="lg"
-      fullWidth
-      disabled={disabled ?? false}
-      isLoading={isLoading ?? false}
-      className="mt-2"
-    >
+    <Btn type="submit" kind={kind} icon="right" full className="submit"
+      disabled={disabled ?? false} aria-busy={isLoading ?? false}>
       {children}
-    </Button>
+    </Btn>
   );
 }

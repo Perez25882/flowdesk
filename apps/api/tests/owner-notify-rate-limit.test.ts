@@ -43,6 +43,8 @@ vi.mock('../src/services/plan/plan.service.js', () => ({
   canSendOutbound: mocks.canSendOutbound,
 }));
 
+// Phone and email alerts have their own tests (owner-alerts.test.ts); here only WhatsApp is under test.
+vi.mock('../src/modules/alerts/alerts.queue.js', () => ({ queueOwnerAlert: vi.fn() }));
 vi.mock('../src/queues/outbound.queue.js', () => ({
   enqueueOutboundMessage: mocks.enqueueOutboundMessage,
 }));

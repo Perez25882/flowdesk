@@ -4,6 +4,7 @@ import type { BusinessProfile, OpeningHours } from '@flowdesk/shared';
 import { prisma } from '../../config/database.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../utils/errors.js';
 import { explicitBookingRequest, hasPolicyOverride } from '../../services/assistant/commitment.js';
+import { queueOwnerAlert } from '../alerts/alerts.queue.js';
 import {
   availableSlots,
   slotFor,
@@ -191,7 +192,10 @@ export interface BookInput {
 export async function book(input: BookInput): Promise<{ id: string; reference: string } & Slot> {
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      return await prisma.$transaction((tx) => bookInTransaction(tx, input));
+      const booked = await prisma.$transaction((tx) => bookInTransaction(tx, input));
+      // Only a booking the customer made needs to reach the owner; one the team typed in does not.
+      if (input.byAssistant) await queueOwnerAlert(input.businessId, 'new_booking', booked.id);
+      return booked;
     } catch (error: unknown) {
       if (!isOverlapViolation(error)) throw error;
       if (attempt === 2) throw new ConflictError('That time was just taken');

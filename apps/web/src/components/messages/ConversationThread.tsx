@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import type { Thread, ThreadMessage } from '@/hooks/useConversations';
 import { useSendReply, useDismissDraft } from '@/hooks/useMessages';
 import { apiFetch, apiFetchBlob } from '@/lib/api';
-import { Button } from '@/components/ui/Button';
+import { Avatar, Btn, BtnLink, Icon } from '@/components/ember/kit';
 import InboxControls from './InboxControls';
-import { cn, customerLabel, formatPhone } from '@/lib/utils';
+import { can, getUserRole } from '@/hooks/useAuth';
+import { getNavItem, mayOpenNavigation } from '@/config/navigation';
+import { customerLabel, formatPhone } from '@/lib/utils';
 
 /**
  * One customer's conversation, read top to bottom.
@@ -45,54 +45,54 @@ export default function ConversationThread({
 
   const label = customerLabel(thread.customer);
   const phone = formatPhone(thread.customer.waNumber);
+  const waiting = thread.messages.filter((message) => message.needsYou && !message.fromShop).length;
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="-ml-1 rounded-md p-1 text-text-secondary hover:bg-surface-hover lg:hidden"
-          aria-label="Back to conversations"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-text-primary">{label}</p>
-          {label !== phone && <p className="fd-figure text-2xs text-text-muted">{phone}</p>}
+    <>
+      <header className="th-h">
+        <button type="button" className="back" onClick={onBack} aria-label="Back to conversations"><Icon name="left" size={18} /></button>
+        <Avatar name={thread.customer.name ?? '?'} size={40} />
+        <div>
+          <b>{label}</b>
+          <small>WhatsApp{label !== phone && <> · <span className="mono">{phone}</span></>}</small>
         </div>
-        <Link
-          to={`/customers/${thread.customer.id}`}
-          className="shrink-0 text-xs font-medium text-primary hover:underline"
-        >
-          Customer profile
-        </Link>
+        <div className="acts">
+          {can('orders.create') && <BtnLink to="/orders?new=1" kind="line" sm icon="plus">Order</BtnLink>}
+          {mayOpen('/customers') && <BtnLink to={`/customers/${thread.customer.id}`} kind="ink" sm icon="users">Profile</BtnLink>}
+        </div>
       </header>
       {thread.inbox && <InboxControls customerId={thread.customer.id} inbox={thread.inbox} />}
-      <CustomerWork customerId={thread.customer.id} />
+      {waiting > 0 && (
+        <div className="hand">
+          <span className="i"><Icon name="bell" size={18} /></span>
+          <div>
+            <b>This chat is waiting on you</b>
+            <small>{waiting === 1 ? 'One message' : `${waiting} messages`} from {label} {waiting === 1 ? 'has' : 'have'} not been answered yet.</small>
+          </div>
+        </div>
+      )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        {next && <Button variant="ghost" size="sm" className="mb-3" disabled={history.isPending}
-          onClick={() => history.mutate(next)}>{history.isPending ? 'Loading history…' : 'Load earlier messages'}</Button>}
-        {history.isError && <p role="alert" className="mb-3 text-sm text-danger">Earlier messages could not load. Try again.</p>}
+      <div className="feed">
+        {next && <button type="button" className="older" disabled={history.isPending}
+          onClick={() => history.mutate(next)}>{history.isPending ? 'Loading history…' : 'Load earlier messages'}</button>}
+        {history.isError && <p role="alert" className="sys">Earlier messages could not load. Try again.</p>}
         {days.map((day) => (
-          <section key={day.key} aria-label={day.label} className="mb-4">
-            <p className="mb-3 text-center text-2xs font-medium text-text-muted">{day.label}</p>
-            <ol className="flex flex-col gap-1.5">
-              {day.messages.map((message) => (
-                <li key={message.id}>
-                  <Bubble message={message} />
-                </li>
-              ))}
-            </ol>
+          <section key={day.key} aria-label={day.label} className="contents">
+            <span className="day mono">{day.label}</span>
+            {day.messages.map((message) => <Bubble key={message.id} message={message} />)}
           </section>
         ))}
         <div ref={endRef} />
       </div>
 
       <Composer thread={thread} />
-    </div>
+    </>
   );
+}
+
+function mayOpen(path: string): boolean {
+  const item = getNavItem(path);
+  return item ? mayOpenNavigation(item, getUserRole()) : false;
 }
 
 const deliveryLabels: Record<string, string> = {
@@ -107,36 +107,6 @@ const deliveryLabels: Record<string, string> = {
   REVIEW_REQUIRED: 'Delivery needs review',
 };
 
-function CustomerWork({ customerId }: { customerId: string }): React.JSX.Element {
-  const [open, setOpen] = useState(false);
-  const context = useQuery({ queryKey: ['conversations', 'context', customerId], enabled: open,
-    queryFn: () => apiFetch<{
-      orders: { id: string; referenceNumber: string; status: string }[];
-      visits: { appointmentId: string; state: string; appointment: { reference: string } }[];
-      invoices: { id: string; reference: string }[];
-      cases: { id: string; kind: string; state: string }[];
-    }>('/conversations/' + encodeURIComponent(customerId) + '/context') });
-  const rows = context.data && [
-    ...context.data.orders.map((item) => ({ ref: item.referenceNumber, status: item.status, href: '/orders?order=' + encodeURIComponent(item.id) })),
-    ...context.data.visits.map((item) => ({ ref: item.appointment.reference, status: item.state,
-      href: '/bookings?view=operations&visit=' + encodeURIComponent(item.appointmentId) })),
-    ...context.data.invoices.map((item) => ({ ref: item.reference, status: '', href: '/payments?view=invoices&invoice=' + encodeURIComponent(item.id) })),
-    ...context.data.cases.map((item) => ({ ref: item.kind.charAt(0) + item.kind.slice(1).toLowerCase() + ' case', status: item.state,
-      href: '/messages?view=cases&case=' + encodeURIComponent(item.id) })),
-  ];
-  return <details className="max-h-40 overflow-y-auto border-b border-border px-4 py-2 text-sm" onToggle={(event) => setOpen(event.currentTarget.open)}>
-    <summary className="min-h-8 cursor-pointer font-medium">Customer orders, bookings, invoices and cases</summary>
-    {open && context.isPending && <p role="status">Loading linked work…</p>}
-    {context.isError && <p role="alert">Linked work could not load. <button className="underline" onClick={() => void context.refetch()}>Try again</button></p>}
-    {rows?.length === 0 && <p>No linked work.</p>}
-    {rows && <ul className="grid gap-1">{rows.map((record) => <li key={record.href}>
-      <Link to={record.href} className="inline-flex min-h-8 items-center gap-2 text-primary underline">
-        {record.ref}{record.status && ' · ' + record.status.toLowerCase().replaceAll('_', ' ')}
-      </Link>
-    </li>)}</ul>}
-  </details>;
-}
-
 function Attachment({ id }: { id: string }): React.JSX.Element {
   const download = useMutation({ mutationFn: () => apiFetchBlob('/messages/' + encodeURIComponent(id) + '/media'),
     onSuccess: (blob) => {
@@ -149,35 +119,26 @@ function Attachment({ id }: { id: string }): React.JSX.Element {
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } });
-  return <><Button size="sm" variant="secondary" isLoading={download.isPending} onClick={() => download.mutate()}>Download attachment</Button>
-    {download.isError && <p role="alert" className="text-sm">This attachment could not be downloaded.</p>}</>;
+  return <><button type="button" className="att" disabled={download.isPending} onClick={() => download.mutate()}>
+    {download.isPending ? 'Downloading…' : 'Download attachment'}</button>
+    {download.isError && <p role="alert" className="att">This attachment could not be downloaded.</p>}</>;
 }
 
 function Bubble({ message }: { message: ThreadMessage }): React.JSX.Element {
   const body = message.body?.trim() || (message.type === 'IMAGE' ? 'Photo' : 'Attachment');
-  const attribution =
-    message.sentBy === 'phone' ? 'From your phone' : message.sentBy === 'staff' ? 'By staff' : null;
-
+  // Who sent a reply is said only where it is recorded; a guess would put a person's words in the machine's mouth.
+  const attribution = message.sentBy === 'phone' ? 'From your phone' : message.sentBy === 'staff' ? 'By staff' : null;
+  const cls = ['b', message.fromShop && 'me', message.needsYou && 'need'].filter(Boolean).join(' ');
   return (
-    <div className={cn('flex flex-col', message.fromShop ? 'items-end' : 'items-start')}>
-      <div
-        className={cn(
-          'max-w-[82%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed',
-          message.fromShop
-            ? 'rounded-br-md bg-primary text-white'
-            : 'rounded-bl-md bg-surface-hover text-text-primary',
-          message.needsYou && 'ring-2 ring-accent/60',
-        )}
-      >
-        {body}
-        {message.hasAttachment && <div className="mt-2"><Attachment id={message.id} /></div>}
-      </div>
-      <p className="mt-0.5 px-1 text-2xs text-text-muted">
+    <div className={cls}>
+      {attribution && <div className="who">{attribution}</div>}
+      {body}
+      {message.hasAttachment && <div><Attachment id={message.id} /></div>}
+      <time dateTime={message.createdAt}>
         {formatTime(message.createdAt)}
-        {attribution && <span> — {attribution}</span>}
-        {message.deliveryState && <span> · {deliveryLabels[message.deliveryState]}</span>}
-        {message.needsYou && <span className="font-semibold text-accent"> — Needs a reply</span>}
-      </p>
+        {message.deliveryState && ` · ${deliveryLabels[message.deliveryState] ?? message.deliveryState}`}
+        {message.needsYou && ' · Needs a reply'}
+      </time>
     </div>
   );
 }
@@ -207,11 +168,7 @@ function Composer({ thread }: { thread: Thread }): React.JSX.Element {
   }, [thread.customer.id, reset]);
 
   if (!lastInbound) {
-    return (
-      <p className="border-t border-border px-4 py-3 text-xs text-text-muted">
-        This customer hasn&apos;t messaged you, so there&apos;s nothing to reply to yet.
-      </p>
-    );
+    return <p className="note-line">This customer hasn&apos;t messaged you, so there&apos;s nothing to reply to yet.</p>;
   }
 
   const target = lastInbound;
@@ -224,57 +181,40 @@ function Composer({ thread }: { thread: Thread }): React.JSX.Element {
   }
 
   return (
-    <div className="border-t border-border px-4 py-3">
-      {draft && <details className="mb-3 max-h-36 overflow-y-auto rounded-md border border-border p-2">
-        <summary className="min-h-8 cursor-pointer text-sm font-medium">Assistant draft awaiting review</summary>
-        <p className="whitespace-pre-wrap break-words py-2 text-sm">{draft}</p>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" disabled={send.isPending || dismiss.isPending || windowClosed}
-            onClick={() => send.mutate({ id: target.id, body: draft, source: 'assistant_draft' })}>Approve and send</Button>
-          <Button size="sm" variant="secondary" disabled={send.isPending || dismiss.isPending}
-            onClick={() => dismiss.mutate({ id: target.id })}>Discard draft</Button>
-          <Button size="sm" variant="ghost" onClick={() => setBody(draft)}>Edit as team reply</Button>
+    <>
+      {draft && (
+        <div className="draft">
+          <span className="label"><Icon name="spark" size={13} />Assistant draft, waiting for you</span>
+          <p>{draft}</p>
+          <div className="row">
+            <Btn kind="ink" sm icon="check" disabled={send.isPending || dismiss.isPending || windowClosed}
+              onClick={() => send.mutate({ id: target.id, body: draft, source: 'assistant_draft' })}>Approve and send</Btn>
+            <Btn kind="line" sm icon={null} onClick={() => setBody(draft)}>Edit it</Btn>
+            <Btn kind="line" sm icon={null} disabled={send.isPending || dismiss.isPending}
+              onClick={() => dismiss.mutate({ id: target.id })}>Discard</Btn>
+          </div>
         </div>
-      </details>}
-      {windowClosed && (
-        <p className="mb-2 text-2xs text-text-muted">
-          Their last message was over a day ago. WhatsApp only allows approved templates now, so a
-          typed reply won&apos;t be delivered.
-        </p>
       )}
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-        className="flex items-end gap-2"
-      >
-        <label htmlFor="reply" className="sr-only">
-          Reply to {customerLabel(thread.customer)}
-        </label>
-        <textarea
-          id="reply"
-          value={body}
+      {(send.error || dismiss.error) && <p role="alert" className="alert">{send.error?.message ?? dismiss.error?.message}</p>}
+      {send.isSuccess && <p role="status" className="ok">Reply accepted for sending.</p>}
+      <form className="comp" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+        <label htmlFor="reply" className="sr-only">Reply to {customerLabel(thread.customer)}</label>
+        <textarea id="reply" value={body} rows={1} placeholder="Write a reply"
           onChange={(event) => setBody(event.target.value)}
           onKeyDown={(event) => {
-            // Enter sends and Shift+Enter breaks the line — the convention of
-            // every messaging app an owner already uses.
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              submit();
-            }
-          }}
-          rows={1}
-          placeholder="Write a reply"
-          className="fd-input max-h-40 min-h-[40px] flex-1 resize-none"
-        />
-        <Button type="submit" disabled={!body.trim() || send.isPending || windowClosed}>
-          {send.isPending ? 'Sending…' : draft ? 'Replace draft' : 'Send'}
-        </Button>
+            // Enter sends and Shift+Enter breaks the line, as in every messaging app.
+            if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submit(); }
+          }} />
+        <div className="row">
+          {windowClosed
+            ? <small>Their last message was over a day ago. WhatsApp only allows approved templates now, so a typed reply won&apos;t be delivered.</small>
+            : <small>Enter to send · Shift+Enter for a new line</small>}
+          <Btn type="submit" kind="sig" sm icon="send" disabled={!body.trim() || send.isPending || windowClosed}>
+            {send.isPending ? 'Sending…' : draft ? 'Send instead' : 'Send'}
+          </Btn>
+        </div>
       </form>
-      {(send.error || dismiss.error) && <p role="alert" className="mt-2 text-xs text-danger">{send.error?.message ?? dismiss.error?.message}</p>}
-      {send.isSuccess && <p role="status" className="mt-2 text-xs text-text-secondary">Reply accepted for sending.</p>}
-    </div>
+    </>
   );
 }
 

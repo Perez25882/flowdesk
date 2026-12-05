@@ -11,6 +11,7 @@ export function formatCurrency(amount: number | string): string {
   return new Intl.NumberFormat('en-GH', {
     style: 'currency',
     currency: 'GHS',
+    currencyDisplay: 'code', // "GHS 405.00", as the designs write it
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(num);

@@ -88,6 +88,32 @@ function appUrl(path: string): string {
   return `${base.replace(/\/$/, '')}${path}`;
 }
 
+/** An owner alert by email: the same words as the phone alert, with a link to the page it is about. */
+export async function sendOwnerAlertEmail(
+  to: string,
+  businessName: string,
+  alert: { title: string; body: string; link: string },
+): Promise<boolean> {
+  const link = appUrl(alert.link);
+  return send({
+    to,
+    subject: `${alert.title} — ${businessName}`,
+    text: `${alert.title}
+
+${alert.body}
+
+Open Flowdesk: ${link}
+
+You get these because email alerts are on in Settings.`,
+    html: `
+      <p><strong>${escapeHtml(alert.title)}</strong></p>
+      <p>${escapeHtml(alert.body)}</p>
+      <p><a href="${link}">Open Flowdesk</a></p>
+      <p style="color:#777;font-size:12px">You get these because email alerts are on in Settings.</p>
+    `,
+  });
+}
+
 export async function sendPasswordResetEmail(to: string, rawToken: string): Promise<boolean> {
   const link = appUrl(`/reset-password?token=${encodeURIComponent(rawToken)}`);
 

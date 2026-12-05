@@ -63,7 +63,7 @@ export interface BillingLimit {
 }
 
 export interface UsageWarning {
-  resource: 'conversations' | 'orders' | 'staff' | 'products';
+  resource: 'conversations' | 'orders' | 'staff' | 'products' | 'whatsapp';
   level: 'near' | 'over';
   used: number;
   limit: number;

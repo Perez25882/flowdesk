@@ -12,6 +12,7 @@ import {
   Settings2,
   BarChart3,
   CalendarDays,
+  Clock,
   Circle,
   LogOut,
   type LucideIcon,
@@ -48,6 +49,7 @@ const iconMap: Record<string, LucideIcon> = {
   Settings2,
   BarChart3,
   CalendarDays,
+  Clock,
 };
 
 /**

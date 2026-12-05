@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Flowdesk · Orders</title>
+<meta name="viewport" content="width=1440">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C0C0D;--ink2:#18181A;--ink3:#232326;--paper:#F3F2EF;--paper2:#EAE8E3;
+--line:rgba(12,12,13,.07);--line2:rgba(12,12,13,.12);--mute:#6E6D69;--mute2:#9C9B96;
+--sig:#FF5A1F;--sigdeep:#C2410C;--sigtint:#FFEDE5;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45;letter-spacing:-.006em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;letter-spacing:0}
+.num{font-variant-numeric:tabular-nums}
+.logo{display:inline-flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;gap:14px;height:50px;padding:0 6px 0 24px;border-radius:999px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;transition:transform .5s var(--spring)}
+.btn.full{width:100%;justify-content:space-between}
+.btn.noi{padding:0 24px}
+.btn-i{width:38px;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btn.sm{height:40px;font-size:14px;padding:0 5px 0 18px;gap:10px}.btn.sm.noi{padding:0 18px}.btn.sm .btn-i{width:30px;height:30px}
+.btn-sig{background:var(--sig);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px -10px rgba(255,90,31,.75)}
+.btn-sig .btn-i{background:rgba(255,255,255,.2)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -12px rgba(12,12,13,.6)}
+.btn-ink .btn-i{background:rgba(255,255,255,.13)}
+.btn-white{background:#fff;color:var(--ink)}.btn-white .btn-i{background:var(--paper)}
+.btn-ghost{color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.btn-line{color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
+.chip i{width:6px;height:6px;border-radius:99px;background:currentColor;flex:none}
+.c-pend{background:#FDF1DF;color:#9A5208}.c-proc{background:rgba(12,12,13,.06);color:var(--ink)}
+.c-done{background:#E5F3EA;color:#16703A}.c-canc{background:rgba(12,12,13,.04);color:#8C8B86}
+.c-sig{background:var(--sigtint);color:var(--sigdeep)}.c-dark{background:rgba(255,255,255,.1);color:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:600;color:var(--ink);flex:none;letter-spacing:-.02em}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:500}
+.eyebrow b{width:7px;height:7px;border-radius:99px;background:var(--sig);box-shadow:0 0 0 4px rgba(255,90,31,.2)}
+.label{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.shell{padding:6px;border-radius:28px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+.core{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(12,12,13,.04),0 12px 32px -18px rgba(12,12,13,.18)}
+body{width:1440px}
+.app{display:grid;grid-template-columns:240px 1fr;height:1000px;overflow:hidden}
+.side{padding:22px 14px;display:flex;flex-direction:column;gap:5px}
+.shop{display:flex;align-items:center;gap:11px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(12,12,13,.05),inset 0 0 0 1px var(--line);margin:18px 0}
+.shop .sq{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.shop b{display:block;font-size:14px;font-weight:600;letter-spacing:-.02em}.shop small{color:var(--mute);font-size:12px;white-space:nowrap}.shop svg{margin-left:auto;color:var(--mute)}
+.nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;color:#4A4945;font-weight:500}
+.nav.on{background:var(--ink);color:#fff;box-shadow:0 8px 20px -10px rgba(12,12,13,.7)}
+.nav em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:rgba(12,12,13,.07);display:flex;align-items:center;justify-content:center}
+.nav.on em{background:rgba(255,255,255,.16)}.nav em.hot{background:var(--sig);color:#fff}
+.sep{height:1px;background:var(--line);margin:8px 12px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px}.me b{font-size:13.5px;display:block}.me small{font-size:12px;color:var(--mute)}
+.main{padding:22px 28px 0 12px;position:relative;min-width:0}
+.top{display:flex;align-items:center;gap:12px;height:56px;margin-bottom:18px}
+.top h1{font-size:30px;font-weight:500;letter-spacing:-.045em}.top .cnt{color:var(--mute);font-size:13px;margin:8px 0 0 4px}
+.pillin{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:999px;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.seg{display:flex;padding:3px;border-radius:99px;background:rgba(12,12,13,.06)}
+.seg span{height:32px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mute);display:flex;align-items:center;gap:7px}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(12,12,13,.12)}
+.seg em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:99px;background:rgba(12,12,13,.07)}.seg em.hot{background:var(--sig);color:#fff}
+
+.tools{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.tools .pillin{width:280px}
+.fbtn{display:flex;align-items:center;gap:8px;height:42px;padding:0 15px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-weight:500;font-size:13.5px}
+.fbtn em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--ink);color:#fff}
+.tbl{padding:8px;border-radius:28px;background:rgba(12,12,13,.035);box-shadow:inset 0 0 0 1px rgba(12,12,13,.05)}
+.tbl .core{padding:4px 8px}
+table{width:100%;border-collapse:collapse}
+th{font-family:"Geist Mono";font-weight:400;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2);text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border:0}
+tr.sel td{background:var(--sigtint)}tr.sel td:first-child{border-radius:12px 0 0 12px}tr.sel td:last-child{border-radius:0 12px 12px 0}
+.cb{display:block;width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--line2)}
+.r{text-align:right}.oid{font-size:12.5px;color:var(--mute)}.t{color:var(--mute2);font-size:12px}
+.who{display:flex;align-items:center;gap:11px}.who b{display:block;font-weight:500}.who small{display:block;color:var(--mute);font-size:12.5px}
+.z{color:var(--mute);font-size:13px}.z svg{vertical-align:-2px;margin-right:6px}
+td b{font-weight:500}
+.scrim{position:absolute;inset:0 -28px 0 -12px;background:rgba(12,12,13,.28)}
+.drawer{position:absolute;right:12px;top:12px;bottom:12px;width:500px;padding:8px;border-radius:32px;background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 40px 90px -20px rgba(12,12,13,.5)}
+.drawer .core{height:100%;border-radius:25px;padding:24px 26px;display:flex;flex-direction:column;overflow:hidden}
+.dh{display:flex;align-items:center;gap:10px}.dh .x{margin-left:auto;width:36px;height:36px;border-radius:99px;background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--mute)}
+.dt{font-size:34px;font-weight:500;letter-spacing:-.05em;margin:14px 0 4px}
+.cust{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--paper);margin:18px 0}
+.cust b{display:block;font-weight:500}.cust small{color:var(--mute);font-size:12.5px}.cust .msg{margin-left:auto}
+.li{display:flex;justify-content:space-between;padding:9px 0;font-size:14px}.li.m{color:var(--mute)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;margin-top:4px;border-top:1px dashed var(--line2)}
+.tot b{font-size:30px;font-weight:300;letter-spacing:-.05em}
+.sh{margin:22px 0 10px}
+.tl{display:grid;grid-template-columns:22px 1fr auto;gap:12px;padding:0 0 16px;position:relative}
+.tl .d{width:22px;height:22px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--line2);display:flex;align-items:center;justify-content:center;background:#fff;z-index:1}
+.tl.done .d{background:#3FA66A;color:#fff;box-shadow:none}.tl.now .d{box-shadow:inset 0 0 0 6px var(--sig)}
+.tl:not(:last-child)::before{content:"";position:absolute;left:10.5px;top:22px;bottom:0;width:1px;background:var(--line2)}
+.tl b{display:block;font-weight:500;font-size:14px}.tl small{color:var(--mute);font-size:12.5px}.tl .mono{font-size:11.5px;color:var(--mute2)}
+.dacts{margin-top:auto;display:flex;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+</style></head>
+<body><div class="app"><aside class="side">
+ <div style="padding:2px 8px"><span class="logo" style="font-size:18px"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" style="flex:none"><rect width="28" height="28" rx="8.5" fill="#FF5A1F"/><rect x="7" y="7.6" width="14" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="12.3" width="9.5" height="3.4" rx="1.7" fill="#fff"/><rect x="7" y="17" width="5" height="3.4" rx="1.7" fill="#fff"/></svg><span>flowdesk</span></span></div>
+ <div class="shop"><span class="sq">AC</span><div><b>Ama's Closet</b><small>Accra · Business</small></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg></div>
+ <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></div><div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h4"/></svg><span>Orders</span><em class="">6</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg><span>Messages</span><em class="hot">3</em></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.2 14.2A6.5 6.5 0 0 1 21.5 20"/></svg><span>Customers</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Bookings</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></svg><span>Products</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg><span>Payments</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20.5V11M9.3 20.5V4M14.7 20.5v-6M20 20.5V8"/></svg><span>Reports</span></div><div class="sep"></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Team</span></div><div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></svg><span>Settings</span></div>
+ <div class="me"><span class="av" style="width:34px;height:34px;font-size:12px;background:#F2D7C4">AS</span><div><b>Ama Serwaa</b><small>Owner</small></div></div></aside><main class="main">
+ <div class="top"><h1>Orders</h1><span class="cnt mono">23 TODAY</span><span style="margin-left:auto"></span><div class="seg"><span>Board</span><span class="on">List</span></div><span class="btn btn-ink sm"><span>New order</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></span></span></div>
+ <div class="tools"><div class="seg"><span class="on">All <em>23</em></span><span>Pending <em>6</em></span><span>Unpaid <em class="hot">4</em></span><span>To deliver <em>5</em></span><span>Done</span></div>
+  <span style="margin-left:auto"></span><div class="pillin"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Search name, order or phone</span></div><span class="fbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>Filters <em>1</em></span></div>
+ <div class="tbl"><div class="core"><table><thead><tr><th></th><th>Order</th><th>Customer</th><th>Delivery</th><th>Payment</th><th>Status</th><th class="r">Total</th><th class="r">Placed</th></tr></thead>
+ <tbody><tr><td><span class="cb"></span></td><td class="mono oid">#1049</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#E6DDC6">KA</span><div><b>Kojo Asante</b><small>Shea body butter</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Madina</td>
+<td><span class="chip c-canc">Unpaid</span></td><td><span class="chip c-pend"><i></i>Pending</span></td><td class="r num"><b>GHS 95.00</b></td><td class="r mono t">10:31</td></tr><tr><td><span class="cb"></span></td><td class="mono oid">#1048</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#DCE3D9">AM</span><div><b>Akua Mensah</b><small>Head wrap × 2</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Tema</td>
+<td><span class="chip c-sig">Link sent</span></td><td><span class="chip c-pend"><i></i>Pending</span></td><td class="r num"><b>GHS 120.00</b></td><td class="r mono t">10:20</td></tr><tr><td><span class="cb"></span></td><td class="mono oid">#1047</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#D5E2D0">AO</span><div><b>Abena Owusu</b><small>Kente tote, Beaded earrings</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Spintex</td>
+<td><span class="chip c-done">Paid · MoMo</span></td><td><span class="chip c-proc"><i></i>Processing</span></td><td class="r num"><b>GHS 260.00</b></td><td class="r mono t">10:12</td></tr><tr><td><span class="cb"></span></td><td class="mono oid">#1046</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#D3DEE6">YB</span><div><b>Yaw Boateng</b><small>Wax print shirt, size L</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Osu</td>
+<td><span class="chip c-sig">Link sent</span></td><td><span class="chip c-pend"><i></i>Pending</span></td><td class="r num"><b>GHS 185.00</b></td><td class="r mono t">09:58</td></tr><tr><td><span class="cb"></span></td><td class="mono oid">#1045</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#EED3CF">EA</span><div><b>Efua Asante</b><small>Leather sandals × 2, Head wrap</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Airport</td>
+<td><span class="chip c-done">Paid · Card</span></td><td><span class="chip c-done"><i></i>Fulfilled</span></td><td class="r num"><b>GHS 540.00</b></td><td class="r mono t">09:31</td></tr><tr><td><span class="cb"></span></td><td class="mono oid">#1044</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#E6DDC6">KA</span><div><b>Kojo Amponsah</b><small>Shea body butter</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Adenta</td>
+<td><span class="chip c-done">Paid · MoMo</span></td><td><span class="chip c-done"><i></i>Fulfilled</span></td><td class="r num"><b>GHS 95.00</b></td><td class="r mono t">09:12</td></tr><tr><td><span class="cb"></span></td><td class="mono oid">#1043</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#DCE3D9">AD</span><div><b>Akosua Darko</b><small>Ankara dress, size 10</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Kasoa</td>
+<td><span class="chip c-canc">Unpaid</span></td><td><span class="chip c-canc"><i></i>Cancelled</span></td><td class="r num"><b>GHS 320.00</b></td><td class="r mono t">08:47</td></tr><tr class="sel"><td><span class="cb"></span></td><td class="mono oid">#1042</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#F2D7C4">KM</span><div><b>Kwame Mensah</b><small>Black sneakers, size 42</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>East Legon</td>
+<td><span class="chip c-done">Paid · MoMo</span></td><td><span class="chip c-proc"><i></i>Processing</span></td><td class="r num"><b>GHS 405.00</b></td><td class="r mono t">08:20</td></tr><tr><td><span class="cb"></span></td><td class="mono oid">#1041</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#E6DDC6">NA</span><div><b>Nana Adjei</b><small>Beaded earrings × 3</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Pick-up</td>
+<td><span class="chip c-done">Paid · MoMo</span></td><td><span class="chip c-done"><i></i>Fulfilled</span></td><td class="r num"><b>GHS 150.00</b></td><td class="r mono t">Yesterday</td></tr><tr><td><span class="cb"></span></td><td class="mono oid">#1040</td>
+<td><div class="who"><span class="av" style="width:28px;height:28px;font-size:10px;background:#EED3CF">EQ</span><div><b>Esi Quaye</b><small>Ankara dress, size 12</small></div></div></td><td class="z"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.5 6.5h10.5v9.5H2.5zM13 9.5h4l3.5 3.5v3H13"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>Dansoman</td>
+<td><span class="chip c-done">Paid · Card</span></td><td><span class="chip c-done"><i></i>Fulfilled</span></td><td class="r num"><b>GHS 320.00</b></td><td class="r mono t">Yesterday</td></tr></tbody></table></div></div>
+ <div class="scrim"></div>
+ <aside class="drawer"><div class="core">
+  <div class="dh"><span class="mono" style="font-size:12px;color:var(--mute)">ORDER #1042 · 08:20 TODAY</span><span class="x">×</span></div>
+  <div class="dt">Black sneakers</div>
+  <div style="display:flex;gap:6px"><span class="chip c-proc"><i></i>Processing</span><span class="chip c-done">Paid · MoMo</span><span class="chip c-proc">Taken by assistant</span></div>
+  <div class="cust"><span class="av" style="width:40px;height:40px;font-size:14px;background:#F2D7C4">KM</span><div><b>Kwame Mensah</b><small class="mono">024 551 3302 · 4th order</small></div><span class="msg"><span class="btn btn-line sm"><span>Message</span><span class="btn-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg></span></span></span></div>
+  <div class="li"><span>Black sneakers · size 42 × 1</span><span class="num">GHS 380.00</span></div>
+  <div class="li m"><span>Delivery · East Legon, Lagos Avenue</span><span class="num">GHS 25.00</span></div>
+  <div class="tot"><span style="font-weight:500">Total</span><b class="num">GHS 405.00</b></div>
+  <div class="label sh">Timeline</div>
+  <div class="tl done"><span class="d"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b>Order taken in chat</b><small>The assistant confirmed size and delivery zone</small></div><span class="mono">08:20</span></div>
+  <div class="tl done"><span class="d"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b>Payment link sent</b><small>Paystack · Mobile Money or card</small></div><span class="mono">08:21</span></div>
+  <div class="tl done"><span class="d"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b>Paid</b><small>GHS 405.00 · MTN MoMo · ref FLW-1042</small></div><span class="mono">08:24</span></div>
+  <div class="tl now"><span class="d"></span><div><b>Out for delivery</b><small>Assign a rider or mark it fulfilled</small></div><span class="mono">Now</span></div>
+  <div class="dacts"><span class="btn btn-ink full"><span>Mark fulfilled</span><span class="btn-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></span><span class="btn btn-line"><span>More</span><span class="btn-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></svg></span></span></div>
+ </div></aside>
+</main></div></body></html>

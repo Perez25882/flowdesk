@@ -11,6 +11,7 @@ import { useFacebookSignup } from '@/hooks/useFacebookSignup';
 import { Panel, PanelHead } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { WHATSAPP_FEES_NOTE } from '@/config/plans';
 
 /**
  * The one setting that matters.
@@ -155,6 +156,7 @@ export default function WhatsAppConnection(): React.JSX.Element {
             <p className="max-w-prose text-sm text-text-secondary">
               Connect the number you already give customers. Nothing works until you do.
             </p>
+            <p className="max-w-prose text-sm text-text-secondary">{WHATSAPP_FEES_NOTE}</p>
 
             {config?.embeddedSignupEnabled ? (
               <Button
