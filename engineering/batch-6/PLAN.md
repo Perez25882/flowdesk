@@ -254,6 +254,21 @@ Deferred:
 - Empty states that teach (e.g. "Add your first wig service").
 - Landing page: show the beauty artist, a tailor and a repairer as examples.
 
+### What phase 6 actually built (2026-12-05)
+- Overview: a "Drop-offs due" card for shops with the DROP_OFF block (and roles that may
+  open Drop-offs): late items first in orange, then today's, and how many are ready to
+  collect. Desktop rail beside Bookings today; on the phone, under Next booking. Bookings,
+  takings and orders were already there, so the "Today" view is complete without a new page.
+- Empty states that teach: Drop-offs with no price list says to start there and opens it;
+  the empty price list and "No services yet" offer the owner the phase 5 "describe your
+  business" draft.
+- Landing: "Who it is for" with the beauty artist, a tailor and a phone repairer, each
+  with a sample chat that only shows what Flowdesk does today.
+
+Deferred:
+- Hiding order panels for businesses that never sell (orders still arrive from chats for
+  every business, so they stay).
+
 ## Order and checkpoints
 
 1. Phase 1 → push → owner checks on staging.

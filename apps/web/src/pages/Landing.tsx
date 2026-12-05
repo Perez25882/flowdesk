@@ -15,6 +15,7 @@ import '@/styles/ember/landing.css';
  */
 
 const SECTIONS = [
+  { label: 'Who it is for', href: '#who' },
   { label: 'Automations', href: '#auto' },
   { label: 'How it works', href: '#how' },
   { label: 'Product', href: '#product' },
@@ -197,6 +198,41 @@ function Steps(): React.JSX.Element {
   );
 }
 
+/**
+ * Three businesses that are not shops, told through what Flowdesk does for
+ * them: bookings, drop-offs with codes and ready dates, and answers from the
+ * owner's own price list. Names and prices are illustrations.
+ */
+const EXAMPLES: Array<[icon: IconName, who: string, title: string, story: string, asks: string, reply: string]> = [
+  ['calendar', 'Beauty artist', 'Bridal bookings and wig revamps, one desk.',
+    'Brides book a time in the chat. Each wig comes in with a code, a price from her own list and a ready date.',
+    'Is my wig ready? FD-J0042', 'Yes, your curly wig is ready to collect. Full revamp, GHS 250.'],
+  ['sliders', 'Tailor', 'Fittings booked, alterations on time.',
+    'Customers book a fitting. Every alteration has a due date on the board, and the customer hears the moment it is ready.',
+    'When can I collect my kaba?', 'It is due on Friday. We will message you here as soon as it is ready.'],
+  ['phone', 'Phone repairer', 'Every phone on the bench, with its code.',
+    'Repairs are quoted from your price list. Late ones show on the morning overview, and your phone calendar reminds you on the day.',
+    'How much for an iPhone 11 screen?', 'Screen replacement is GHS 900 and takes 2 days.'],
+];
+
+function Examples(): React.JSX.Element {
+  return (
+    <div className="who">
+      {EXAMPLES.map(([icon, who, title, story, asks, reply]) => (
+        <div key={who} className="au">
+          <div className="au-t"><span className="i"><Icon name={icon} size={18} /></span><span className="mono">{who.toUpperCase()}</span></div>
+          <h3>{title}</h3>
+          <p>{story}</p>
+          <div className="chatlet" aria-label={`Example chat: the customer asks "${asks}" and Flowdesk replies "${reply}"`}>
+            <span className="q">{asks}</span>
+            <span className="a">{reply}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const AUTOMATIONS: Array<[icon: IconName, when: string, title: string, then: string, guard: string]> = [
   ['chat', 'A customer messages', 'Answered from your catalogue', 'Prices, sizes, stock and delivery fees come from your products and zones.', 'Asks you about a price below your floor, or a question it cannot answer'],
   ['receipt', 'They say yes', 'The order is written', 'Items, delivery zone and total land on your board, once, even across several messages.', 'Asks the customer, at most twice, when something is missing'],
@@ -312,6 +348,13 @@ export default function LandingPage(): React.JSX.Element {
           <div className="split"><h2>From first message<br /><span>to money in.</span></h2>
             <p className="lead">Your customers keep messaging you where they already are. Flowdesk does the counting, the chasing and the receipts.</p></div>
           <Steps />
+        </div></section>
+
+        <section className="s" id="who" style={{ paddingTop: 20 }}><div className="wrap">
+          <span className="label">Who it is for</span>
+          <div className="split"><h2>A shop, a chair<br /><span>or a workbench.</span></h2>
+            <p className="lead">Sell from stock, take bookings, or hold what customers leave with you. Pick the parts you need and Flowdesk shows only those.</p></div>
+          <Examples />
         </div></section>
 
         <section className="s" id="auto" style={{ paddingTop: 20 }}><div className="wrap">

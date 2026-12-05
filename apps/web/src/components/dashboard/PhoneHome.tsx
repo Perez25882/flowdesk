@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useBusiness } from '@/hooks/useBusiness';
-import { can, canAccessRevenue } from '@/hooks/useAuth';
+import { can, canAccessRevenue, getUserRole } from '@/hooks/useAuth';
 import { useOrderStats } from '@/hooks/useOrders';
 import { useReport } from '@/hooks/useReports';
 import { useAppointments } from '@/hooks/useBookings';
-import { workspaceFeatures } from '@/config/navigation';
+import { getNavItem, mayOpenNavigation, workspaceFeatures } from '@/config/navigation';
+import DropOffsDue from '@/components/dashboard/DropOffsDue';
 import { customerLabel } from '@/lib/utils';
 import { Avatar, LineChart } from '@/components/ember/kit';
 
@@ -57,7 +58,10 @@ export default function PhoneHome({ needs, children }: {
 }): React.JSX.Element {
   const business = useBusiness(can('settings.read'));
   const stats = useOrderStats('today');
-  const bookings = workspaceFeatures(business.data).bookings === true;
+  const features = workspaceFeatures(business.data);
+  const bookings = features.bookings === true;
+  const jobsNav = getNavItem('/jobs');
+  const jobs = features.jobs === true && (!jobsNav || mayOpenNavigation(jobsNav, getUserRole()));
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
   const who = business.data?.ownerName || business.data?.name || 'You';
 
@@ -77,6 +81,7 @@ export default function PhoneHome({ needs, children }: {
         )}
       </div>
       {bookings && <NextBooking />}
+      {jobs && <DropOffsDue compact />}
       {children}
     </div>
   );

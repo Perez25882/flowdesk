@@ -15,7 +15,8 @@ import { Panel, PanelHead } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 import ServiceOperations, { calendarModes } from '@/components/bookings/ServiceOperations';
-import { getUserRole } from '@/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
+import { getUserRole, isOwner } from '@/hooks/useAuth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { workspaceFeatures } from '@/config/navigation';
 import { useTabParam } from '@/hooks/useTabParam';
@@ -50,6 +51,7 @@ const bookingViews = ['diary', 'services', 'operations'] as const;
  * must not see a diary shifted by an hour.
  */
 export default function BookingsPage(): React.JSX.Element {
+  const navigate = useNavigate();
   const manager = getUserRole() !== 'OPERATIONS';
   const business = useBusiness();
   const [tab, setTab] = useTabParam<Tab>('view', bookingViews,
@@ -298,7 +300,8 @@ export default function BookingsPage(): React.JSX.Element {
               <EmptyState
                 icon={Clock}
                 title="No services yet"
-                description="A service is something you do at a time: a consultation, a class, a fitting. Add one and Flowdesk can start taking bookings for it."
+                description="A service is something you do at a time: bridal makeup, braids, a fitting, a consultation. Add one and Flowdesk can start taking bookings for it."
+                {...(isOwner() ? { action: { label: 'Describe your business and let Flowdesk draft them', onClick: () => navigate('/setup') } } : {})}
               />
             )}
 

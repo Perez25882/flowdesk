@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Btn, Chip } from '@/components/ember/kit';
 import { formatCurrency } from '@/lib/utils';
-import { dueLabel, useJobs, useMoveJob, type Job, type JobStatus, type ReadyNotice } from '@/hooks/useJobs';
+import { dueLabel, useJobs, useJobTypes, useMoveJob, type Job, type JobStatus, type ReadyNotice } from '@/hooks/useJobs';
 import NewJobForm from '@/components/jobs/NewJobForm';
 import PriceListEditor from '@/components/jobs/PriceListEditor';
 import '@/styles/ember/jobs.css';
@@ -44,6 +44,7 @@ export default function JobsPage(): React.JSX.Element {
   const [status, setStatus] = useState<string | null>(null);
   const open = useJobs('open');
   const done = useJobs('closed');
+  const types = useJobTypes();
   const move = useMoveJob();
 
   function advance(job: Job, to: JobStatus): void {
@@ -95,7 +96,12 @@ export default function JobsPage(): React.JSX.Element {
       {view === 'board' && <>
         {adding && <NewJobForm onDone={(job) => { setAdding(false); setStatus(`Saved. Give the customer the code ${job.reference}.`); }} />}
         {open.isError && <p role="alert">Drop-offs could not load. <button type="button" className="underline" onClick={() => void open.refetch()}>Try again</button></p>}
-        {open.data?.length === 0 && !adding && <p className="jb-empty">Nothing in the shop. When someone leaves an item, tap Take in an item and give them the code.</p>}
+        {open.data?.length === 0 && !adding && (types.data?.length === 0 ? (
+          <div className="jb-empty">
+            <p>Start with your price list: what people leave with you, like a wig revamp, and what each choice costs. Then taking in an item takes seconds, and the assistant quotes your prices on WhatsApp.</p>
+            <Btn kind="ink" sm icon={null} className="mt-3" onClick={() => setView('prices')}>Set up my price list</Btn>
+          </div>
+        ) : <p className="jb-empty">Nothing in the shop. When someone leaves an item, tap Take in an item and give them the code.</p>)}
         {open.data && open.data.length > 0 && (
           <div className="jb-board">
             {COLUMNS.map((column) => {

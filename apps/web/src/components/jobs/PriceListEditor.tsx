@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Btn } from '@/components/ember/kit';
+import { isOwner } from '@/hooks/useAuth';
 import { Panel, PanelHead } from '@/components/ui/Panel';
 import { formatCurrency } from '@/lib/utils';
 import { useDeleteJobType, useJobTypes, useSaveJobType, type JobType } from '@/hooks/useJobs';
@@ -97,7 +99,10 @@ export default function PriceListEditor(): React.JSX.Element {
 
       {isLoading && <p className="text-sm text-text-muted" role="status">Loading price list…</p>}
       {types?.length === 0 && !editing && (
-        <p className="jb-empty">Add what people leave with you, like a wig revamp, with its prices. The assistant then quotes them on WhatsApp.</p>
+        <p className="jb-empty">
+          Add what people leave with you, like a wig revamp, with its prices. The assistant then quotes them on WhatsApp.
+          {isOwner() && <> Or <Link to="/setup" className="underline">describe your business</Link> and Flowdesk drafts the list for you to check.</>}
+        </p>
       )}
       <div className="jb-types">
         {types?.map((type) => (
